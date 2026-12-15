@@ -1,4 +1,4 @@
-# APEX GARAGE · Costa Sol & Passo Nero
+# APEX GARAGE · Costa Sol, Passo Nero & Neo Tokyo
 
 **[Jetzt im Browser spielen →](https://shogimoto.github.io/ApexGarage/)**
 
@@ -12,12 +12,27 @@ Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den X
 | --- | ---: | ---: | --- |
 | Costa Sol | 2,53 km | 50 m | Küstenstraße, Hafen und 80 m lange Galerie |
 | Passo Nero | 4,23 km | 145 m | Bergdorf, Serpentinen, zwei Felstunnel und Viadukt über dem Lago Nero |
+| Neo Tokyo | 3,79 km | 28 m | Nachtkurs mit Neonreklamen, Shiosai-Brücke und 220 m langem Minato-Tunnel |
 
-![Passo Nero in der Streckenauswahl](docs/screenshots/PassoNero-Auswahl.jpg)
+![Neo Tokyo in der Streckenauswahl](docs/screenshots/NeoTokyo-Auswahl.jpg)
 
-Das Spiel speichert die letzte Streckenwahl und für jede Kombination aus Auto und Strecke eine eigene Zeitfahrbestzeit. Bestehende Zeiten bleiben Costa Sol zugeordnet. Siege und Podestplätze zählen über beide Kurse hinweg.
+Das Spiel speichert die letzte Streckenwahl und für jede Kombination aus Auto und Strecke eine eigene Zeitfahrbestzeit. Bestehende Zeiten bleiben Costa Sol zugeordnet. Siege und Podestplätze zählen über alle drei Kurse hinweg.
+
+### Neo Tokyo bei Nacht
+
+Von Costa Sol aus erreichst du **Neo Tokyo** mit **LB** oder **←** in der Streckenauswahl. Bestätige mit **A** oder **Enter**. In der Vorschau zeigt **Y** oder **F** nacheinander die Startgerade, die Shiosai-Brücke und den Minato-Tunnel.
+
+![Rennstart in Neo Tokyo](docs/screenshots/NeoTokyo-Start.jpg)
+
+Bremse auf der Startgeraden früh für die Rechtskurve am rot beleuchteten Funkturm. Auf dem feuchten Asphalt haben die Reifen neun Prozent weniger Haftung. Die KI berücksichtigt das bei den Kurvengeschwindigkeiten und Bremspunkten. Die Strecke führt über die Bucht und nach der Abfahrt bei Kilometer 2,36 in den Minato-Tunnel. Die Laufzeiten der Schallreflexionen hängen von der seitlichen Position des Autos und der 6,40 m hohen Decke ab.
+
+![Shiosai-Brücke in Neo Tokyo](docs/screenshots/NeoTokyo-Bruecke.jpg)
+
+Unter **Einstellungen** kannst du die Lichtstimmung zwischen **Dynamisch**, **Blaue Stunde**, **Violette Nacht** und **Mitternacht** wechseln. Auf der Tastatur geht das während der Fahrt auch mit **L**. Die Scheinwerfer bleiben in Neo Tokyo an.
 
 ### Die Tunnel von Passo Nero
+
+![Passo Nero in der Streckenauswahl](docs/screenshots/PassoNero-Auswahl.jpg)
 
 Die **Galleria del Granito** beginnt 1,29 km hinter der Zeitmesslinie. Sie ist 256 m lang und 8,60 m hoch. Die **Galleria del Lago** folgt nach 2,35 km. Sie ist 200 m lang und 7,70 m hoch. Vor den Portalen schaltet das Spiel das Fahrlicht ein.
 
@@ -47,9 +62,9 @@ Die **Werkstatt** bietet für jedes Modell den Werkslack und fünf weitere Farbe
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (13,31 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (15,19 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
-Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Fahrzeuge, beide Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
+Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Fahrzeuge, alle drei Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
 ![Probefahrt im Orsini 500 R auf der Startgeraden von Costa Sol](docs/screenshots/CostaSol-Testfahrt.jpg)
 
@@ -102,7 +117,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft beide Strecken, die Menüeingaben, beide Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen.
+- `npm test` prüft alle drei Strecken, die Menüeingaben, beide Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.
 
@@ -118,12 +133,12 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6 und V8 |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Bearbeitbare Szenen für Garage, Costa Sol mit Velora, Passo Nero und Orsini |
+| [blender](blender/) | Bearbeitbare Szenen für Garage, Costa Sol mit Velora, Passo Nero, Neo Tokyo und Orsini |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
 
-Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin` und `assets/nero-probes.bin` dienen den Reflexionen auf Lack und Glas.
+Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin`, `assets/nero-probes.bin` und `assets/tokyo-probes.bin` dienen den Reflexionen auf Lack und Glas.
 
 ### Garage in Blender bearbeiten
 
@@ -132,6 +147,22 @@ Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Bl
 [garage.py](blender/garage.py) erzeugt die ursprüngliche Szene mit Blender 4.3.2 neu. Der Befehl `blender -b --factory-startup --python-exit-code 1 -P blender/garage.py` überschreibt die beiden Garagendateien. Sichere eigene Änderungen vorher. Für die Beschriftung nutzt das Skript unter Linux DejaVu Sans Bold, sofern installiert.
 
 Die Fahrzeugkamera lässt sich um 360 Grad drehen. Der Boden spiegelt die aktuelle Szene über eine zweite Kamera. Für Lack und Glas erzeugt das Spiel beim Laden ein Umgebungspanorama aus der Garage. Bei ruhender Kamera muss die Ansicht nur nach Änderungen neu gezeichnet werden.
+
+### Neo Tokyo in Blender bearbeiten
+
+[NeoTokyo.blend](blender/NeoTokyo.blend) enthält den Stadtkurs mit eingebetteten Reklametexturen. Die Bürofenster, die Spiegelung auf der Fahrbahn und der Lichtschein entstehen im Spiel. Die Spiegelkamera richtet sich nach der lokalen Steigung. An Kuppen können weiter entfernte Spiegelungen abweichen. Bei niedriger Renderauflösung reduziert das Spiel die Auflösung der Spiegelung und schaltet den Lichtschein ab.
+
+[neo_tokyo.py](blender/neo_tokyo.py) nutzt die Streckendaten aus dem Spiel und die gemeinsamen Modellierfunktionen in [circuit_mesh.py](blender/circuit_mesh.py). [tokyo_type.py](blender/tokyo_type.py) setzt die Leuchtreklamen in Python 3 mit Pillow, Noto Sans CJK Bold und DejaVu Sans Bold Oblique. Dafür müssen die Schriftdateien unter den im Skript angegebenen Linux-Pfaden verfügbar sein. Im Blender-Python werden NumPy und SciPy benötigt.
+
+Die folgenden Befehle überschreiben die Szene, das GLB und die Panoramen. Sichere eigene Modelländerungen vorher. Wenn du direkt an der Szene arbeitest, exportiere sie unter Beibehaltung der Materialnamen, UV-Koordinaten und Vertexfarben als `assets/models/NeoTokyo.glb` und überspringe den ersten Befehl.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/neo_tokyo.py
+blender -b blender/NeoTokyo.blend --python-exit-code 1 -P blender/nero_probes.py
+npm run build
+```
+
+![Minato-Tunnel in Neo Tokyo](docs/screenshots/NeoTokyo-Tunnel.jpg)
 
 ### Passo Nero in Blender bearbeiten
 

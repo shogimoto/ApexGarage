@@ -15,8 +15,17 @@ function tile(image,loopAcross){
  t.needsUpdate=true
  return t
 }
+// Project the current mirrored city view back onto the local road plane.
+export const wetLook={
+ tailCount:{value:0},tailAxis:{value:Array.from({length:8},()=>new T.Vector4())},
+ brakeLevel:{value:new Float32Array(8)},wetFrame:{value:null},wetMatrix:{value:new T.Matrix4()},wetPass:{value:0}}
 const shared=`
-uniform sampler2D basalt,rubber,skyNoise;
+uniform sampler2D basalt,rubber,skyNoise,wetFrame;
+uniform mat4 wetMatrix;
+uniform float wetPass;
+uniform int tailCount;
+uniform vec4 tailAxis[8];
+uniform float brakeLevel[8];
 uniform highp sampler2DArray trackTrace;
 varying vec2 vLap;
 uniform float fullLap,pitchM;
@@ -94,6 +103,14 @@ const surface=`
  checks=mix(checks,.5,smoothstep(.18,.49,max(fw.x,fw.y)));
  paintColor=mix(paintColor,mix(vec3(.021,.031,.047),white,checks),finish);
  paint=max(paint,finish);
+ if(city>.5){
+   float dash=band(gap(r.y,11.),1.81,fw.y);
+   float mark=band(d-2.37,.076,fw.x)*dash*smoothstep(79.,87.,abs(s));
+   float crossing=band(gap(r.x,1.3),.38,fw.x)*band(d,6.45,fw.x)*
+     (band(s-117.,2.8,fw.y)+band(s+135.,2.8,fw.y));
+   paint=max(paint,.89*max(mark,crossing));
+   bedColor*=vec3(.29,.335,.47);
+ }
  float chipLoss=smoothstep(.095,.321,-chips.r-.59*stones.r+.29*mottle);
  float wear=clamp(.045+chipLoss*.61+(mottle+bed)*.18+compound*.36,.0,.76);
  paintColor*=clamp(.94+grit*.54-smear*.21,.48,1.17);
@@ -144,10 +161,47 @@ const finish=`
  vec3 refl=reflect(-viewDir,micro);
  float lobe=pow(max(0.,dot(refl,daySun)),mix(18.,68.,gloss));
  float sunlit=clamp(reflectedLight.directDiffuse.r/max(.0001,diffuseColor.r*daySun.y*.7),0.,1.);
+ if(city>.5){
+   float sceneDistance=distance(cameraPosition,scenePoint);
+   float splash=smoothstep(-.18,.19,mottle+.84*bed+.035*grit);
+   float shine=clamp(.24+.63*grazing+.19*splash,.2,.91);
+   float pulse=pow(.5+.5*cos(r.y*.2244),3.);
+   vec3 tint=mix(vec3(.011,.215,.64),vec3(.58,.018,.137),smoothstep(0.,1.,sin(r.y*.027)*.47+.5-r.x*.1));
+   outgoingLight+=tint*(.025+.078*pulse)*smoothstep(1.,9.,d);
+   outgoingLight+=vec3(.014,.019,.042)*(.46+pulse)+paint*.094*diffuseColor.rgb;
+   if(wetPass>.5){
+     // A pair of narrow red streaks is too small to survive the roughness
+     // filter of the half-size mirror. Resolve the lamp footprints separately.
+     for(int i=0;i<8;i++){
+       if(i>=tailCount)break;
+       vec4 tail=tailAxis[i];
+       vec2 delta=scenePoint.xz-tail.xy;
+       if(dot(delta,delta)>35.)continue;
+       float l=-dot(delta,tail.zw);
+       float u=abs(dot(delta,vec2(-tail.w,tail.z)))+.12*mottle;
+       vec2 falloff=vec2((u-.69)*3.65,(l-3.13)*1.13);
+       float red=exp(-dot(falloff,falloff))*(.084+brakeLevel[i]*.32);
+       outgoingLight+=vec3(1.,.017,.009)*red*clamp(1.+grit+mottle,.22,1.42);
+     }
+     vec4 coord=wetMatrix*vec4(scenePoint,1.);
+     vec2 st=coord.xy/max(.01,coord.w)*.5+.5;
+     vec2 border=smoothstep(vec2(.0),vec2(.045),min(st,1.-st));
+     float blend=border.x*border.y*(1.-smoothstep(52.,142.,sceneDistance));
+     vec2 distort=vec2(grad.x*.027+bed*.01,grad.y*.19+mottle*.092+bed*.042);
+     st+=distort*(1.28-.77*splash);
+     float blur=1.55-splash*.92+clamp(sceneDistance*.011,0.,1.);
+     vec2 v=vec2(.0006,.013-.007*splash);
+     vec3 env=textureLod(wetFrame,st,blur).rgb*.4;
+     env+=.22*(textureLod(wetFrame,st-v,blur).rgb+textureLod(wetFrame,st+v,blur).rgb);
+     env+=.08*(textureLod(wetFrame,st-v*2.5,blur).rgb+textureLod(wetFrame,st+v*2.5,blur).rgb);
+     outgoingLight+=env*blend*shine*(.71+.38*splash)*clamp(1.+grit*.56,.45,1.4)*(1.-.72*paint);
+   }
+ }else{
  vec3 sky=mix(vec3(.092,.148,.239),vec3(.24,.126,.112),dusk);
  float openAir=(1.-cover.x)*(.42+.58*sunlit);
  outgoingLight+=sky*(.052+.155*gloss)*grazing*openAir;
  outgoingLight+=sunlight*sunlit*(.014+.20*gloss)*(.095+.91*grazing)*lobe;
+ }
 `
 export function createSurface(images){
  const basalt=tile(images[0],true),rubber=tile(images[1],false)
@@ -157,7 +211,7 @@ export function createSurface(images){
    mat.customProgramCacheKey=()=>edge?'paddock-concrete':'road-bitumen'
    mat.onBeforeCompile=shader=>{
      light(shader)
-     Object.assign(shader.uniforms,{basalt:{value:basalt},rubber:{value:rubber},trackTrace:{value:treadMap}})
+     Object.assign(shader.uniforms,wetLook,{basalt:{value:basalt},rubber:{value:rubber},trackTrace:{value:treadMap}})
      shader.vertexShader='varying vec2 vLap;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLap=uv;')
      if(edge)Object.assign(shader.uniforms,landMaps())
      shader.fragmentShader=shared+(edge?soilCode:'')+shader.fragmentShader.replace('#include <normal_fragment_maps>',`

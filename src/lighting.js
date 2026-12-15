@@ -5,7 +5,7 @@ import {at,course,length,step,clamp,sin,cos,mix,wrap} from './physics'
 export const weather={
   daySun:{value:new T.Vector3()},skyTop:{value:new T.Color()},horizon:{value:new T.Color()},
   sunlight:{value:new T.Color()},dusk:{value:0},elapsed:{value:0},skyNoise:{value:null},
-  alpine:{value:0},fullLap:{value:length},pitchM:{value:step},
+  city:{value:0},alpine:{value:0},fullLap:{value:length},pitchM:{value:step},
   probes:{value:null},lamp:{value:new T.Vector4()},forward:{value:new T.Vector4()}
 }
 const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight()
@@ -65,15 +65,29 @@ export function illuminate(scene,c,race,choice,pixelBudget=2211840){
   weather.elapsed.value=race.time
   weather.sunlight.value.copy(sun.color)
   weather.dusk.value=warm
+  if(weather.city.value){
+    const midnight=choice===0?.34+.66*phase:[0,0,.57,1][choice]
+    tint(weather.horizon.value,0x674186,0x192856,midnight).convertLinearToSRGB()
+    tint(weather.skyTop.value,0x101844,0x030619,midnight).convertLinearToSRGB()
+    tint(scene.fog.color,0x423e75,0x1d2951,midnight)
+    scene.fog.density=.00184
+    sun.color.setHex(0xb6d5ff)
+    sun.intensity=1.38-.41*midnight
+    hemi.color.setHex(0xacc4ff)
+    hemi.groundColor.setHex(0xb378ca)
+    hemi.intensity=1.12-.23*midnight
+    weather.sunlight.value.setRGB(.05,.074,.15)
+    weather.dusk.value=midnight
+  }
   let tunnel=0
   for(const t of course.tunnels)tunnel=Math.max(tunnel,ease((c.s-t.start+25)/19)*ease((t.end+14-c.s)/13))
-  weather.lamp.value.set(c.x,c.y+.69,c.z,Math.max(late,tunnel))
+  weather.lamp.value.set(c.x,c.y+.69,c.z,Math.max(late,tunnel,weather.city.value))
   weather.forward.value.set(sin(c.yaw+c.steer*.23),-cos(c.yaw+c.steer*.23),Math.tan(c.grade)*cos(c.yaw-c.a),c.brake)
 }
 
 export const skyCode=`
 uniform vec3 daySun, horizon, skyTop, sunlight;
-uniform float elapsed,dusk;
+uniform float elapsed,dusk,city;
 uniform sampler2D skyNoise;
 vec3 skyRGB(vec3 dir){
   float y=max(.001,dir.y);
@@ -84,6 +98,12 @@ vec3 skyRGB(vec3 dir){
   float n=texture2D(skyNoise,q).r*.78+texture2D(skyNoise,q*2.9+drift*.5).r*.22;
   float m=texture2D(skyNoise,q*.33+1.6).r;
   float a=smoothstep(.509,.644,n+.32*(m-.48))*smoothstep(.015,.12,y);
+  if(city>.5){
+    float moon=dot(dir,normalize(vec3(-.25,.25,-1.)));
+    float halo=.21*pow(max(0.,moon),184.);
+    float disc=smoothstep(.99951,.99957,moon);
+    return col+a*vec3(.058,.046,.102)+vec3(.72,.86,1.)*(halo+disc*.8)*(1.-a*.7);
+  }
   vec3 cloudBase=mix(vec3(.735,.817,.923),vec3(.48,.39,.52),dusk);
   vec3 cloudLit=mix(vec3(1.,.992,.965),vec3(1.,.71,.51),dusk);
   col=mix(col,mix(cloudBase,cloudLit,smoothstep(.49,.65,n)),a);
@@ -115,6 +135,7 @@ export function selectLighting(){
   const capture=captures.get(course.id)
   weather.probes.value=capture.env
   weather.alpine.value=+(course.id==='nero')
+  weather.city.value=+(course.id==='tokyo')
   weather.fullLap.value=length
   weather.pitchM.value=step
   frames=capture.samples
@@ -145,6 +166,7 @@ vec3 environment(vec3 p,vec3 ray){
   vec4 hit=mix(sampleScene(fromProbe,p,ray),sampleScene(toProbe,p,ray),blendProbe);
   vec3 sceneColor=hit.rgb/max(hit.a,.001);
   sceneColor*=sceneColor*mix(vec3(1.,1.,1.02),vec3(.85,.55,.44),dusk);
+  if(city>.5)sceneColor=hit.rgb*hit.rgb*1.41;
   vec3 sky=skyRGB(ray);
   return mix(sky*sky,sceneColor,hit.a);
 }
@@ -173,9 +195,17 @@ const alpineCode=courses[1].tunnels.map((t,i)=>{
    }
   }`
 }).join('\n')
+const minato=courses.find(c=>c.id==='tokyo')
+const bore=minato.tunnels[0]
+const limits=[bore.start,bore.end].map(s=>minato.track[Math.round(s/minato.step)].z.toFixed(3))
 const galleryCode=`
 uniform float alpine;
 vec3 gallery(vec3 p){
+  if(city>.5){
+    float s=p.z-${limits[1]};
+    float inside=smoothstep(-2.,5.,min(s,${limits[0]}-p.z))*(1.-smoothstep(10.3,14.,abs(p.x-486.)));
+    return vec3(inside,inside*(.55+.45*cos(s*.7854)),p.y);
+  }
   if(alpine>.5){${alpineCode} return vec3(0.);}
   if(p.x<356.||p.x>409.||p.z< -393.||p.z> -290.)return vec3(0.);
   ${sectionPlanes}
@@ -216,8 +246,8 @@ function inject(shader,code,finish){
     scenePoint=cameraPosition+(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;`)
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
   varying vec3 scenePoint;
-  ${galleryCode}
-  ${code}`).replace('#include <opaque_fragment>',`
+  ${code}
+  ${galleryCode}`).replace('#include <opaque_fragment>',`
   ${finish}
   #include <opaque_fragment>`)
 }
@@ -244,6 +274,13 @@ export function finishMaterial(color,gloss,ref,stripe=0,band=0x141820){
       }else{
         outgoingLight=mix(base,env,gloss+(1.-gloss)*fres*.69);
       }
+      if(city>.5){
+        float litSide=dot(N.xz,vec2(-forward.y,forward.x));
+        vec3 rim=mix(vec3(.05,.48,1.),vec3(1.,.026,.22),smoothstep(-.4,.4,litSide));
+        float bars=pow(.5+.5*cos(dot(scenePoint.xz,forward.xy)*.225),4.);
+        outgoingLight+=rim*(.07+.24*bars)*pow(abs(litSide),3.)+env*.17;
+        outgoingLight+=vec3(.12,.25,.36)*cover.y*max(N.y,0.);
+      }
       float spec=max(dot(R,daySun),0.);
       outgoingLight+=sunlight*direct*(pow(spec,290.)*3.4+pow(spec,34.)*.14);
       outgoingLight+=beams(scenePoint)*.6;
@@ -259,7 +296,7 @@ export function finishMaterial(color,gloss,ref,stripe=0,band=0x141820){
 }
 export function trackFinish(mat,surfaceLight=""){
   mat.customProgramCacheKey=()=>surfaceLight?'track':'trackside'
-  mat.onBeforeCompile=shader=>inject(shader,lightsCode+'\nuniform vec3 daySun,sunlight;\nuniform float dusk;',`
+  mat.onBeforeCompile=shader=>inject(shader,lightsCode+'\nuniform vec3 daySun,sunlight;\nuniform float dusk,city;',`
     vec3 cover=gallery(scenePoint);
     outgoingLight-=reflectedLight.indirectDiffuse*(.59+.22*alpine)*cover.x;
     outgoingLight-=reflectedLight.directDiffuse*.92*alpine*cover.x;

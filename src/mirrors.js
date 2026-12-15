@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {course,car} from './physics'
+import {paintCity} from './tokyo'
 import {scene,renderer,camera,moveSky} from './scene'
 
 // Each camera is rigidly attached to the sprung body. +Z points backwards.
@@ -164,7 +166,8 @@ export function renderViews(time,budget,showCentre,showWings,force){
    glass.visible=true
  }else for(const v of wings)v.stamp=-Infinity
  moveSky(camera)
- renderer.render(scene,camera)
+ if(course.id==='tokyo')paintCity(camera,car.s,budget,true)
+ else renderer.render(scene,camera)
  if(showCentre){
    shadows.autoUpdate=false
    if(centreDue&&!(split&&wingUpdated)){

@@ -1,4 +1,4 @@
-import {engineProfile,vehicle,car,reset,tick,at,track,length as L,step,N,wrap,damp,clamp,sin,cos,min,max,abs,atan2,sign,sqrt,PI} from './physics'
+import {course,engineProfile,vehicle,car,reset,tick,at,track,length as L,step,N,wrap,damp,clamp,sin,cos,min,max,abs,atan2,sign,sqrt,PI} from './physics'
 export const line=31
 export const drivers=[
  ['L. Moretti','#f8fafc',.97,.26, .28],
@@ -26,10 +26,11 @@ function profile(d){
  const skill=d.pace*[.86,1,1.127][race.level]
  const vmax=48*skill
  // Sample the radius of each bend, then solve the braking envelope backwards twice across the seam.
- d.braking=6.7*skill*skill
+ const traction=course.grip??1
+ d.braking=6.7*skill*skill*traction
  for(let j=0;j<N;j++){
    const k=abs(curve[j])
-   const grip=6.4*skill*skill*(1+.085*sin(d.id*4+j*.023))
+   const grip=6.4*skill*skill*traction*(1+.085*sin(d.id*4+j*.023))
    // Leave margin for unloading at crests and anticipate downhill stops.
    const load=clamp(1+track[j].bend*vmax*vmax/9.81,.68,1.08)
    speed[j]=min(vmax,sqrt(load*grip/max(k,.0001)))

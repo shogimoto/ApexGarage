@@ -3,3 +3,5 @@ build/
 *.blend[0-9]*
 .DS_Store
 *.log
+
+__pycache__/

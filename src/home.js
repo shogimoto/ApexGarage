@@ -1,6 +1,6 @@
 import {vehicles,wrap,clamp,courses,course} from './physics'
 import {$,clock} from './hud'
-import {ensureAlps} from './coupe'
+import {ensureWorld,loaded} from './coupe'
 import {previewCourse,routeMap} from './courseView'
 import {renderGarage,defaultAngle} from './garage3d'
 
@@ -16,14 +16,15 @@ const garage=$('home'),view=$('garageView')
 let api,section='menu',cursor=0,car=0,paint=0,pad=false,dirty=true
 let free=false,angle=defaultAngle,height=1.56,zoom=1,drag=null
 const current=()=>vehicles[car]
-let routeIndex=0,vista=0,alpsReady=false,failed=false
+let routeIndex=0,vista=0
+const pendingLoads=new Set(),failures=new Set()
 function cycleVista(){
  vista=wrap(vista+1,3)
  $('vista').textContent='Ansicht '+(vista+1)+' / 3  ›';dirty=true
 }
 function showCourse(){
  const route=courses[routeIndex]
- const pending=route.id==='nero'&&!alpsReady
+ const pending=!loaded(route.id),failed=failures.has(route.id)
  $('garageTitle').textContent=route.name
  $('garageName').textContent=route.region
  $('garageSpecs').textContent='0'+(routeIndex+1)+' / 0'+courses.length+(route.id===course.id?'   ·   Aktiv':'   ·   Vorschau')
@@ -32,11 +33,16 @@ function showCourse(){
  $('vista').textContent='Ansicht '+(vista+1)+' / 3  ›'
  routeMap($('routeMap'),route)
  stats([['Länge',(route.length/1000).toFixed(2).replace('.',',')+' km'],['Höhenunterschied',route.rise+' m'],
-  [route.id==='nero'?'Tunnel':'Galerie',route.tunnels.map(t=>(t.end-t.start)+' m').join(' · ')]])
- if(pending&&!failed)ensureAlps().then(()=>{
-   alpsReady=true
-   if(section==='routes'){refresh();dirty=true}
- }).catch(e=>{console.error(e);failed=true;if(section==='routes')refresh()})
+  [route.id==='costa'?'Galerie':'Tunnel',route.tunnels.map(t=>(t.end-t.start)+' m').join(' · ')]])
+ if(pending&&!failed&&!pendingLoads.has(route.id)){
+   pendingLoads.add(route.id)
+   ensureWorld(route.id).catch(e=>{
+     console.error(e);failures.add(route.id)
+   }).finally(()=>{
+     pendingLoads.delete(route.id)
+     if(section==='routes'&&courses[routeIndex]===route){refresh();dirty=true}
+   })
+ }
 }
 function hints(){
  const detail=section!=='menu',paintShop=section==='paint'
@@ -252,7 +258,7 @@ export const home={
   if(!force&&!dirty)return
   if(section==='routes'){
    const route=courses[routeIndex]
-   if(route.id!=='nero'||alpsReady)previewCourse(route,vista)
+   if(loaded(route.id))previewCourse(route,vista)
    dirty=false;return
   }
   const id=current().id

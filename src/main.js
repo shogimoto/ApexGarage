@@ -12,7 +12,7 @@ const paints={velora:0,orsini:0},stats={races:0,wins:0,podium:0}
 const navigate=createNavigator()
 import {renderViews,sizeMirror} from './mirrors'
 import {camera,renderer,light} from './scene'
-import {root,updateCar,loadBlender,switchCar,setBodyColour,selectWorld,ensureAlps} from './coupe'
+import {root,updateCar,loadBlender,switchCar,setBodyColour,selectWorld,ensureWorld} from './coupe'
 import {at,length,car,tick,reset,cfg,clamp,sin,cos,min,max,abs,atan2,PI,damp,wrap,locate} from './physics'
 import {$,toast,hints,hud,clock,results,standings,rebuildMap} from './hud'
 import {race,prepare,launch,simulateRace,recoverCar,postRace} from './race'
@@ -103,6 +103,8 @@ function toGarage(){
 }
 function applyCourse(id){
  selectWorld(id)
+ const labels=id==='tokyo'?['Dynamisch','Blaue Stunde','Violette Nacht','Mitternacht']:['Dynamisch','Mittag','Abendsonne','Dämmerung']
+ labels.forEach((s,i)=>lightChoice.options[i].textContent=s)
  records=times[id];best=records[owned]
  prepare(false,laps,level);rebuildMap();changed=true
 }
@@ -484,7 +486,7 @@ function frame(now){
  }
  audioFrame(paused||race.phase==='finish',look?4:cam)
 }
-Promise.all([loadGarage(),loadBlender(),initial==='nero'?ensureAlps():null]).then(()=>{
+Promise.all([loadGarage(),loadBlender(),ensureWorld(initial)]).then(()=>{
  applyCourse(initial)
  for(const v of vehicles)if(paints[v.id])applyColour(v.id)
  home.show()

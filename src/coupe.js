@@ -63,21 +63,32 @@ export async function unpack(id){
  return raw.buffer
 }
 import {dressAlps} from './alpine'
-let coast,alps,loadingAlps
-export function ensureAlps(){
- if(!loadingAlps)loadingAlps=Promise.all([unpack('passo-nero'),unpack('nero-panoramas')]).then(async ([file,probes])=>{
+import {dressTokyo} from './tokyo'
+let coast
+const worlds={
+ nero:{model:'passo-nero',dress:dressAlps},
+ tokyo:{model:'neo-tokyo',dress:dressTokyo}
+}
+export const loaded=id=>id==='costa'||!!worlds[id]?.scene
+export function ensureWorld(id){
+ const world=worlds[id]
+ if(!world)return Promise.resolve()
+ if(!world.loading){
+  world.loading=Promise.all([unpack(world.model),unpack(id+'-panoramas')]).then(async ([file,probes])=>{
    const asset=await new GLTFLoader().parseAsync(file,'')
-   alps=asset.scene
-   dressAlps(alps)
-   loadProbes(probes,courses[1],96,48)
-   alps.visible=false;scene.add(alps)
- })
- return loadingAlps
+   world.dress(asset.scene)
+   loadProbes(probes,courses.find(c=>c.id===id),96,48)
+   world.scene=asset.scene
+   world.scene.visible=false
+   scene.add(world.scene)
+  })
+ }
+ return world.loading
 }
 export function selectWorld(id){
  useCourse(id)
  coast.visible=id==='costa'
- if(alps)alps.visible=id==='nero'
+ for(const [key,world] of Object.entries(worlds))if(world.scene)world.scene.visible=id===key
  selectLighting()
 }
 export function gridVisible(visible){

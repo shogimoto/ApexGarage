@@ -5,10 +5,10 @@ const { buildSync } = require('esbuild')
 const js = buildSync({entryPoints:[require.resolve('../src/physics.js')],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const data = {exports:{}}
 new Function('module','exports',js)(data,data.exports)
-const [coast,alps] = data.exports.courses
+const [coast,alps,city] = data.exports.courses
 
 test('Portale blenden kontinuierlich ein und aus, offene Strecken bleiben trocken', () => {
-  for (const route of [coast,alps]) {
+  for (const route of [coast,alps,city]) {
     assert.equal(acoustics(route, 0, 0),null)
     for (const t of route.tunnels) {
       assert.equal(acoustics(route,t.start-12,0),null)
@@ -26,9 +26,9 @@ test('Portale blenden kontinuierlich ein und aus, offene Strecken bleiben trocke
 })
 
 test('Seitlicher Versatz ändert Laufzeit und Pegel der Wandreflexionen', () => {
-  for (const t of alps.tunnels) {
+  for (const route of [alps,city]) for (const t of route.tunnels) {
     const s=(t.start+t.end)/2
-    const centre=acoustics(alps,s,0),left=acoustics(alps,s,-6),right=acoustics(alps,s,6)
+    const centre=acoustics(route,s,0),left=acoustics(route,s,-6),right=acoustics(route,s,6)
     assert.equal(centre.delays[0],t.width/343)
     assert.equal(centre.delays[0],centre.delays[1])
     assert.equal(left.delays[0],right.delays[1])

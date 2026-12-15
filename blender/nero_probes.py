@@ -1,11 +1,13 @@
-"""Bake route panoramas and ray-test the drivable corridor. Run with PassoNero.blend open."""
+"""Bake route panoramas and ray-test the drivable corridor. Open PassoNero.blend or NeoTokyo.blend first."""
 import bpy, math, sys, json, subprocess
 import numpy as np
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 base=Path(__file__).resolve().parents[1]
-data=json.loads(subprocess.check_output(['node',str(base/'tools/route.cjs'),'nero'],cwd=base))
+city=Path(bpy.data.filepath).stem=='NeoTokyo'
+route='tokyo' if city else 'nero'
+data=json.loads(subprocess.check_output(['node',str(base/'tools/route.cjs'),route],cwd=base))
 track=data['track'];step=data['step']
 # Reuse triangulation of linked spruces and chalets. Keep geometry in Blender coordinates.
 cache={}
@@ -47,7 +49,7 @@ for y in range(H):
     for x in range(W):
         az=((x+.5)/W-.5)*math.tau
         dirs.append(Vector((math.cos(az)*math.cos(elev),-math.sin(az)*math.cos(elev),math.sin(elev))))
-with (base/'assets/nero-probes.bin').open('wb') as out:
+with (base/f'assets/{route}-probes.bin').open('wb') as out:
     for j in range(N):
         f=j*len(track)/N;k=int(f)
         p,q=track[k],track[(k+1)%len(track)]
@@ -59,6 +61,15 @@ with (base/'assets/nero-probes.bin').open('wb') as out:
             alpha=round(31*math.exp(-max(0,distance-270)*.00068))/31
             shade=.71+.25*abs(normal.z)+.1*normal.y-.104*normal.x
             if 'Luminaire' in part[t]:shade=1.1
+            if city:
+                if part[t].startswith('Tower'):
+                    # Resolve office rows on the facade without baking a separate window texture.
+                    row=math.floor(hit.z/3.5)
+                    slot=math.floor((hit.x+hit.y)/2.6)
+                    lit=math.sin(row*71+slot*8.3+math.floor(hit.x/25))>.22
+                    shade=2.35 if lit else .32
+                elif part[t].startswith(('Neon','Ads','Ribbon')):shade=1.35
+                else:shade*=.66
             tex[k,:3]=[min(255,round(v*shade*alpha/8)*8) for v in colors[t]]
             tex[k,3]=round(alpha*255)
         tex.tofile(out)
