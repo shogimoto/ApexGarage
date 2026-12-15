@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.glb binary
+*.blend binary
+*.bin binary
+*.jpg binary
+*.webp binary
+*.zip binary
+dist/ApexGarage.html -text -diff linguist-generated=true

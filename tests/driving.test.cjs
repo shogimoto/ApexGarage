@@ -1,0 +1,97 @@
+const assert = require('node:assert/strict')
+const { test, before } = require('node:test')
+const { buildSync } = require('esbuild')
+const path = require('node:path')
+
+// Bundle the actual game modules once, without starting a browser or an audio device.
+let sim
+before(async () => {
+  const bundle = buildSync({
+    stdin: {
+      contents: "export * from './race.js'; export * from './physics.js'; export {Engine} from './motor.js'",
+      resolveDir: path.resolve(__dirname, '../src')
+    },
+    bundle: true, platform: 'node', format: 'esm', write: false
+  }).outputFiles[0].contents
+  sim = await import('data:text/javascript;base64,' + Buffer.from(bundle).toString('base64'))
+})
+
+const fullThrottle = { rt: 1, lt: 0, hand: 0, stick: 0, analog: true }
+const dt = 1 / 120
+const angle = a => Math.atan2(Math.sin(a), Math.cos(a))
+const clamp = (x, min = 0, max = 1) => Math.min(max, Math.max(min, x))
+
+function run(input, seconds) {
+  for (let i = 0; i < Math.round(seconds / dt); ++i) sim.simulateRace(dt, input)
+}
+
+// Deterministic driver with a look-ahead target near the centreline.
+function steer() {
+  const { car, at } = sim
+  const p = at(car.s + 8 + car.u * .4)
+  const error = angle(Math.atan2(p.x - car.x, car.z - p.z) - car.yaw)
+  const curve = angle(at(car.s + 34).a - at(car.s + 8).a) / 26
+  const target = Math.min(43, Math.sqrt(8 / Math.max(.0001, Math.abs(curve))))
+  return {
+    ...fullThrottle, stick: clamp(error * 5, -1), rt: clamp((target - car.u) * .7),
+    lt: clamp((car.u - target) * .5)
+  }
+}
+
+for (const [id, cylinders] of [['velora', 6], ['orsini', 8]]) {
+  test(id + ' · Motorprofil, Beschleunigung und Audio', () => {
+    sim.useVehicle(id)
+    sim.prepare(true)
+    const { car, engineProfile, vehicle } = sim
+    assert.equal(vehicle.id, id)
+    assert.equal(engineProfile.order.length, cylinders)
+    assert.equal(car.rpm, engineProfile.idle)
+    assert.equal(sim.race.rivals.length, 0)
+    run(fullThrottle, 5)
+    assert.ok(car.u * 3.6 > 100)
+    assert.ok(car.gear > 1)
+    const engine = new sim.Engine(engineProfile, 48000)
+    const left = new Float32Array(512), right = new Float32Array(512)
+    let energy = 0
+    for (let rpm = 900; rpm < engineProfile.limit; rpm += 50) {
+      engine.control(rpm, .72, false, 0)
+      engine.render(left, right)
+      for (let i = 0; i < left.length; i++) energy += left[i] ** 2 + right[i] ** 2
+    }
+    assert.ok(Number.isFinite(energy) && energy > 0)
+  })
+
+  test(id + ' · Startampel, sieben KI-Gegner und Zielwertung', () => {
+    sim.useVehicle(id)
+    sim.prepare(false, 1, 1)
+    const { race } = sim
+    assert.equal(race.rivals.length, 7)
+    assert.equal(race.me.rank, 6)
+    const initial = race.me.dist
+    sim.launch()
+    run(fullThrottle, 3)
+    assert.equal(race.signal, 5)
+    assert.equal(race.me.dist, initial)
+    run(fullThrottle, .65)
+    assert.equal(race.signal, 6)
+    for (let i = 0; i < 180 * 60 && race.phase !== 'finish'; i++) run(steer(), 1 / 60)
+    assert.equal(race.phase, 'finish')
+    assert.equal(race.me.times.length, 1)
+    assert.equal(race.me.rank, 1 + race.rivals.filter(b => b.finished !== null && b.finished < race.me.finished).length)
+    assert.equal(race.events.filter(e => e.kind === 'finish').length, 1)
+  })
+}
+
+test('Zurücksetzen und Rückwärtsfahrt zählen keine zusätzliche Runde', () => {
+  sim.useVehicle('velora')
+  sim.prepare(true)
+  run(fullThrottle, 3.55)
+  assert.equal(sim.race.me.next, sim.length)
+  sim.recoverCar()
+  run({ ...fullThrottle, lt: 1, rt: 0 }, 4)
+  assert.ok(sim.race.me.dist < 0)
+  run(fullThrottle, 5)
+  assert.ok(sim.race.me.dist > 0)
+  assert.equal(sim.race.me.times.length, 0)
+  assert.equal(sim.race.me.next, sim.length)
+})

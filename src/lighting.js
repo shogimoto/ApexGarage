@@ -1,0 +1,242 @@
+import * as T from 'three'
+import {at,length,clamp,sin,cos,mix,wrap} from './physics'
+
+// Per-frame values are shared by the sky, water, track, glass and clear coat.
+export const weather={
+  daySun:{value:new T.Vector3()},skyTop:{value:new T.Color()},horizon:{value:new T.Color()},
+  sunlight:{value:new T.Color()},dusk:{value:0},elapsed:{value:0},skyNoise:{value:null},
+  probes:{value:null},lamp:{value:new T.Vector4()},forward:{value:new T.Vector4()}
+}
+const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight()
+const up=new T.Vector3(0,1,0),right=new T.Vector3(),vertical=new T.Vector3()
+const extent=46
+export function initDay(scene,cloud){
+  weather.skyNoise.value=cloud
+  sun.castShadow=true
+  Object.assign(sun.shadow.camera,{left:-extent,right:extent,bottom:-extent,top:extent,near:1,far:240})
+  sun.shadow.mapSize.set(2048,2048)
+  sun.shadow.bias=-.000095
+  sun.shadow.normalBias=.015
+  scene.add(sun,sun.target,hemi)
+}
+export function ease(x){x=clamp(x,0,1);return x*x*(3-2*x)}
+const sunset=new T.Color()
+const tint=(out,a,b,t)=>out.setHex(a).lerp(sunset.setHex(b),t)
+function shadowBudget(pixelBudget){
+  // Match the existing frame-time controller. Avoid reallocating a target
+  // on every resize or swapping in and out of a tier during a race.
+  const size=pixelBudget<760000?1024:pixelBudget<1580000?1536:2048
+  if(size===sun.shadow.mapSize.x)return
+  sun.shadow.map?.dispose()
+  sun.shadow.map=null
+  sun.shadow.mapSize.set(size,size)
+  sun.shadow.normalBias=.015*2048/size
+  sun.shadow.bias=-.000095*2048/size
+  sun.shadow.needsUpdate=true
+}
+export function illuminate(scene,c,race,choice,pixelBudget=2211840){
+  shadowBudget(pixelBudget)
+  // Race time advances only when driving. A time trial has a repeating daylight cycle.
+  const phase=race.trial?.5-.5*cos(race.time*Math.PI/210):clamp(race.time/(race.laps*87),0,1)
+  const t=choice===0?phase:choice===1?-.53:choice===2?.76:1
+  const warm=ease((t+.04)/1.04),late=ease((t-.53)/.47)
+  const elev=mix(.684,.176,t),az=mix(1.038,.386,t),dir=weather.daySun.value
+  dir.set(-sin(az)*cos(elev),sin(elev),-cos(az)*cos(elev))
+  // Snap the shadow projection in light space to keep long straight edges stable.
+  const focus=sun.target.position.set(c.x+sin(c.yaw)*12,c.y,c.z-cos(c.yaw)*12)
+  right.crossVectors(up,dir).normalize();vertical.crossVectors(dir,right)
+  const unit=2*extent/sun.shadow.mapSize.x
+  for(const axis of [right,vertical]){
+    const p=focus.dot(axis)
+    focus.addScaledVector(axis,Math.round(p/unit)*unit-p)
+  }
+  sun.position.copy(focus).addScaledVector(dir,116)
+  tint(sun.color,0xffefd7,0xffb05c,warm)
+  sun.intensity=2.92+.48*warm-.83*late
+  tint(hemi.color,0xc3deff,0xa9b8e4,warm)
+  tint(hemi.groundColor,0xbfa79e,0xbb8890,warm)
+  hemi.intensity=1.94-.64*late
+  // Sky shader uses display RGB. Fog, light and surface contributions use linear RGB.
+  tint(weather.horizon.value,0xc1e4ff,0xffb58b,warm).convertLinearToSRGB()
+  tint(weather.skyTop.value,0x0b5eb4,0x2c4079,warm).convertLinearToSRGB()
+  tint(scene.fog.color,0xc2dcf1,0xffbd9a,warm)
+  scene.fog.density=.00136+.00022*warm
+  weather.elapsed.value=race.time
+  weather.sunlight.value.copy(sun.color)
+  weather.dusk.value=warm
+  const tunnel=ease((c.s-646)/19)*ease((765-c.s)/13)
+  weather.lamp.value.set(c.x,c.y+.69,c.z,Math.max(late,tunnel))
+  weather.forward.value.set(sin(c.yaw+c.steer*.23),-cos(c.yaw+c.steer*.23),Math.tan(c.grade)*cos(c.yaw-c.a),c.brake)
+}
+
+export const skyCode=`
+uniform vec3 daySun, horizon, skyTop, sunlight;
+uniform float elapsed,dusk;
+uniform sampler2D skyNoise;
+vec3 skyRGB(vec3 dir){
+  float y=max(.001,dir.y);
+  float nearSun=max(dot(dir,daySun),0.);
+  vec3 col=mix(horizon,skyTop,pow(smoothstep(-.046,.6,y),.43));
+  vec2 drift=vec2(.00062,-.00015)*elapsed;
+  vec2 q=dir.xz/(y+.04)*.091+drift;
+  float n=texture2D(skyNoise,q).r*.78+texture2D(skyNoise,q*2.9+drift*.5).r*.22;
+  float m=texture2D(skyNoise,q*.33+1.6).r;
+  float a=smoothstep(.509,.644,n+.32*(m-.48))*smoothstep(.015,.12,y);
+  vec3 cloudBase=mix(vec3(.735,.817,.923),vec3(.48,.39,.52),dusk);
+  vec3 cloudLit=mix(vec3(1.,.992,.965),vec3(1.,.71,.51),dusk);
+  col=mix(col,mix(cloudBase,cloudLit,smoothstep(.49,.65,n)),a);
+  float halo=pow(nearSun,12.)*.55+pow(nearSun,110.)*.41;
+  col=mix(col,mix(vec3(1.,.965,.876),vec3(1.,.689,.396),dusk),halo);
+  col+=vec3(.66,.53,.30)*pow(nearSun,460.)*(1.-a*.57);
+  return mix(col,vec3(1.,1.,.95),smoothstep(.99989,.999944,nearSun));
+}
+`
+
+// Two layers are sampled for each car. The texture array uses the GPU's native
+// wrap at the panorama seam. The empty texels show the live sky through trees.
+const W=192,H=96
+let frames=[]
+export function loadProbes(data){
+  const n=data.byteLength/(W*H*4)
+  if(!Number.isInteger(n)||n<2||n>256)throw Error('Ungültige Panoramabilder')
+  const env=new T.DataArrayTexture(new Uint8Array(data),W,H,n)
+  env.magFilter=env.minFilter=T.LinearFilter
+  env.wrapS=T.RepeatWrapping
+  env.needsUpdate=true
+  weather.probes.value=env
+  frames=Array.from({length:n},(_,i)=>{
+    const p=at(i*length/n,0,1.3)
+    return new T.Vector4(p.x,p.y,p.z,i)
+  })
+}
+export function reflectionSet(){
+  const local={fromProbe:{value:new T.Vector4()},toProbe:{value:new T.Vector4()},blendProbe:{value:0}}
+  return {local,move(s){
+    const t=wrap(s,length)*frames.length/length,i=Math.floor(t)
+    local.fromProbe.value.copy(frames[i])
+    local.toProbe.value.copy(frames[(i+1)%frames.length])
+    local.blendProbe.value=ease(t-i)
+  }}
+}
+const reflectionCode=`
+uniform highp sampler2DArray probes;
+uniform vec4 fromProbe,toProbe;
+uniform float blendProbe, gloss, stripe;
+uniform vec3 band;
+varying float lateral;
+vec4 sampleScene(vec4 probe,vec3 p,vec3 ray){
+  // Parallax on an approximate enclosure. Fade the correction on sky-facing rays.
+  vec3 delta=p-probe.xyz;
+  vec3 d=normalize(ray+delta*mix(.061,.019,smoothstep(.16,.88,ray.y)));
+  vec2 uv=vec2(atan(d.z,d.x)*.159154943+.5,asin(clamp(d.y,-1.,1.))*.318309886+.5);
+  return texture(probes,vec3(uv,probe.w));
+}
+vec3 environment(vec3 p,vec3 ray){
+  vec4 hit=mix(sampleScene(fromProbe,p,ray),sampleScene(toProbe,p,ray),blendProbe);
+  vec3 sceneColor=hit.rgb/max(hit.a,.001);
+  sceneColor*=sceneColor*mix(vec3(1.,1.,1.02),vec3(.85,.55,.44),dusk);
+  vec3 sky=skyRGB(ray);
+  return mix(sky*sky,sceneColor,hit.a);
+}
+`
+// Derive the gallery planes from the same road frames Blender uses.
+// Project between adjacent cross sections to keep the lamps centred on
+// the ceiling even when the gallery is curved and descending.
+const sections=Array.from({length:6},(_,i)=>at(671+i*16))
+const vec=(x,z)=>'vec2('+x.toFixed(5)+','+z.toFixed(5)+')'
+const sectionPlanes=sections.map((f,i)=>
+  'float d'+i+'=dot(p.xz-'+vec(f.x,f.z)+','+vec(sin(f.a),-cos(f.a))+');').join('\n')
+const galleryCode=`
+vec3 gallery(vec3 p){
+  if(p.x<356.||p.x>409.||p.z< -393.||p.z> -290.)return vec3(0.);
+  ${sectionPlanes}
+  float roof=smoothstep(-2.,4.,min(d0,-d5));
+  float s=0.,height=0.;
+  ${sections.slice(1).map((f,i)=>`
+  ${i?'else ':''}if(d${i+1}<=0.||${i===4?'true':'false'}){
+    float t=clamp(d${i}/max(.5,d${i}-d${i+1}),0.,1.);
+    s=(${i}.+t)*16.;
+    height=p.y-mix(${sections[i].y.toFixed(5)},${f.y.toFixed(5)},t);
+  }`).join('\n')}
+  roof*=smoothstep(-2.,-.3,height)*(1.-smoothstep(6.88,7.45,height));
+  float lamp=pow(max(0.,cos(s*.785398)),2.);
+  return vec3(roof,lamp*roof,height);
+}`
+
+const lightsCode=`
+uniform vec4 lamp,forward;
+vec3 beams(vec3 p){
+  vec3 rel=p-lamp.xyz;
+  float dist=dot(rel.xz,forward.xy);
+  float dx=abs(dot(rel.xz,vec2(-forward.y,forward.x)));
+  if(dist< -2. && dist> -5. && dx<2.8){
+    float wash=exp(-2.2*(dx-.68)*(dx-.68)-1.5*(dist+2.6)*(dist+2.6));
+    return vec3(1.,.023,.008)*wash*(.018*lamp.w+.101*forward.w);
+  }
+  if(lamp.w<.001||dist<2.2||dist>37.)return vec3(0.);
+  float h=rel.y-forward.z*dist;
+  float cone=(dx-.68)/(.41+dist*.205);
+  float beam=exp(-cone*cone*1.35)*(1.-smoothstep(-.05,.44,h));
+  beam*=smoothstep(2.2,5.4,dist)*(1.-smoothstep(8.,37.,dist));
+  return vec3(.205,.245,.31)*beam*lamp.w;
+}
+`
+function inject(shader,code,finish){
+  Object.assign(shader.uniforms,weather)
+  shader.vertexShader='varying vec3 scenePoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+    scenePoint=cameraPosition+(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;`)
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+  varying vec3 scenePoint;
+  ${galleryCode}
+  ${code}`).replace('#include <opaque_fragment>',`
+  ${finish}
+  #include <opaque_fragment>`)
+}
+export function finishMaterial(color,gloss,ref,stripe=0,band=0x141820){
+  const mat=new T.MeshLambertMaterial({color,side:T.DoubleSide})
+  mat.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,ref.local,{gloss:{value:gloss},stripe:{value:stripe},band:{value:new T.Color(band)}})
+    shader.vertexShader='varying float lateral;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n lateral=position.x;')
+    inject(shader,skyCode+reflectionCode+lightsCode,`
+      vec3 N=inverseTransformDirection(normal,viewMatrix);
+      vec3 V=normalize(cameraPosition-scenePoint);
+      vec3 R=reflect(-V,N);
+      float fres=pow(clamp(1.-abs(dot(N,V)),0.,1.),3.8);
+      float direct=clamp(dot(reflectedLight.directDiffuse,vec3(1.65))/max(.0001,dot(diffuseColor.rgb,vec3(1.))),0.,1.);
+      vec3 cover=gallery(scenePoint);
+      vec3 env=environment(scenePoint,R);
+      vec3 base=outgoingLight*(1.-.49*cover.x)+diffuseColor.rgb*(.11*cover.y+.06*cover.x)*max(N.y,0.);
+      if(gloss<0.){
+        // Tinted basecoat under a neutral clear layer.
+        float up=smoothstep(-.85,1.,N.y);
+        base=base*(.78+.43*up)+diffuseColor.rgb*vec3(.12,.06,.02)*up;
+        base.g+=diffuseColor.r*.034*up*up*(1.-.63*dusk);
+        outgoingLight=base*(1.-.34*fres)+env*(.075+.64*fres);
+      }else{
+        outgoingLight=mix(base,env,gloss+(1.-gloss)*fres*.69);
+      }
+      float spec=max(dot(R,daySun),0.);
+      outgoingLight+=sunlight*direct*(pow(spec,290.)*3.4+pow(spec,34.)*.14);
+      outgoingLight+=beams(scenePoint)*.6;
+    `)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if(stripe>0. && inverseTransformDirection(normal,viewMatrix).y>.18){
+        float d=abs(lateral-stripe);
+        float mask=1.-smoothstep(.068,.073,d)+smoothstep(.087,.091,d)*(1.-smoothstep(.101,.107,d));
+        diffuseColor.rgb=mix(diffuseColor.rgb,band,mask);
+      }`)
+  }
+  return mat
+}
+export function trackFinish(mat,surfaceLight=""){
+  mat.customProgramCacheKey=()=>surfaceLight?'track':'trackside'
+  mat.onBeforeCompile=shader=>inject(shader,lightsCode+'\nuniform vec3 daySun,sunlight;\nuniform float dusk;',`
+    vec3 cover=gallery(scenePoint);
+    outgoingLight-=reflectedLight.indirectDiffuse*.59*cover.x;
+    outgoingLight+=diffuseColor.rgb*(.14*cover.x+.25*cover.y)*vec3(1.,.87,.61);
+    outgoingLight+=beams(scenePoint)*(.43+diffuseColor.rgb);
+    ${surfaceLight||'if(cover.x>.01 && diffuseColor.r>.9 && diffuseColor.g>.75 && diffuseColor.b<.5 && cover.z>6.48)outgoingLight+=vec3(1.,.86,.45);'}
+  `)
+  return mat
+}
+

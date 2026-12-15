@@ -1,0 +1,192 @@
+import {velora,orsini,torqueAt,makeTorqueMap} from './motor'
+export const vehicles=[
+ {id:'velora',name:'Velora',model:'GT-S',engine:velora,litres:'3,5 l V6',mass:1340,
+  color:'#ff4322',description:'Kurzer Radstand und wenig Gewicht für schnelle Richtungswechsel.',
+  final:3.73,gears:[3.38,3.54,2.25,1.59,1.23,1,.82],up:7160,down:4180,
+  front:1.28,rear:1.37,load:.51,inertia:1.44,resistance:.00034,traction:.62,radius:.34,launch:1770},
+ {id:'orsini',name:'Orsini',model:'500 R',engine:orsini,litres:'5,0 l V8',mass:1540,
+  color:'#009ce4',description:'Kräftiger Antritt und lange Gänge für die Geraden von Costa Sol.',
+  final:3.42,gears:[3.25,3.24,2.12,1.55,1.18,.95,.79],up:6910,down:3800,
+  front:1.31,rear:1.505,load:.535,inertia:1.71,resistance:.000323,traction:.665,radius:.346,launch:1530}
+]
+for(const v of vehicles){
+ v.dyno=makeTorqueMap(v.engine)
+ let power=0,peak=0
+ for(let r=600;r<=v.engine.limit;r+=10){
+   const torque=torqueAt(v.dyno,r,1)
+   power=Math.max(power,torque*r*Math.PI/30/735.499)
+   peak=Math.max(peak,torque)
+ }
+ v.ps=Math.round(power)
+ v.nm=Math.round(peak)
+}
+export let vehicle=vehicles[0],engineProfile=vehicle.engine
+export function useVehicle(id){
+ vehicle=vehicles.find(v=>v.id===id)||vehicles[0]
+ engineProfile=vehicle.engine
+}
+import * as T from 'three'
+export const {sin,cos,abs,min,max,sign,PI,sqrt,exp,atan2}=Math, clamp=(x,a,b)=>max(a,min(b,x)), mix=(a,b,t)=>a+(b-a)*t, damp=(a,b,k,dt)=>mix(a,b,1-exp(-k*dt)),wrap=(v,n)=>((v%n)+n)%n
+// Coordinates in metres, road tangent faces -Z at the start
+// Horizontal centreline. Use plan metres to design the climbs independently
+// of the bend radii, then resample by true 3D travel distance.
+const plan=[[0,0],[0,-103],[6,-166],[47,-222],[148,-247],[215,-294],[240,-370],[289,-413],[360,-395],[391,-331],[382,-212],[401,-145],[488,-91],[545,-30],[550,92],[525,183],[463,214],[395,199],[316,109],[253,92],[217,130],[226,188],[282,268],[270,335],[206,378],[99,366],[36,307],[5,197],[0,90]]
+const curve=new T.CatmullRomCurve3(plan.map(([x,z])=>new T.Vector3(x,0,z)),true)
+curve.arcLengthDivisions=6000
+const planLength=curve.getLength()
+// Plan metres, height above the grid and length of the vertical easements.
+// Integrate a smoothstep gradient at each end. Grade and curvature are
+// continuous even where the car reaches a crest or the bottom of a dip.
+const hills=[[110,0,0],[329,21.5,72],[608,50,82],[1010,6,95],[1314,35,94],
+             [1575,9,84],[1880,41,87],[2345,0,115]]
+function elevation(x){
+ if(x<=hills[0][0])return 0
+ for(let i=1;i<hills.length;i++){
+   const [end,y,ramp]=hills[i]
+   if(x>end)continue
+   const [begin,y0]=hills[i-1]
+   const m=(y-y0)/(end-begin-ramp)
+   const left=x-begin,right=end-x
+   const t=min(left,right)/ramp
+   if(t>=1)return y0+m*(left-ramp*.5)
+   const rise=m*ramp*t*t*t*(1-.5*t)
+   return left<right?y0+rise:y-rise
+ }
+ return 0
+}
+const divisions=6000,dx=planLength/divisions,chain=new Float64Array(divisions+1)
+for(let i=1;i<=divisions;i++)
+ chain[i]=chain[i-1]+Math.hypot(dx,elevation(i*dx)-elevation((i-1)*dx))
+export const length=chain[divisions], N=Math.round(length/2),step=length/N
+let seg=0
+export const track=Array.from({length:N},(_,i)=>{
+ const s=i*step
+ while(chain[seg+1]<s)seg++
+ const x=(seg+(s-chain[seg])/(chain[seg+1]-chain[seg]))*dx
+ const p=curve.getPointAt(x/planLength),v=curve.getTangentAt(x/planLength)
+ return {x:p.x,y:elevation(x),z:p.z,a:atan2(v.x,-v.z),
+   grade:Math.atan((elevation(x+.5)-elevation(x-.5))),bend:0,turnRate:0}
+})
+for(let i=0;i<N;i++){
+ const p=track[wrap(i-1,N)],q=track[(i+1)%N]
+ track[i].bend=(q.grade-p.grade)/(2*step)
+ track[i].turnRate=atan2(sin(q.a-p.a),cos(q.a-p.a))/(2*step)
+}
+export function at(s,d=0,h=0){
+ const f=wrap(s/step,N), i=Math.floor(f),p=track[i],q=track[(i+1)%N],k=f-i
+ const a=p.a+k*atan2(sin(q.a-p.a),cos(q.a-p.a))
+ const angle=mix(p.grade,q.grade,k),rate=mix(p.turnRate,q.turnRate,k)
+ const scale=clamp(cos(angle)-rate*d,.55,1.5)
+ const grade=atan2(sin(angle),scale)
+ return {x:mix(p.x,q.x,k)+d*cos(a),z:mix(p.z,q.z,k)+d*sin(a),y:mix(p.y,q.y,k)+h,a,grade,
+   bend:mix(p.bend,q.bend,k)*cos(angle)**2/scale**2}
+}
+export function locate(x,z,near){
+ let best=Infinity,idx=0,start=near==null?0:Math.round(near/step)-6
+ for(let j=start;j<start+(near==null?N:13);j++){
+ let i=wrap(j,N),p=track[i],r=(x-p.x)**2+(z-p.z)**2
+ if(r<best){best=r;idx=i}
+ }
+ const p=track[idx],dx=x-p.x,dz=z-p.z
+ const d0=cos(p.a)*dx+sin(p.a)*dz
+ let s=idx*step+(sin(p.a)*dx-cos(p.a)*dz)/clamp(cos(p.grade)-d0*p.turnRate,.55,1.5)
+ // Refine against the particular segment under the tyres. On the inside
+ // of a tight bend its longitudinal spacing can be much shorter.
+ const hit=at(s),j=Math.floor(wrap(s/step,N)),a=track[j],b=track[(j+1)%N]
+ const ta=sin(hit.a),tb=cos(hit.a),offset=(x-hit.x)*tb+(z-hit.z)*ta
+ const arc=atan2(sin(b.a-a.a),cos(b.a-a.a))
+ const span=(b.x-a.x)*ta-(b.z-a.z)*tb-offset*arc
+ s+=((x-hit.x)*ta-(z-hit.z)*tb)*step/max(.4*step,span)
+ const q=at(s),d=(x-q.x)*cos(q.a)+(z-q.z)*sin(q.a)
+ const road=at(s,d)
+ return {...road,d,s:wrap(s,length)}
+}
+
+export const cfg={sensitivity:1.3,dead:0.09,rumble:true,volume:0.36,assist:true}
+export const car={s:0}
+export function reset(s=0){
+ const p=at(s)
+ Object.assign(car,{...p,s:wrap(s,length),yaw:p.a,u:0,v:0,w:0,turn:0,steer:0,d:0,gear:1,rpm:engineProfile.idle,cut:false,shift:0,reverse:0,g:0,ax:0,ay:0,roll:0,tilt:p.grade,slip:0,bump:0,brake:0,gas:0,impact:0,skid:0})
+}
+reset()
+
+export function tick(h,input){
+ const {gears:ratio,final,radius,front:fa,rear:ra,mass,dyno}=vehicle
+ const rpmPerMS=final*60/(radius*PI*2)
+ const c=car,{u,v,w}=c,s=abs(u),k=clamp((s-2)/4,0,1),offset=abs(c.d),grass=offset>8.15,kerb=offset>7.05&&!grass,
+ gas=input.rt,brake=input.lt,hand=input.hand
+ if(u<.25&&u>-1&&brake>.14&&gas<.08){c.reverse+=h;if(c.reverse>.38)c.gear=-1}
+ else c.reverse=0
+ if(c.gear<0&&u>-.28&&gas>.08)c.gear=1
+ let rev=c.gear<0,th=rev?brake:gas,bt=rev?gas:brake
+ c.gas=th;c.brake=hand?1:bt
+ const wanted=input.stick
+ c.turn=damp(c.turn,wanted,input.analog?17:wanted===0?11:5.2,h)
+ // Speed-dependent lock and progressive response around stick centre
+ let turn=c.turn*(input.analog?.55+.45*abs(c.turn):1),lock=.038+.54/(1+(s/9)**1.92)
+ const angle=turn*lock*cfg.sensitivity
+ // Blend into mechanical lock at parking speeds so high sensitivity stays controllable.
+ c.steer=abs(angle)<.5?angle:sign(angle)*(.5+.12*Math.tanh((abs(angle)-.5)/.12))
+ let rpm=s*ratio[max(0,c.gear)]*rpmPerMS
+ c.shift=max(0,c.shift-h)
+ if(!rev&&c.shift<=0){
+ if(rpm>vehicle.up&&c.gear<6){c.gear++;c.shift=.17}
+ else if(c.gear>1&&rpm<(th>.6?vehicle.down:vehicle.down*.73)&&s*ratio[c.gear-1]*rpmPerMS<vehicle.up-380){c.gear--;c.shift=.12}
+ }
+ const motor=engineProfile
+ rpm=s*ratio[max(0,c.gear)]*rpmPerMS
+ const launch=motor.idle+th*vehicle.launch
+ const coupling=clamp((rpm-motor.idle)/800,0,1)
+ c.rpm=damp(c.rpm,clamp(max(rpm,launch),motor.idle,motor.limit+100),20,h)
+ c.cut=c.shift>.065 || rpm>motor.limit || (th<.025 && c.rpm>1650) || (rev&&s>12)
+ // Normal load drops over a crest, and rises through compression.
+ const heading=c.yaw-c.a,along=u*cos(heading)-v*sin(heading)
+ const normalG=clamp(9.81*cos(c.grade)+along*along*c.bend,5.3,14.7)
+ const mu=grass?.49:kerb?.91:1.12,grip=mu*(normalG+s*s*.00046)
+ const crankTorque=torqueAt(dyno,c.rpm,c.cut?0:th)
+ const wheelTorque=ratio[max(0,c.gear)]*final*.9*crankTorque*(c.shift>0?.2:1)
+ const drive=(rev?-1:1)*clamp(wheelTorque/(radius*mass),0,grip*vehicle.traction)
+ const drag=vehicle.resistance*s*s+(grass?2.45:.16)+coupling*max(0,-wheelTorque)/(radius*mass)
+ const resist=drag+grip*bt*.97+(hand?3.9:0)
+ let acc=drive-9.81*sin(c.grade)*cos(heading)
+ let forward=u+h*acc
+ forward-=sign(forward)*min(abs(forward),resist*h)
+ // Bicycle model. Axle loading, tyre saturation and combined grip under power.
+ let load=clamp(vehicle.load-c.ax*.017,.32,.72),front=grip*load*sqrt(1-.55*bt*bt),
+ rear=grip*(1-load)*sqrt(max(.28,1-.62*(drive/(grip*(1-load)))**2-.48*bt*bt))*(hand?.3:1)
+ let af=c.steer*sign(u)-atan2(v+fa*w,max(3,s)),ar=-atan2(v-ra*w,max(3,s))
+ let ff=front*Math.tanh(af*12),fr=rear*Math.tanh(ar*13)
+ const targetYaw=clamp(u*Math.tan(c.steer)/(fa+ra),-grip/max(s,1),grip/max(s,1))
+ let assist=cfg.assist&&!hand?clamp((s-6)/9,0,1):0
+ let yawAcc=(ff*fa-fr*ra)/vehicle.inertia+assist*((targetYaw-w)*2.8+clamp(v*.63,-1.7,1.7))
+ c.w=mix(targetYaw,w+h*yawAcc,k)
+ if(u<0)c.w=damp(c.w,targetYaw,12,h)
+ c.v=mix(c.w*ra,v+h*(ff+fr-w*u+9.81*sin(c.grade)*sin(heading)),k)
+ c.u=forward+h*w*v*k
+ c.yaw+=c.w*h
+ // Body speed follows the road surface. Project its uphill component
+ // onto the horizontal map so timing and gravity use the same metre.
+ const dir=c.yaw-c.a,loss=(1-cos(c.grade))*(c.u*cos(dir)-c.v*sin(dir))
+ c.x+=(sin(c.yaw)*c.u+cos(c.yaw)*c.v-sin(c.a)*loss)*h
+ c.z+=(-cos(c.yaw)*c.u+sin(c.yaw)*c.v+cos(c.a)*loss)*h
+ let road=locate(c.x,c.z,c.s)
+ c.s=road.s;c.d=road.d;c.a=road.a;c.y=road.y;c.grade=road.grade;c.bend=road.bend
+ let diff=c.yaw-c.a,side=sign(c.d),limit=10.4-abs(cos(diff))*1.01-abs(sin(diff))*(vehicle.id==="orsini"?2.18:2.02)
+ c.impact=max(0,c.impact-h*3)
+ if(abs(c.d)>limit){
+ let excess=c.d-limit*side
+ c.x-=excess*cos(c.a);c.z-=excess*sin(c.a);c.d=limit*side
+ let normal=(sin(diff)*c.u+cos(diff)*c.v)
+ if(normal*side>0){
+ c.u=(c.u-1.12*normal*sin(diff))*(1-h*1.45)
+ c.v-=1.12*normal*cos(diff);c.w*=.67
+ c.impact=max(c.impact,min(1,abs(normal)/7))
+ }
+ }
+ c.ax=damp(c.ax,clamp((c.u-u)/h,-13,9),9,h)
+ c.ay=damp(c.ay,clamp(ff+fr,-13,13),10,h)
+ c.roll=damp(c.roll,c.ay*.004,8,h)
+ c.tilt=damp(c.tilt,c.ax*.003+Math.atan(Math.tan(road.grade)*cos(diff)),16,h)
+ c.bump=(kerb?.021:grass?.029:0)*min(s/6,1)*sin(road.s*3.1)
+ c.skid=clamp((max(abs(af),abs(ar))-.108)*4+hand*.63,0,1)*min(1,s/9)
+}

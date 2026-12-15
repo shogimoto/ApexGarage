@@ -1,0 +1,17 @@
+{
+  "name": "apex-garage",
+  "private": true,
+  "description": "APEX GARAGE · Costa Sol",
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "verify": "node tools/verify.cjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.169.0"
+  }
+}
