@@ -1,5 +1,11 @@
 # APEX GARAGE · Costa Sol
 
+**[Jetzt im Browser spielen →](https://shogimoto.github.io/ApexGarage/)**
+
+Öffne den Link in einem aktuellen Browser mit WebGL 2. Mit **W** oder **RT** startest du das Rennen. Mit **H** oder **RB** öffnest du den Fahrzeughändler. Online- und Offline-Version speichern Einstellungen und Bestzeiten getrennt.
+
+## Offline spielen
+
 [**Spiel herunterladen · ZIP (9,73 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecke](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Fahrzeuge, Strecke, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
@@ -8,7 +14,7 @@ Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit Web
 
 ## Die erste Runde
 
-Drücke **W** oder **RT**, um das Rennen gegen sieben KI-Fahrer zu starten. In den Rennoptionen kannst du eine, drei oder fünf Runden und die KI-Stärke wählen. Über das Pausenmenü erreichst du das Zeitfahren, die Lenkempfindlichkeit und die Einstellungen für Licht und Rückspiegel.
+Du startest gegen sieben KI-Fahrer. In den Rennoptionen kannst du eine, drei oder fünf Runden und die KI-Stärke wählen. Über das Pausenmenü erreichst du das Zeitfahren, die Lenkempfindlichkeit und die Einstellungen für Licht und Rückspiegel.
 
 Für eine freie Probefahrt öffnest du in der Startaufstellung den **Händler**. Die Probefahrt verändert weder deine Auswahl noch deine Bestzeit. Mit **Auswählen** übernimmst du das Auto für Rennen und Zeitfahren.
 
@@ -57,6 +63,10 @@ npm run verify
 - `npm test` prüft beide Motorprofile, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.
+
+## GitHub Pages
+
+GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://github.com/shogimoto/ApexGarage/tree/gh-pages). Für eine neue Spielversion kopierst du die geprüfte `dist/ApexGarage.html` als `index.html` in diesen Branch und pushst die Änderung. Die Datei `.nojekyll` bleibt dort liegen. Änderungen auf `main` allein aktualisieren die Live-Version nicht.
 
 ## Projektstruktur
 
