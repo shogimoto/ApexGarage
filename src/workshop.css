@@ -1,0 +1,126 @@
+#mainMenu button{height:6vh}
+#mainMenu #tuneMenu:not([aria-current]) svg,#wallet,#finishSummary #payout{color:var(--accent)}
+#wallet{font:italic 700 1.17em barlow-condensed;letter-spacing:.045em;border-right:1px solid #fff4;padding-right:1.3em;margin-right:.65em}
+#home.free #wallet{display:none}
+@media(max-aspect-ratio:10999/10000){#mainMenu button{height:3.88vh}#wallet{padding-right:.45em;margin:0}#finishSummary{gap:7px}#finishSummary span{font-size:11px}}
+#home.tuning{background:linear-gradient(90deg,#050c18f5,#06101fc4 29%,transparent 55%),linear-gradient(180deg,#040b16fa,transparent 36%,transparent 48%,#050c17d6 65%,#050c16fa 99%)}
+#home.tuning :is(header,footer,#garagePanel,#garageCar){display:none}
+#workshop{--blue:#8ba3bf;--ice:#c1d2e6;--line:1px solid #acc6e43b;--gap:1.45vw;--edge:4vw;--shade:#101d2eea;--display:barlow-condensed,sans-serif;position:absolute;inset:0;pointer-events:none;font-size:min(1.34vw,2.4vh)}
+#workshop button,#benchAsk{pointer-events:auto}
+#workshop button{background:#213249cb;border-radius:.16em}
+#workshop button:hover{background:#38516d}
+#workshop button:disabled{opacity:.55;cursor:default}
+#workshop button:focus-visible{outline-offset:1px;outline:2px solid white}
+#benchScreen{position:absolute;inset:0 var(--edge);display:grid;grid-template-columns:34% 1fr;grid-template-rows:11vh 6.7vh 38.6vh 1fr 8.5vh;column-gap:2.1vw}
+.benchHeader,#benchNav,#tuneHelp,.benchLine,.preset,#partActions,#tuneSlots,#lookBuild,#curve>div,#categories,#parts button{display:flex;align-items:center}
+.benchHeader,#benchNav,#tuneHelp{grid-column:1/-1}
+.benchHeader{gap:1em;font-family:var(--display);text-transform:uppercase}
+.benchHeader h2{margin:0;font:italic 800 2.02em/1 var(--display)}
+.benchHeader h2 span,.benchHeader em{color:var(--accent)}
+#workshop #leaveBench{height:2.14em;width:2.5em;background:#1f2c3aba;border:var(--line);display:grid;place-items:center}
+#leaveBench svg{width:1.29em;height:1.29em}
+#benchCar{font:italic 700 1.23em var(--display);padding-left:1em;border-left:var(--line);letter-spacing:.04em}
+#benchBalance{margin-left:auto;font:italic 700 1.28em var(--display);letter-spacing:.045em;background:linear-gradient(110deg,#3b3617,#242822ad);padding:.35em 1em;color:var(--accent);border-right:3px solid var(--accent)}
+#benchNav{gap:.37em;height:100%}
+#workshop #benchNav button{height:100%;font:italic 700 1.03em/1 var(--display);text-transform:uppercase;letter-spacing:.023em}
+#workshop #benchNav>button{width:1.5em;font:700 1.68em var(--display)}
+#categories{flex:1;gap:.22em;height:100%}
+#categories button{flex:1;white-space:nowrap}
+#categories button:nth-child(5),#categories button:nth-child(6){flex:1.32}
+#workshop :is(#categories,#tuneSlots) button[aria-pressed=true],#workshop #fitPart,#workshop #confirmPart{color:var(--ink);background:var(--accent);text-shadow:none}
+#inventory{grid-row:3/5;display:grid;grid-template-rows:6.4vh 1fr 8.8vh}
+.benchLine,#partContext,#lookBuild,#askTag,#curve>div{color:var(--ice);font:700 .803em var(--display);text-transform:uppercase;letter-spacing:.105em}
+.benchLine{justify-content:space-between}
+#partIndex,#partContext,#askTag{color:var(--accent)}
+#parts{display:grid;grid-template-rows:repeat(5,1fr);gap:.73vh;min-height:0}
+#workshop #parts button{display:grid;grid-template-columns:26% auto 1fr;gap:.44em;text-align:left;padding:.08em .83em .08em .32em;min-height:0;background:linear-gradient(116deg,#213452f2,#142337ef);border:1px solid #9db6d92b;border-left:3px solid transparent;text-shadow:0 2px 6px #0006}
+#parts button b,#parts button span{font:700 1.04em/1.05 var(--display)}
+#parts button span{text-align:right;font-size:.88em;color:var(--ice);white-space:nowrap}
+#parts button.mounted span,#metrics .plus{color:#77f1ba}
+#workshop #parts button:hover{border-color:var(--ice)}
+#workshop #parts button[aria-pressed=true]{border-color:var(--accent);background:linear-gradient(112deg,#544a24ed,#2c3032f2);box-shadow:0 4px 9px #0204157a}
+#parts button[aria-pressed=true] b,#parts button[aria-pressed=true]:not(.mounted) span{color:var(--accent)}
+#parts .thumb{width:min(7vw,13.4vh);aspect-ratio:1.44;background-size:500% 600%;background-repeat:no-repeat;filter:drop-shadow(0 .27em .18em #030717a6);justify-self:center}
+.preset{font:700 1em var(--display);gap:.7em;text-transform:uppercase}
+.preset strong{letter-spacing:.07em;color:var(--ice);font-size:.89em}
+#tuneSlots{gap:.26em}
+#tuneSlots button{height:2.1em;width:2.39em;font-style:italic}
+#workshop #returnStock{margin-left:auto;font-size:.9em;text-transform:uppercase;background:transparent;color:var(--ice)}
+#workshop #returnStock:hover{color:white}
+#workshop #returnStock kbd{margin-left:.45em}
+#lookBuild{grid-column:2;grid-row:3;align-self:start;justify-self:end;gap:.87em;margin-top:1.3em;text-shadow:0 2px 3px #0005;background:#0b1524cd;padding:.47em .8em;border-radius:3px}
+#previewLabel{color:var(--accent);border-right:var(--line);padding-right:.87em}
+#partDetails{grid-area:4/2;display:grid;align-content:space-between;grid-template-columns:1.55fr 1fr;grid-template-rows:44% 26% 23%;column-gap:2vw;background:linear-gradient(115deg,#112032f0,#0a1422f5);border:var(--line);border-top:2px solid #98b3d5a8;padding:1.9vh var(--gap);border-radius:.24em}
+#partText{align-self:center}
+#partContext{font-size:.758em}
+#workshop h3{margin:.33vh 0 .71vh;font:italic 800 1.64em/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}
+#workshop p{margin:0;font-size:.88em;color:#d4dfef;line-height:1.29}
+#curve{display:grid;grid-template-rows:1.35em 1fr;min-height:0;align-items:center}
+#curve>div{font-size:.66em;letter-spacing:.05em;gap:.64em}
+#curve b{margin-right:auto;color:white}
+#curve em{color:var(--accent);font-style:normal}
+#curve svg{width:100%;height:100%;overflow:visible}
+#metrics,#partActions{grid-column:1/-1}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);align-content:center;border-block:var(--line);font-family:var(--display)}
+#metrics>div+div{padding-left:1em;border-left:var(--line)}
+#metrics small{display:block;color:var(--ice);letter-spacing:.072em;text-transform:uppercase;font-size:.73em}
+#metrics span,#metrics i,#metrics em{font-size:.91em;color:var(--blue);font-style:normal}
+#metrics i{margin:0 .2em}
+#metrics b{font:italic 800 1.31em var(--display)}
+#metrics em{color:var(--ice);font-size:.77em}
+#metrics .minus{color:#ff907e}
+#workshop #partActions{gap:.65em;align-items:end}
+#workshop #partActions button,#benchAsk button{flex:1;text-transform:uppercase;font:italic 700 1.06em var(--display);height:5.7vh;letter-spacing:.02em}
+#workshop #fitPart{flex:1.46}
+#workshop #fitPart:disabled{background:#8c99a9}
+#workshop #partActions kbd{font-style:normal;font-size:.84em;margin-right:.46em}
+#workshop #fitPart kbd:not(.face){background:#262413;color:var(--accent)}
+#workshop #fitPart:hover,#workshop #confirmPart:hover{filter:brightness(1.12)}
+#tuneHelp{justify-content:center;gap:3vw;align-self:end;height:7.18vh;border-top:var(--line);font-size:.9em}
+#tuneHelp span{display:inline-flex;align-items:center;gap:.59em}
+#benchAsk{position:absolute;inset:0;background:#030914ad;backdrop-filter:blur(5px);display:grid;place-items:center}
+#benchAsk>div{background:linear-gradient(125deg,#20324b,#0d1828);padding:2em;width:29em;max-width:92vw;border-top:3px solid var(--accent);box-shadow:0 1em 4em #020410ad}
+#benchAsk h3{margin:.53em 0}
+#benchAsk p{font-size:1em}
+#benchAsk [role]>div:last-child{display:flex;gap:.8em;margin-top:1.59em}
+#benchAsk button:focus{outline:2px solid white;outline-offset:3px}
+@media(max-aspect-ratio:10999/10000){
+ #home.tuning{background:linear-gradient(180deg,#030c17f5,transparent 26%,#040c18f5 41%,#040c18)}
+ #workshop{font-size:min(3.6vw,1.97vh)}
+ #benchScreen{grid-template-columns:1fr;grid-template-rows:7vh 7vh 22vh 28vh 1fr 5.2vh}
+ .benchHeader{gap:.56em}
+ .benchHeader h2{font-size:1.39em}
+ #benchCar{font-size:.88em;padding-left:.7em}
+ #benchBalance{font-size:1em;padding:.35em .6em}
+ #workshop #leaveBench{width:1.86em;height:1.86em}
+ #workshop #benchNav>button{display:none}
+ #categories{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+ #workshop #benchNav button{font-size:.82em}
+ #lookBuild{grid-area:3/1;font-size:.67em;margin-top:.62em}
+ #inventory{grid-area:4/1;grid-template-rows:3.42vh 1fr 5.35vh}
+ #parts{grid-template-rows:1fr;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5vw}
+ #workshop #parts button{grid-template-columns:1fr;grid-template-rows:44% 31% 25%;border-left-width:1px;text-align:center;padding:0 .06em;gap:0;justify-items:center;align-items:center}
+ #parts .thumb{width:min(16.2vw,10vh)}
+ #parts button b{font-size:.86em;overflow-wrap:anywhere;hyphens:auto}
+ #parts button span{font-size:.74em}
+ #tuneSlots button{height:1.92em}
+ #partDetails{grid-area:5/1;padding:1.31vh 2.6vw;grid-template-columns:1.7fr 1fr}
+ #partContext{font-size:.75em}
+ #workshop h3{font-size:1.44em}
+ #workshop p{font-size:.9em}
+ #metrics>div+div{padding-left:.41em}
+ #metrics small{font-size:.66em;letter-spacing:.014em}
+ #metrics span,#metrics i{font-size:.78em;margin:0}
+ #metrics b{font-size:1.07em}
+ #metrics em{font-size:.65em}
+ #curve>div{font-size:.65em}
+ #curve>div span,#curve>div em{display:none}
+ #workshop #partActions button{height:5.18vh;font-size:1em}
+ #tuneHelp{height:4.7vh;gap:2vw;justify-content:space-between;font-size:.79em}
+ #tuneHelp span:last-child{display:none}
+}
+@media(max-aspect-ratio:11/20){
+ #parts button b{font-size:.8em}
+ #partDetails{grid-template-columns:1fr}
+ #curve{display:none}
+}

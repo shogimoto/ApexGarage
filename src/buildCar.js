@@ -1,0 +1,84 @@
+import {makeTorqueMap,torqueAt} from './motor'
+import {parts} from './tuning'
+
+// Rebuild profiles from factory data. A preview must never mutate a running
+// audio worklet, a saved car or the model used by the rest of the field.
+const benches=new Map()
+function measure(base,fit){
+ const selected=parts.filter(p=>p.group<2&&fit.has(p.id)).map(p=>p.id)
+ const key=[base.id,...selected].join('/')
+ if(benches.has(key))return benches.get(key)
+ const p=JSON.parse(JSON.stringify(base.engine))
+ p.filling=1
+ if(fit.has('ecu')){p.sparkAdvance+=1.4;p.limit+=240;p.filling+=.025}
+ if(fit.has('pistons'))p.compression+=1.15
+ if(fit.has('cams')){p.inlet.open-=6;p.inlet.close+=9;p.outlet.close+=4;p.inlet.areaMM2*=1.08}
+ if(fit.has('head')){p.inlet.areaMM2*=1.14;p.outlet.areaMM2*=1.14}
+ if(fit.has('turbo'))p.boost=.32
+ if(fit.has('filter')){p.filling+=.016;p.intake[1][3]*=.65}
+ if(fit.has('intake')){
+  p.inletRunnerMM=p.inletRunnerMM.map(n=>n*.84)
+  p.inletDiameterMM+=3;p.intake[0][1]*=1.14;p.filling+=.021
+ }
+ if(fit.has('headers')){
+  p.headerDiameterMM+=4
+  p.headersMM.fill(base.id==='velora'?525:780)
+  p.outlet.areaMM2*=1.1;p.filling+=.011
+ }
+ if(fit.has('cat')){p.exhaust[0][3]*=.55;p.exhaust[0][1]*=1.12;p.filling+=.012}
+ if(fit.has('exhaust')){
+  p.exhaust[1][3]*=.48;p.exhaust[2][1]*=1.18
+  p.exhaust[2][0]*=.86;p.filling+=.019
+ }
+ const dyno=makeTorqueMap(p)
+ let power=0,peak=0
+ for(let r=600;r<=p.limit;r+=10){
+  const torque=torqueAt(dyno,r,1)
+  power=Math.max(power,torque*r*Math.PI/30/735.499)
+  peak=Math.max(peak,torque)
+ }
+ const result={engine:p,dyno,ps:Math.round(power),nm:Math.round(peak)}
+ if(benches.size>=64)benches.delete(benches.keys().next().value)
+ benches.set(key,result)
+ return result
+}
+export function buildCar(base,ids=[]){
+ const fit=new Set(ids)
+ const v={...base,...measure(base,fit),parts:[...fit],
+  shiftUp:.17,shiftDown:.12,flywheel:1,braking:1,dry:1,wet:1,
+  turnIn:1,steering:1,roll:1,transfer:1,drop:0,ride:1,
+  aero:.00046,balance:0}
+ if(fit.has('ecu'))v.up+=240
+ if(fit.has('turbo'))v.mass+=24
+ if(fit.has('intake'))v.mass-=3
+ if(fit.has('exhaust'))v.mass-=12
+ if(fit.has('diff'))v.traction+=.072
+ if(fit.has('short'))v.final*=1.12
+ if(fit.has('long'))v.final*=.9
+ if(fit.has('clutch')){v.shiftUp=.085;v.shiftDown=.074}
+ if(fit.has('flywheel')){
+  v.flywheel=.7;v.mass-=4;v.launch+=210
+  v.engine={...v.engine,flywheelKgM2:v.engine.flywheelKgM2*v.flywheel}
+ }
+ if(fit.has('springs')){v.drop=.020;v.roll=.8;v.transfer=.92;v.inertia*=.976}
+ if(fit.has('coilovers')){
+  v.drop=.035;v.roll=.62;v.transfer=.84;v.inertia*=.956
+  v.turnIn*=1.07;v.ride=1.18;v.dry*=1.025;v.wet*=1.014
+ }
+ if(fit.has('frontbar')){v.turnIn*=1.13;v.roll*=.86}
+ if(fit.has('rearbar')){v.inertia*=.91;v.roll*=.85}
+ if(fit.has('rack'))v.steering*=1.16
+ if(fit.has('pads'))v.braking*=1.065
+ if(fit.has('ceramic')){v.braking*=1.092;v.mass-=9}
+ if(fit.has('sport')){v.dry*=1.075;v.wet*=1.045}
+ if(fit.has('slick')){v.dry*=1.16;v.wet*=.78}
+ if(fit.has('rain')){v.dry*=.955;v.wet*=1.155}
+ if(fit.has('carbon')){v.mass-=base.id==='velora'?84:106;v.inertia*=.945}
+ if(fit.has('rims')){v.mass-=14;v.inertia*=.976}
+ if(fit.has('splitter')){v.aero+=.000205;v.balance+=.018;v.resistance*=1.023;v.mass+=3}
+ if(fit.has('floor')){v.aero+=.000185;v.resistance*=.969;v.mass+=4}
+ if(fit.has('wing')){v.aero+=.00039;v.balance-=.024;v.resistance*=1.094;v.mass+=6}
+ // Resistance is acceleration per (m/s)^2. Hold frontal area constant after weight changes.
+ v.resistance*=base.mass/v.mass
+ return v
+}

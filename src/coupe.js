@@ -1,3 +1,4 @@
+import {makeTrim,fitTrim} from './trim'
 import {architecture} from './architecture'
 import {recordTraces} from './traces'
 import {shadeRoots} from './grove.js'
@@ -33,6 +34,7 @@ export function switchCar(id){
  for(const obj of Object.values(garage))obj.root.visible=obj===selected
  root=selected.root;body=selected.body;wheels=selected.wheels
  for(const o of wheels)o.rotation.set(0,0,0,'YXZ')
+ fitTrim(root,vehicle)
  installMirrors(root)
 }
 function register(root,id){
@@ -139,6 +141,7 @@ export async function loadBlender(){
  coast=world
  scene.add(world,garage.velora.root,garage.orsini.root)
  buildGrid(blobShadow)
+ for(const [id,model] of Object.entries(garage))makeTrim(model,id,materials)
  switchCar(vehicle.id)
 }
 // Tilt the full wheel assembly onto the road plane, including when
@@ -157,7 +160,7 @@ export function updateCar(dt){
  root.position.set(c.x,c.y+c.bump*.26,c.z)
  align(root,c)
  body.rotation.set(c.tilt-root.rotation.x,0,c.roll,'YXZ')
- body.position.y=c.bump
+ body.position.y=c.bump-vehicle.drop
  for(let i=0;i<4;i++){
    wheels[i].rotation.x-=c.u*dt/(vehicle.id==="orsini"?.354:.352)
    if(i<2)wheels[i].rotation.y=-c.steer

@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {renderer} from './scene'
-import {course} from './physics'
+import {fitTrim} from './trim'
+import {course,vehicles} from './physics'
 import {unpack} from './coupe'
 import {displayModel} from './showroom'
 
@@ -125,7 +126,7 @@ export async function loadGarage(){
  probe.update(renderer,hall)
  floor.material=mirror
 }
-export function renderGarage(id,colour,angle,height,zoom,free){
+export function renderGarage(id,colour,angle,height,zoom,free,preview=null){
  coastSign.visible=course.id==='costa'
  mountainSign.visible=course.id==='nero'
  tokyoSign.visible=course.id==='tokyo'
@@ -136,10 +137,11 @@ export function renderGarage(id,colour,angle,height,zoom,free){
  }
  for(const [key,car] of cars)car.model.visible=key===id
  cars.get(id).tint.set(colour)
+ fitTrim(cars.get(id).model,preview||vehicles.find(v=>v.id===id))
  renderer.getDrawingBufferSize(size)
  const ratio=size.x/size.y,portrait=ratio<1.1
- const x=(free||portrait) ? .5 : .663, y=free ? .5 : portrait ? .299 : .49
- const scale=free?Math.min(size.x*.16,size.y*.258):Math.min(size.x*(portrait?.166:.113),size.y*(portrait?.139:.209))
+ const x=(free||portrait) ? .5 : preview?.687:.663, y=preview?(portrait?.244:.337):free?.5:portrait?.299:.49
+ const scale=preview?Math.min(size.x*(portrait?.15:.102),size.y*(portrait?.096:.151)):free?Math.min(size.x*.16,size.y*.258):Math.min(size.x*(portrait?.166:.113),size.y*(portrait?.139:.209))
  eye.aspect=ratio;eye.fov=Math.atan(size.y/(2*6.6*scale*Math.min(zoom,1)))*360/Math.PI
  const distance=6.6/Math.max(1,zoom)
  function aim(sign){

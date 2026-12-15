@@ -4,6 +4,44 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Tuning-Werkstatt
+
+Wähle im Hauptmenü mit **LB / RB** den Velora GT-S oder den Orsini 500 R. Öffne anschließend die **Tuning-Werkstatt**. Bei der Auswahl eines Teils siehst du die Werte deines aktuellen Setups und die Vorschau mit dem neuen Teil. Beim Velora erhöht der Twin-Scroll-Turbo zum Beispiel die simulierte Spitzenleistung von 319 auf 454 PS und das Gewicht um 24 kg.
+
+![Vergleich von Serie und Turbo im Velora GT-S](docs/screenshots/Tuning-Turbo.jpg)
+
+Du startest mit **45.000 Cr.** für beide Autos zusammen. Mit **X** kannst du das ausgewählte Teil vor dem Kauf kostenlos auf deiner aktuellen Strecke ausprobieren, auch wenn dein Guthaben dafür noch nicht reicht. **B** bringt dich zum selben Teil zurück. Probefahrten verändern weder das Guthaben noch die Bestzeiten.
+
+| In der Werkstatt | Xbox | Tastatur |
+| --- | --- | --- |
+| Kategorie wechseln | LB / RB | ← / → |
+| Teil auswählen | Steuerkreuz ↑ ↓ oder linker Stick | ↑ / ↓ |
+| Kauf bestätigen, ein- oder ausbauen | A | Enter |
+| Probefahrt starten | X | T |
+| Von der Probefahrt zurückkehren | B | H |
+| Zwischen Setup A, B und C wechseln | Y | F |
+| Aktives Setup auf Serie zurücksetzen | Rechten Stick drücken und mit A bestätigen | R und Enter |
+| Abbrechen oder Werkstatt verlassen | B | Esc |
+
+Jedes Fahrzeug hat ein eigenes Teilelager und **drei automatisch gespeicherte Setups**. Du zahlst für ein Teil einmal pro Fahrzeug. Danach kannst du es beliebig oft ausbauen und in allen drei Setups nutzen. Die Auswahl von Reifen, Achsübersetzung und Federung ersetzt jeweils die zuvor gewählte Variante. Beim Zurücksetzen bleiben alle Käufe und die beiden anderen Setups erhalten.
+
+![Vorschau des GT-Heckflügels mit montierten Schmiedefelgen](docs/screenshots/Tuning-Aero.jpg)
+
+### Alle 30 Teile
+
+| Kategorie | Verfügbare Teile |
+| --- | --- |
+| Motor | Sportsteuergerät, Schmiedekolben, Sportnockenwellen, Sportzylinderkopf, Twin-Scroll-Turbo |
+| Gaswechsel | Sportluftfilter, Carbon-Airbox, Fächerkrümmer, Sportkatalysator, Titan-Abgasanlage |
+| Antrieb | Sperrdifferenzial, kurze Achse, lange Achse, Rennkupplung, leichtes Schwungrad |
+| Fahrwerk | Sportfedern, Gewindefahrwerk, Stabilisator vorn, Stabilisator hinten, Sportlenkgetriebe |
+| Bremsen & Reifen | Sportbremsbeläge, Keramikbremse, Sportreifen, Rennslicks, Regenreifen |
+| Leichtbau & Aero | Carbon-Karosserie, Schmiedefelgen, Frontsplitter, Heckdiffusor, GT-Heckflügel |
+
+**Tipp für Neo Tokyo** – Lass Setup A in Serie und montiere in B die Regenreifen. Vergleiche den Bremspunkt für die erste Rechtskurve. Auf trockenem Asphalt in Costa Sol haben die Rennslicks mehr Grip. Die Werte beruhen auf dem Fahrmodell des Spiels.
+
+Abgeschlossene Rennen bringen je nach Strecke, Rundenanzahl, KI-Stärke und Platzierung Credits. Im Zeitfahren erhältst du pro abgeschlossener Runde eine Prämie, auf Costa Sol etwa 1.700 Cr. Für jedes Auto und jede Strecke speichert das Spiel eine Serienbestzeit und eine gemeinsame Bestzeit aller getunten Setups. Das Fahrerprofil zeigt die zur aktuellen Ausstattung passende Zeit.
+
 ## Streckenauswahl
 
 Öffne in der Garage **Streckenauswahl** oder klicke oben rechts auf den Streckennamen. **LB / RB** oder **← / →** wechseln den Kurs. **Y** oder **F** schalten zwischen drei Kameraperspektiven um. Mit **A** oder **Enter** übernimmst du den Kurs für Rennen, Zeitfahren und Probefahrten. Mit **B** oder **Esc** kehrst du ohne Änderung zurück. Die gelben Abschnitte auf der Karte zeigen die Tunnel und die Galerie.
@@ -16,7 +54,7 @@ Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den X
 
 ![Neo Tokyo in der Streckenauswahl](docs/screenshots/NeoTokyo-Auswahl.jpg)
 
-Das Spiel speichert die letzte Streckenwahl und für jede Kombination aus Auto und Strecke eine eigene Zeitfahrbestzeit. Bestehende Zeiten bleiben Costa Sol zugeordnet. Siege und Podestplätze zählen über alle drei Kurse hinweg.
+Das Spiel speichert die letzte Streckenwahl. Zeitfahrbestzeiten aus älteren Spielständen bleiben als Serienzeiten auf dem jeweiligen Kurs erhalten. Siege und Podestplätze zählen über alle drei Kurse hinweg.
 
 ### Neo Tokyo bei Nacht
 
@@ -46,7 +84,7 @@ In der Röhre hörst du den Motor, den nächsten Gegner und Reifenreflexionen vo
 
 Beide Sportcoupés stehen frei zur Verfügung. Mit **LB** und **RB** wechselst du im Hauptmenü direkt dein aktives Auto. Unter **Meine Fahrzeuge** kannst du die technischen Daten vergleichen, bevor du mit **A** bestätigst oder mit **B** abbrichst. Beim **Fahrzeughändler** startet **X** eine unverbindliche Testfahrt.
 
-Die **Werkstatt** bietet für jedes Modell den Werkslack und fünf weitere Farben. Mit **A** speicherst du den gewählten Lack auch für die Strecke. **B** verwirft die Vorschau. Im **Fahrerprofil** stehen deine bisherigen Bestzeiten aus dem Zeitfahren. Das Spiel zählt auch abgeschlossene Rennen, Siege und Podestplätze. Über **Einstellungen** erreichst du unter anderem Lenkempfindlichkeit, Licht, Spiegel und Motorlautstärke.
+Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farben. Mit **A** speicherst du den gewählten Lack auch für die Strecke. **B** verwirft die Vorschau. Im **Fahrerprofil** stehen deine bisherigen Bestzeiten aus dem Zeitfahren. Das Spiel zählt auch abgeschlossene Rennen, Siege und Podestplätze. Über **Einstellungen** erreichst du unter anderem Lenkempfindlichkeit, Licht, Spiegel und Motorlautstärke.
 
 | In der Garage | Xbox | Tastatur oder Maus |
 | --- | --- | --- |
@@ -62,9 +100,9 @@ Die **Werkstatt** bietet für jedes Modell den Werkslack und fünf weitere Farbe
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (15,19 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (15,51 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
-Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Fahrzeuge, alle drei Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
+Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Tuning-Werkstatt, Fahrzeuge, alle drei Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
 ![Probefahrt im Orsini 500 R auf der Startgeraden von Costa Sol](docs/screenshots/CostaSol-Testfahrt.jpg)
 
@@ -74,7 +112,7 @@ Du startest gegen sieben KI-Fahrer. In den Rennoptionen kannst du eine, drei ode
 
 Für eine freie Probefahrt öffnest du den **Händler** in der Garage oder in der Startaufstellung. Die Probefahrt verändert weder deine Auswahl noch deine Bestzeit. Mit **Auswählen** übernimmst du das Auto für Rennen und Zeitfahren.
 
-| Modell | Motor | Leistung | Drehmoment | Masse |
+| Serienmodell | Motor | Leistung | Drehmoment | Masse |
 | --- | --- | ---: | ---: | ---: |
 | Velora GT-S | 3,5 l V6 | 319 PS | 348 Nm | 1.340 kg |
 | Orsini 500 R | 5,0 l V8 | 480 PS | 516 Nm | 1.540 kg |
@@ -104,7 +142,7 @@ In der Startaufstellung kommst du mit **B** oder **Esc** zurück in die Garage. 
 | Pause und Optionen | Esc oder P | Menü |
 | Ton umschalten | M | View |
 
-Fahrzeugwahl, Lack, Optionen, Rennstatistik und Bestzeiten liegen im lokalen Browserspeicher. Online- und Offline-Version speichern diese Daten getrennt. Wenn du bereits gespielt hast, behalte das Browserprofil und möglichst den Dateipfad bei. Je nach Browser kann ein neuer Speicherort einen eigenen Spielstand bekommen.
+Guthaben, Teilelager, Setups, Fahrzeugwahl, Lack, Optionen, Rennstatistik und Bestzeiten liegen im lokalen Browserspeicher. Online- und Offline-Version speichern diese Daten getrennt. Wenn du bereits gespielt hast, behalte das Browserprofil und möglichst den Dateipfad bei. Je nach Browser kann ein neuer Speicherort einen eigenen Spielstand bekommen.
 
 ## Aus dem Quellcode bauen
 
@@ -117,7 +155,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle drei Strecken, die Menüeingaben, beide Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen.
+- `npm test` prüft alle drei Strecken, die Menüeingaben, beide Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile für beide Autos, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.
 
@@ -130,15 +168,22 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | Pfad | Inhalt |
 | --- | --- |
 | [src](src/) | Spiellogik, Benutzeroberfläche, Händler, Fahrphysik und WebGL-Darstellung |
+| [src/tuning.js](src/tuning.js) und [src/buildCar.js](src/buildCar.js) | Teilekatalog, Käufe, Setups, Prämien und Berechnung der Fahrzeugdaten |
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6 und V8 |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Bearbeitbare Szenen für Garage, Costa Sol mit Velora, Passo Nero, Neo Tokyo und Orsini |
+| [blender](blender/) | Bearbeitbare Szenen für Tuningteile, Garage, Costa Sol mit Velora, Passo Nero, Neo Tokyo und Orsini |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
 
 Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin`, `assets/nero-probes.bin` und `assets/tokyo-probes.bin` dienen den Reflexionen auf Lack und Glas.
+
+### Tuningteile in Blender bearbeiten
+
+[Tuning.blend](blender/Tuning.blend) enthält 30 Modelle in einzelnen Collections. Die Kamera zeigt die fünf Teile jeder Kategorie in einer Reihe. Das Spiel nutzt das gerenderte Bild [tuning.webp](assets/textures/tuning.webp) für die Teileliste. Die am Auto sichtbaren Änderungen wie Felgen, Flügel, Diffusor und Tieferlegung setzt [trim.js](src/trim.js) direkt am Fahrzeugmodell um.
+
+Mit `blender -b --factory-startup --python-exit-code 1 -P blender/tuning.py` erzeugst du die Szene und das Bild neu. Das Skript überschreibt beide Dateien. Für manuell geänderte Modelle rendere stattdessen die gespeicherte Szene mit Cycles und exportiere das Bild als transparentes WebP mit 1440 × 1200 Pixeln nach `assets/textures/tuning.webp`. Danach genügt `npm run build`.
 
 ### Garage in Blender bearbeiten
 

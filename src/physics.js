@@ -1,5 +1,6 @@
-import {velora,orsini,torqueAt,makeTorqueMap} from './motor'
-export const vehicles=[
+import {buildCar} from './buildCar'
+import {velora,orsini,torqueAt} from './motor'
+const stock=[
  {id:'velora',name:'Velora',model:'GT-S',engine:velora,litres:'3,5 l V6',mass:1340,
   color:'#ff4322',description:'Kurzer Radstand und wenig Gewicht für schnelle Richtungswechsel.',
   final:3.73,gears:[3.38,3.54,2.25,1.59,1.23,1,.82],up:7160,down:4180,
@@ -9,20 +10,19 @@ export const vehicles=[
   final:3.42,gears:[3.25,3.24,2.12,1.55,1.18,.95,.79],up:6910,down:3800,
   front:1.31,rear:1.505,load:.535,inertia:1.71,resistance:.000323,traction:.665,radius:.346,launch:1530}
 ]
-for(const v of vehicles){
- v.dyno=makeTorqueMap(v.engine)
- let power=0,peak=0
- for(let r=600;r<=v.engine.limit;r+=10){
-   const torque=torqueAt(v.dyno,r,1)
-   power=Math.max(power,torque*r*Math.PI/30/735.499)
-   peak=Math.max(peak,torque)
- }
- v.ps=Math.round(power)
- v.nm=Math.round(peak)
-}
+export const vehicles=stock.map(v=>buildCar(v))
 export let vehicle=vehicles[0],engineProfile=vehicle.engine
-export function useVehicle(id){
- vehicle=vehicles.find(v=>v.id===id)||vehicles[0]
+export function previewBuild(id,ids){
+ const i=stock.findIndex(v=>v.id===id)
+ return {...buildCar(stock[i],ids),color:vehicles[i].color}
+}
+export function installBuild(id,ids){
+ const i=vehicles.findIndex(v=>v.id===id)
+ vehicles[i]=previewBuild(id,ids)
+ if(vehicle.id===id)useVehicle(id)
+}
+export function useVehicle(id,preview=null){
+ vehicle=preview||vehicles.find(v=>v.id===id)||vehicles[0]
  engineProfile=vehicle.engine
 }
 import * as T from 'three'
@@ -85,7 +85,7 @@ export const courses=[
  [[0,0],[0,-110],[0,-190],[17,-252],[70,-284],[144,-290],[240,-290],[330,-290],[377,-307],[389,-342],[366,-377],[300,-393],[135,-402],[68,-426],[38,-474],[52,-520],[114,-549],[211,-552],[405,-552],[510,-552],[586,-522],[624,-455],[618,-362],[562,-257],[554,-191],[584,-130],[650,-82],[706,-4],[708,118],[708,268],[697,374],[654,441],[592,447],[548,407],[534,329],[540,218],[519,171],[471,157],[421,191],[393,294],[359,352],[303,377],[256,362],[211,315],[160,307],[129,334],[115,389],[76,409],[32,395],[9,348],[13,275],[0,209],[0,157],[0,84]],
  [[103,0,0],[698,49,82],[1090,78,94],[1820,145,116],[2070,140,96],
   [2770,83,118],[3170,58,98],[3480,41,95],[4040,0,107]]),
- layout({id:'tokyo',name:'Neo Tokyo',region:'Tokio bei Nacht',rise:28,grip:.91,
+ layout({id:'tokyo',name:'Neo Tokyo',region:'Tokio bei Nacht',wet:true,rise:28,grip:.91,
   tunnels:[{start:2390,end:2610,width:21.4,height:6.4,open:0,name:'Minato Tunnel'}]},
  [[0,0],[0,-150],[0,-268],[14,-309],[53,-326],[131,-326],[186,-348],
   [206,-398],[184,-458],[198,-504],[251,-528],[388,-528],[452,-506],[478,-454],
@@ -155,38 +155,38 @@ export function tick(h,input){
  c.turn=damp(c.turn,wanted,input.analog?17:wanted===0?11:5.2,h)
  // Speed-dependent lock and progressive response around stick centre
  let turn=c.turn*(input.analog?.55+.45*abs(c.turn):1),lock=.038+.54/(1+(s/9)**1.92)
- const angle=turn*lock*cfg.sensitivity
+ const angle=turn*lock*cfg.sensitivity*vehicle.steering
  // Blend into mechanical lock at parking speeds so high sensitivity stays controllable.
  c.steer=abs(angle)<.5?angle:sign(angle)*(.5+.12*Math.tanh((abs(angle)-.5)/.12))
  let rpm=s*ratio[max(0,c.gear)]*rpmPerMS
  c.shift=max(0,c.shift-h)
  if(!rev&&c.shift<=0){
- if(rpm>vehicle.up&&c.gear<6){c.gear++;c.shift=.17}
- else if(c.gear>1&&rpm<(th>.6?vehicle.down:vehicle.down*.73)&&s*ratio[c.gear-1]*rpmPerMS<vehicle.up-380){c.gear--;c.shift=.12}
+ if(rpm>vehicle.up&&c.gear<6){c.gear++;c.shift=vehicle.shiftUp}
+ else if(c.gear>1&&rpm<(th>.6?vehicle.down:vehicle.down*.73)&&s*ratio[c.gear-1]*rpmPerMS<vehicle.up-380){c.gear--;c.shift=vehicle.shiftDown}
  }
  const motor=engineProfile
  rpm=s*ratio[max(0,c.gear)]*rpmPerMS
  const launch=motor.idle+th*vehicle.launch
  const coupling=clamp((rpm-motor.idle)/800,0,1)
- c.rpm=damp(c.rpm,clamp(max(rpm,launch),motor.idle,motor.limit+100),20,h)
- c.cut=c.shift>.065 || rpm>motor.limit || (th<.025 && c.rpm>1650) || (rev&&s>12)
+ c.rpm=damp(c.rpm,clamp(max(rpm,launch),motor.idle,motor.limit+100),20/vehicle.flywheel,h)
+ c.cut=c.shift>Math.min(.065,vehicle.shiftUp*.4) || rpm>motor.limit || (th<.025 && c.rpm>1650) || (rev&&s>12)
  // Normal load drops over a crest, and rises through compression.
  const heading=c.yaw-c.a,along=u*cos(heading)-v*sin(heading)
  const normalG=clamp(9.81*cos(c.grade)+along*along*c.bend,5.3,14.7)
- const mu=grass?.49:kerb?.91:1.12,grip=mu*(course.grip??1)*(normalG+s*s*.00046)
+ const mu=grass?.49:kerb?.91:1.12,grip=mu*(course.grip??1)*(course.wet?vehicle.wet:vehicle.dry)*(normalG+s*s*vehicle.aero)
  const crankTorque=torqueAt(dyno,c.rpm,c.cut?0:th)
  const wheelTorque=ratio[max(0,c.gear)]*final*.9*crankTorque*(c.shift>0?.2:1)
  const drive=(rev?-1:1)*clamp(wheelTorque/(radius*mass),0,grip*vehicle.traction)
  const drag=vehicle.resistance*s*s+(grass?2.45:.16)+coupling*max(0,-wheelTorque)/(radius*mass)
- const resist=drag+grip*bt*.97+(hand?3.9:0)
+ const resist=drag+grip*bt*.97*vehicle.braking+(hand?3.9:0)
  let acc=drive-9.81*sin(c.grade)*cos(heading)
  let forward=u+h*acc
  forward-=sign(forward)*min(abs(forward),resist*h)
  // Bicycle model. Axle loading, tyre saturation and combined grip under power.
- let load=clamp(vehicle.load-c.ax*.017,.32,.72),front=grip*load*sqrt(1-.55*bt*bt),
+ let load=clamp(vehicle.load+vehicle.balance*min(1,s*s/2200)-c.ax*.017*vehicle.transfer,.32,.72),front=grip*load*sqrt(1-.55*bt*bt),
  rear=grip*(1-load)*sqrt(max(.28,1-.62*(drive/(grip*(1-load)))**2-.48*bt*bt))*(hand?.3:1)
  let af=c.steer*sign(u)-atan2(v+fa*w,max(3,s)),ar=-atan2(v-ra*w,max(3,s))
- let ff=front*Math.tanh(af*12),fr=rear*Math.tanh(ar*13)
+ let ff=front*Math.tanh(af*12*vehicle.turnIn),fr=rear*Math.tanh(ar*13)
  const targetYaw=clamp(u*Math.tan(c.steer)/(fa+ra),-grip/max(s,1),grip/max(s,1))
  let assist=cfg.assist&&!hand?clamp((s-6)/9,0,1):0
  let yawAcc=(ff*fa-fr*ra)/vehicle.inertia+assist*((targetYaw-w)*2.8+clamp(v*.63,-1.7,1.7))
@@ -216,8 +216,8 @@ export function tick(h,input){
  }
  c.ax=damp(c.ax,clamp((c.u-u)/h,-13,9),9,h)
  c.ay=damp(c.ay,clamp(ff+fr,-13,13),10,h)
- c.roll=damp(c.roll,c.ay*.004,8,h)
- c.tilt=damp(c.tilt,c.ax*.003+Math.atan(Math.tan(road.grade)*cos(diff)),16,h)
- c.bump=(kerb?.021:grass?.029:0)*min(s/6,1)*sin(road.s*3.1)
+ c.roll=damp(c.roll,c.ay*.004*vehicle.roll,8,h)
+ c.tilt=damp(c.tilt,c.ax*.003*vehicle.transfer+Math.atan(Math.tan(road.grade)*cos(diff)),16,h)
+ c.bump=vehicle.ride*(kerb?.021:grass?.029:0)*min(s/6,1)*sin(road.s*3.1)
  c.skid=clamp((max(abs(af),abs(ar))-.108)*4+hand*.63,0,1)*min(1,s/9)
 }

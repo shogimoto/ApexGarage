@@ -162,7 +162,7 @@ export function hud(camera,best){
  $('wrongway').hidden=r.wrong<.9
  $('hint').style.opacity=abs(car.u)>4||r.phase==='count'?'0':'1'
  if(r.trial){
-   write($('mode'),r.test?'TESTFAHRT':'ZEITFAHREN');write($('lap'),'RUNDE '+pad(me.times.length+1));write($('time'),clock(time));write($('best'),r.test?vehicle.name+' '+vehicle.model:best?clock(best):'--:--.---');write($('bestLabel'),r.test?'MODELL':'BESTZEIT')
+   write($('mode'),r.test?'TESTFAHRT':'ZEITFAHREN');write($('lap'),'RUNDE '+pad(me.times.length+1));write($('time'),clock(time));write($('best'),r.test?vehicle.name+' '+vehicle.model:best?clock(best):'--:--.---');write($('bestLabel'),r.test?'MODELL':vehicle.parts.length?'TUNING':'BESTZEIT')
  }else{
    write($('rank'),me.rank);write($('lapNo'),min(me.times.length+1,r.laps))
    write($('lapsMax'),' / '+r.laps)

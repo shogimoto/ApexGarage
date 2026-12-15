@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {renderer} from './scene'
+import {vehicles} from './physics'
+import {fitTrim} from './trim'
 import {garage,bodyFinish} from './coupe'
 
 // Studio photography rig. Rays for the cyclorama and the polished floor
@@ -174,12 +176,15 @@ function makeModel(id){
     }else part=new T.Group()
     if(o.name!=='Coachwork')part.position.copy(o.position)
     if(!/^Wheel/.test(o.name)&&o.name!=='Coachwork')part.quaternion.copy(o.quaternion)
+    part.name=o.name
+    part.userData={...o.userData}
     part.scale.copy(o.scale)
     parent.add(part)
     for(const child of o.children)copy(child,part)
    }
    for(const child of source.children)copy(child,holder)
  }
+ fitTrim(group,vehicles.find(v=>v.id===id))
  models.set(id,group);stage.add(group)
 }
 // The garage and showroom share geometry. Keep preview paint local to the garage.
@@ -200,6 +205,10 @@ export function displayModel(id,probe){
   o.material=materials.get(finish)
  })
  return {model,tint:materials.get(bodyFinish[id]).uniforms.tint.value}
+}
+export function refreshModel(v){
+ if(models.has(v.id))fitTrim(models.get(v.id),v)
+ thumbnailsDone=false
 }
 export function paintModel(id,colour){
  if(!models.has(id))makeModel(id)

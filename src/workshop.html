@@ -1,0 +1,57 @@
+<section id="workshop" aria-label="Tuning-Werkstatt" hidden>
+ <div id="benchScreen">
+  <div class="benchHeader">
+   <button id="leaveBench" aria-label="Zur Garage"><svg viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+   <h2>Tuning<span>-Werkstatt</span></h2>
+   <div id="benchCar"></div>
+   <div id="benchBalance"></div>
+  </div>
+  <div id="benchNav">
+   <button data-cycle="-1" aria-label="Vorige Kategorie">‹</button>
+   <nav id="categories" aria-label="Teilekategorien"></nav>
+   <button data-cycle="1" aria-label="Nächste Kategorie">›</button>
+  </div>
+  <div id="inventory">
+   <div class="benchLine"><span id="partIndex"></span><span id="shelf"></span></div>
+   <div id="parts" aria-label="Teileliste"></div>
+   <div class="preset">
+    <strong id="activeBuild">Setup</strong>
+    <div id="tuneSlots"><button>A</button><button>B</button><button>C</button></div>
+    <button id="returnStock" title="Aktives Setup auf Serie zurücksetzen">Serie <kbd>R</kbd></button>
+   </div>
+  </div>
+  <div id="lookBuild"><span id="previewLabel"></span><span id="previewCourse"></span></div>
+  <div id="partDetails" aria-live="polite">
+   <div id="partText">
+    <div id="partContext"></div>
+    <h3 id="partTitle"></h3>
+    <p id="partNotes"></p>
+   </div>
+   <div id="curve">
+    <div><b>Leistung · PS</b><span>Aktuell</span><em>Vorschau</em></div>
+    <svg viewBox="0 0 300 94" preserveAspectRatio="none" role="img" aria-label="Leistung über Drehzahl von 0 bis 8.000 Umdrehungen pro Minute">
+     <defs><linearGradient id="tintGraph" x2="0" y2="100%"><stop stop-color="#ffdf4a" stop-opacity=".32"/><stop offset="1" stop-color="#ffda24" stop-opacity="0"/></linearGradient></defs>
+     <path stroke="#bce6ff28" stroke-width="1" d="M1 4H299M1 43H299M1 82H299M1 4V82M75 4V82M150 4V82M225 4V82M299 4V82"/>
+     <path id="curveFill" stroke="none" fill="url(#tintGraph)"/>
+     <path id="curveNow" stroke="#abbbd0" stroke-dasharray="5 4" stroke-width="2.4"/>
+     <path id="curveNext" stroke="#ffda24" stroke-width="2.6"/>
+     <g stroke="none" fill="#adbed0" font-size="11"><text x="0" y="94">0</text><text x="141" y="94">4.000</text><text x="300" y="94" text-anchor="end">8.000 U/min</text></g>
+    </svg>
+   </div>
+   <div id="metrics"></div>
+   <div id="partActions">
+    <button id="testPart"><kbd>T</kbd> Probefahrt</button>
+    <button id="fitPart"><kbd>↵</kbd><span></span></button>
+   </div>
+  </div>
+  <div id="tuneHelp"></div>
+ </div>
+ <div id="benchAsk" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askInfo">
+   <div id="askTag"></div>
+   <h3 id="askTitle"></h3>
+   <p id="askInfo"></p>
+   <div><button id="cancelPart">Abbrechen</button><button id="confirmPart">Bestätigen</button></div>
+  </div>
+ </div>
+</section>

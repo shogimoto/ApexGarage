@@ -1,13 +1,22 @@
 import {home,finishes,colourOf} from './home'
 import {loadGarage} from './garage3d'
-import {paintModel} from './showroom'
+import {readWorkshop,installed,changeSetup,credits,prize,award} from './tuning'
+import {paintModel,refreshModel} from './showroom'
 import {createNavigator} from './navigation'
 import {shop} from './dealer'
-import {vehicle,vehicles,useVehicle,course,courses} from './physics'
+import {vehicle,vehicles,useVehicle,installBuild,course,courses} from './physics'
 import {motorChanged} from './sound'
 let owned='velora',lastViewed=null,shopOrigin='',waitForRelease=false
 const times=Object.fromEntries(courses.map(c=>[c.id,{velora:0,orsini:0}]))
-let records=times.costa,initial='costa'
+const tunedTimes=Object.fromEntries(courses.map(c=>[c.id,{velora:0,orsini:0}]))
+let records=times.costa,initial='costa',workshop=readWorkshop(),tuneTest=false
+function recordsFor(v){
+ return v.parts.length?tunedTimes[course.id]:times[course.id]
+}
+function selectRecords(){
+ records=recordsFor(vehicle)
+ best=records[vehicle.id]
+}
 const paints={velora:0,orsini:0},stats={races:0,wins:0,podium:0}
 const navigate=createNavigator()
 import {renderViews,sizeMirror} from './mirrors'
@@ -21,9 +30,10 @@ let paused=false,cam=0,look=false,orbit=0,follow=0,lagPitch=0,changed=true,start
 let keys=new Set(),gamepad=null,buttons=[],padStatus='',lastRumble=0,disabled=false
 const input={lt:0,rt:0,stick:0,analog:false,hand:0}
 let laps=3,level=1,lighting=0,mirror=true,previousBest=0
-function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,course:course.id,paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}))}catch{}}
+function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,tunedTimes,workshop,course:course.id,paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}))}catch{}}
 try{
  let rec=JSON.parse(localStorage.getItem('apex-costa-sol-v1'))
+ workshop=readWorkshop(rec?.workshop)
  if([1,3,5].includes(rec?.laps))laps=rec.laps
  if([0,1,2].includes(rec?.level))level=rec.level
  if([0,1,2,3].includes(rec?.lighting))lighting=rec.lighting
@@ -33,6 +43,8 @@ try{
  for(const v of vehicles)if(Number.isFinite(rec?.records?.[v.id])&&rec.records[v.id]>0)records[v.id]=rec.records[v.id]
  for(const c of courses){
   for(const v of vehicles){
+   const upgraded=rec?.tunedTimes?.[c.id]?.[v.id]
+   if(Number.isFinite(upgraded)&&upgraded>0)tunedTimes[c.id][v.id]=upgraded
    const t=rec?.times?.[c.id]?.[v.id]
    if(Number.isFinite(t)&&t>0)times[c.id][v.id]=t
   }
@@ -48,8 +60,9 @@ try{
  if(rec?.steeringVersion!==2&&cfg.sensitivity===1)cfg.sensitivity=1.3
  cfg.sensitivity=clamp(cfg.sensitivity,.6,2.5)
 }catch{}
+for(const v of vehicles)installBuild(v.id,installed(workshop[v.id]))
 useVehicle(owned)
-best=records[owned]
+selectRecords()
 prepare(false,laps,level)
 $('aiChoice').value=String(level);$('lapChoice').value=String(laps)
 $('mirror').checked=mirror
@@ -86,7 +99,7 @@ function applyColour(id){
 function commit(id,paint){
  owned=id
  if(paint!==undefined){paints[id]=paint;applyColour(id)}
- useVehicle(id);best=records[id];save()
+ useVehicle(id);selectRecords();save()
 }
 function toGarage(){
  if(paused&&!race.trial)applyOptions()
@@ -95,21 +108,31 @@ function toGarage(){
  $('hud').hidden=true;$('overlay').hidden=true;$('results').hidden=true
  $('driveBar').hidden=true
  document.activeElement?.blur()
- useVehicle(owned);best=records[owned]
+ useVehicle(owned);selectRecords()
  race.test=false;prepare(false,laps,level)
  audioFrame(true,cam)
  waitForRelease=true;changed=true;accum=0;prevTS=0
- home.show()
+ home.show(tuneTest)
+ tuneTest=false
 }
 function applyCourse(id){
  selectWorld(id)
  const labels=id==='tokyo'?['Dynamisch','Blaue Stunde','Violette Nacht','Mitternacht']:['Dynamisch','Mittag','Abendsonne','Dämmerung']
  labels.forEach((s,i)=>lightChoice.options[i].textContent=s)
- records=times[id];best=records[owned]
+ selectRecords()
  prepare(false,laps,level);rebuildMap();changed=true
 }
 home.init({
- get owned(){return owned},get records(){return records},paints,stats,commit,
+ get owned(){return owned},get records(){return Object.fromEntries(vehicles.map(v=>[v.id,recordsFor(v)[v.id]]))},paints,stats,commit,workshop,
+ change(action,key){
+  if(!changeSetup(workshop,owned,action,key))return false
+  installBuild(owned,installed(workshop[owned]))
+  refreshModel(vehicle);selectRecords();save()
+  return true
+ },
+ test(preview){
+  tuneTest=true;sound();drive(owned,true,true,preview)
+ },
  select(id){applyCourse(id);save()},
  race(trial){sound();drive(owned,trial,false)},
  dealer(){openDealer()},
@@ -156,6 +179,7 @@ function applyOptions(){
 // Preview is independent of the saved vehicle. Only an explicit selection
 // commits it. A test has its own lap timing and never updates either record.
 function openDealer(preview){
+ if(tuneTest){toGarage();return}
  if(!ready||shop.open||race.phase==='finish')return
  if(paused&&!race.trial)applyOptions()
  const fromTest=race.test
@@ -168,10 +192,10 @@ function openDealer(preview){
  audioFrame(true,cam)
  shop.show(owned,preview||lastViewed||vehicles.find(v=>v.id!==owned).id,shopOrigin==='home')
 }
-function drive(id,trial,test=trial){
+function drive(id,trial,test=trial,preview=null){
  home.close();$('hud').hidden=false
- useVehicle(id);switchCar(id);motorChanged()
- best=records[id];cam=0;orbit=0;look=false
+ useVehicle(id,preview);switchCar(id);motorChanged()
+ selectRecords();cam=0;orbit=0;look=false
  waitForRelease=true
  restart(trial,test)
 }
@@ -204,6 +228,7 @@ function restart(trial=race.trial,test=race.test&&trial){
  prepare(trial,laps,level)
  race.test=!!test
  $('driveBar').hidden=!race.test
+ $('driveBar').firstChild.textContent=tuneTest?'Zur Werkstatt ':'Zum Händler '
  started=false;paused=false;accum=0;prevTS=0;follow=car.yaw;lagPitch=car.grade;changed=true
  $('toast').className=''
  pause(false)
@@ -417,10 +442,16 @@ function simulate(h){
   if(event.kind==='lap'){
     if(race.test){toast('Testfahrt · Runde '+event.lap+' · '+clock(event.time),2500);continue}
     let pb=race.trial?(!best||event.time<best):event.best
-    if(race.trial&&pb){best=records[vehicle.id]=event.time;save()}
-    if(race.phase!=='finish')toast((pb?'Neue Bestzeit':'Runde '+event.lap)+' · '+clock(event.time),2500)
+    let bonus=''
+    if(race.trial){
+      if(pb)best=records[vehicle.id]=event.time
+      bonus='  +'+credits(award(workshop,prize(race,length)))
+      save()
+    }
+    if(race.phase!=='finish')toast((pb?'Neue Bestzeit':'Runde '+event.lap)+' · '+clock(event.time)+bonus,2500)
   }
   if(event.kind==='finish'){
+    $('payout').textContent='+'+credits(award(workshop,prize(race,length)))
     stats.races++
     if(race.me.rank<=3)stats.podium++
     if(race.me.rank===1)stats.wins++

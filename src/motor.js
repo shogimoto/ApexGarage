@@ -41,7 +41,12 @@ const clamp=(x,a,b)=>max(a,min(x,b))
 const turn=720, resolution=4, steps=turn*resolution, rad=PI/180
 const area=d=>PI*d*d/4
 const soundSpeed=temp=>sqrt(gamma*R*temp)
-const pressureLoad=(rpm,throttle,profile)=>atm*(.238+.746*throttle+.073*(1-throttle)*clamp((profile.idle+630-rpm)/650,0,1))
+function pressureLoad(rpm,throttle,profile){
+  const fill=profile.filling??1
+  const spool=clamp((rpm-1550)/2400,0,1)
+  const boost=(profile.boost||0)*spool*throttle*throttle
+  return atm*(.238+.746*throttle*fill+boost+.073*(1-throttle)*clamp((profile.idle+630-rpm)/650,0,1))
+}
 function valve(theta,cam){
   if(theta<=cam.open || theta>=cam.close)return 0
   const lift=sin(PI*(theta-cam.open)/(cam.close-cam.open))

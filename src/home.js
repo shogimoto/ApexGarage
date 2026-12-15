@@ -1,3 +1,5 @@
+import {bench} from './workshop'
+import {credits,setupName} from './tuning'
 import {vehicles,wrap,clamp,courses,course} from './physics'
 import {$,clock} from './hud'
 import {ensureWorld,loaded} from './coupe'
@@ -72,6 +74,7 @@ function hints(){
  }
  $('garageHints').innerHTML=labels.map(([key,text,cls])=>
   '<span><kbd class="'+(pad&&cls||'')+'">'+key+'</kbd>'+text+'</span>').join('')
+ bench.controls(pad)
  $('garagePad').textContent=pad?'Xbox verbunden':'Xbox · Taste drücken'
  $('garagePad').classList.toggle('online',pad)
 }
@@ -92,6 +95,10 @@ function stats(rows){
 function refresh(){
  const v=current(),menu=section==='menu',painting=section==='paint',profile=section==='stats'
  const routes=section==='routes'
+ const tuning=section==='tuning'
+ garage.classList.toggle('tuning',tuning)
+ $('workshop').hidden=!tuning
+ $('wallet').textContent=credits(api.workshop.balance)
  garage.classList.toggle('routes',routes)
  $('routeShortcut').textContent=course.name
  $('routeShortcut').disabled=routes
@@ -100,8 +107,8 @@ function refresh(){
  $('garagePrev').ariaLabel=routes?'Vorherige Strecke':'Vorheriges Auto'
  $('garageNext').ariaLabel=routes?'Nächste Strecke':'Nächstes Auto'
  $('garageName').innerHTML=v.name+' <em>'+v.model+'</em>'
- $('garageSpecs').innerHTML=v.litres+'<i></i>'+v.ps+' PS<i></i>'+v.mass.toLocaleString('de-DE')+' kg'
- $('garageSection').textContent=menu?'Hauptmenü':({paint:'Werkstatt  /  Lackierung',cars:'Meine Fahrzeuge',stats:'Fahrerprofil',routes:'Streckenauswahl'})[section]
+ $('garageSpecs').innerHTML=v.litres+'<i></i>'+v.ps+' PS<i></i>'+v.mass.toLocaleString('de-DE')+' kg'+(v.parts.length?'<i></i>Setup '+setupName(api.workshop[v.id].active):'')
+ $('garageSection').textContent=menu?'Hauptmenü':({tuning:'Tuning-Werkstatt',paint:'Werkstatt  /  Lackierung',cars:'Meine Fahrzeuge',stats:'Fahrerprofil',routes:'Streckenauswahl'})[section]
  $('mainMenu').hidden=!menu;$('garageDetails').hidden=menu
  $('garagePrev').hidden=$('garageNext').hidden=painting||profile
  $('swatches').hidden=!painting
@@ -122,7 +129,7 @@ function refresh(){
  }else if(profile){
   $('garageTitle').textContent=course.name
   stats([['Rennen gesamt',api.stats.races],['Siege',api.stats.wins],['Podestplätze',api.stats.podium],
-    ...vehicles.map(v=>[v.name+' '+v.model+' · Zeitfahren',api.records[v.id]?clock(api.records[v.id]):'–'])])
+    ...vehicles.map(v=>[v.name+' '+v.model+(v.parts.length?' · Tuning':' · Serie'),api.records[v.id]?clock(api.records[v.id]):'–'])])
  }
  dirty=true;hints()
 }
@@ -134,13 +141,14 @@ function toggleView(){
  $('freeView').ariaLabel=$('freeView').title=free?'Zurück (Esc)':'Freie Ansicht (F)'
  hints()
 }
-function show(next='menu'){
+function show(next='menu',resume=false){
  if(free)toggleView()
  section=next
  if(section==='routes'){routeIndex=courses.indexOf(course);vista=0}
  car=vehicles.findIndex(v=>v.id===api.owned)
  paint=api.paints[current().id]
  garage.hidden=false
+ if(next==='tuning')bench.show(resume)
  select(cursor);refresh()
 }
 function confirm(){
@@ -161,6 +169,7 @@ function activate(){
   case 'routeMenu':show('routes');break
   case 'carsMenu':show('cars');break
   case 'dealerMenu':api.dealer();break
+  case 'tuneMenu':resetCamera();show('tuning');break
   case 'paintMenu':show('paint');break
   case 'statsMenu':show('stats');break
   case 'settingsMenu':api.settings();break
@@ -177,7 +186,7 @@ function step(n){
  refresh()
 }
 function orbit(dx,dy,dz=0){
- if(section==='routes')return
+ if(section==='routes'||section==='tuning'&&bench.modal)return
  angle+=dx;height=clamp(height+dy,.79,3.24);zoom=clamp(zoom+dz,.82,1.26)
  dirty=true
 }
@@ -185,6 +194,7 @@ function resetCamera(){
  angle=defaultAngle;height=1.56;zoom=1;dirty=true
 }
 function command(key){
+ if(section==='tuning'){bench.command(key);return}
  if(section==='routes'&&key==='view'){cycleVista();return}
  if(key==='view'||free&&['confirm','back'].includes(key)){toggleView();return}
  if(key==='confirm')activate()
@@ -205,6 +215,11 @@ export const home={
  get section(){return section},
  init(callbacks){
   api=callbacks
+  bench.init(api,()=>{resetCamera();show()},rear=>{
+    resetCamera()
+    if(rear)angle+=Math.PI
+    dirty=true
+  })
   entries.forEach((btn,i)=>{
    btn.onpointermove=btn.onfocus=()=>select(i)
    btn.onclick=()=>{select(i);activate()}
@@ -231,10 +246,15 @@ export const home={
   view.onwheel=e=>orbit(0,0,-Math.sign(e.deltaY)*.045)
   view.ondblclick=resetCamera
  },
- show(){resetCamera();show()},
+ show(resume=false){resetCamera();show(resume?'tuning':'menu',resume)},
  close(){garage.hidden=true;drag=null;document.activeElement?.blur()},
  controls(connected){pad=connected;hints()},
  keyboard(e){
+  if(section==='tuning'&&e.code==='KeyT'){
+   e.preventDefault()
+   if(!e.repeat)bench.command('inspect')
+   return
+  }
   const cmd={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
    KeyW:'up',KeyS:'down',KeyQ:'left',KeyE:'right',KeyA:'left',KeyD:'right',KeyP:'settings',
    KeyR:'reset',KeyF:'view',Escape:'back',Enter:'confirm',NumpadEnter:'confirm',Space:'confirm'}[e.code]
@@ -242,7 +262,8 @@ export const home={
   if(cmd==='confirm'&&garage.contains(document.activeElement)&&document.activeElement.matches('button:focus-visible'))return
   e.preventDefault()
   if(!e.repeat||['up','down','right','left'].includes(cmd)){
-   document.activeElement?.blur();command(cmd)
+   if(!bench.modal)document.activeElement?.blur()
+   command(cmd)
   }
  },
  controller(edge,axes,lt,rt,dt){
@@ -251,7 +272,10 @@ export const home={
   if(dx||dy||dz)orbit(dt*dx*2.35,-dt*dy*1.86,dt*dz*.43)
   for(const [button,key] of [[1,'back'],[0,'confirm'],[9,'settings'],[2,'inspect'],[3,'view'],[11,'reset'],
    [12,'up'],[13,'down'],[14,'left'],[15,'right'],[4,'left'],[5,'right']]){
-   if(edge(button)){document.activeElement?.blur();command(key);break}
+   if(edge(button)){
+    if(!bench.modal)document.activeElement?.blur()
+    command(key);break
+   }
   }
  },
  paint(force){
@@ -262,7 +286,7 @@ export const home={
    dirty=false;return
   }
   const id=current().id
-  renderGarage(id,colourOf(id,section==='paint'?paint:api.paints[id]),angle,height,zoom,free)
+  renderGarage(id,colourOf(id,section==='paint'?paint:api.paints[id]),angle,height,zoom,free,section==='tuning'?bench.preview:null)
   dirty=false
  }
 }
