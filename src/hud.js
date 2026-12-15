@@ -91,7 +91,10 @@ function drawDial(){
  label('LT',-99,93,15,'#ffffffc0');label('RT',107,93,15,'#ffffffc0')
 }
 export function hints(pad){
- $('startKey').textContent=pad?'RT':'W'
+ $('startKey').textContent=pad?'A / RT':'W'
+ $('gridKey').textContent=pad?'B':'Esc'
+ $('setupKey').textContent=pad?'X':'P'
+ $('padHelp').hidden=!pad
  $('hint').innerHTML=(pad?[['RT','Gas'],['LT','Bremse'],['LS','Lenken'],['Y','Kamera']]:[['W','Gas'],['S','Bremse'],['A D','Lenken'],['C','Kamera']]).map(([a,b])=>'<div>'+a.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+b+'</div>').join('')
 }
 const lights=Array.from($('signals').querySelectorAll('i'))

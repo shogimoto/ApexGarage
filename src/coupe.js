@@ -46,7 +46,11 @@ function register(root,id){
  root.traverse(o=>{if(o.isMesh)o.userData.finish=o.material.name})
  garage[id]={root,body,wheels}
 }
-async function unpack(id){
+export const bodyFinish={velora:'Vermilion',orsini:'Azzurro'}
+export function setBodyColour(id,colour){
+ materials[bodyFinish[id]].color.set(colour)
+}
+export async function unpack(id){
  const node=document.getElementById(id)
  const code=atob(node.textContent.trim()),bytes=new Uint8Array(code.length)
  for(let i=0;i<code.length;i++)bytes[i]=code.charCodeAt(i)

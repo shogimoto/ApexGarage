@@ -37,6 +37,8 @@ function build() {
     GROVE: texture('grove.webp'),
     RANGES: textures('ranges-albedo.jpg', 'ranges-normals.jpg'),
     MODEL: model(pack(read('assets/models/CostaSol.glb'))),
+    GARAGE: model(read('assets/models/Garage.glb')),
+    GARAGECSS: read('src/garage.css').toString(),
     ORSINI: model(read('assets/models/Orsini.glb')),
     MOTOR: read('src/motor.js').toString(),
     PROBES: compressed(read('assets/probes.bin')),

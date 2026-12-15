@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {renderer} from './scene'
-import {garage} from './coupe'
+import {garage,bodyFinish} from './coupe'
 
 // Studio photography rig. Rays for the cyclorama and the polished floor
 // match the camera, including its off-axis framing on portrait screens.
@@ -79,6 +79,18 @@ stage.add(backdrop)
 const fragment=studio+`
  varying vec3 world,norm;
  uniform vec3 tint;
+ #ifdef PIT
+ uniform samplerCube hallProbe;
+ uniform float glazing;
+ // Project reflections back onto the garage walls before sampling the static probe.
+ vec3 hallLight(vec3 point,vec3 ray){
+   vec3 halfSize=vec3(10.27,2.25,8.12);
+   vec3 t=(sign(ray)*halfSize-(point-vec3(0.,2.25,0.)))/(ray+vec3(.00001));
+   vec3 hit=point+ray*min(t.x,min(t.y,t.z));
+   vec3 rgb=textureCube(hallProbe,hit-vec3(0.,1.05,0.),.18).rgb;
+   return rgb*rgb;
+ }
+ #endif
  uniform float shine,metal,glow,copySign;
  float box(vec2 p,vec2 b,float width){
    vec2 d=abs(p)-b;
@@ -113,6 +125,10 @@ const fragment=studio+`
   vec3 key=normalize(vec3(-.76,1.,.51));
   float diffuse=.20+.58*max(0.,dot(key,N))+.42*max(0.,dot(normalize(vec3(.74,.37,.45)),N))+.17*N.y;
   vec3 env=radiance(R);
+  #ifdef PIT
+  vec3 garageLight=hallLight(p,R);
+  env=env*.48+garageLight*2.7;
+  #endif
   vec3 c=tint*diffuse;
   float edge=max(0.,dot(normalize(vec3(.15,.43,-.93)),N));
   c+=vec3(.27,.42,.55)*edge*edge*(shine+.18);
@@ -120,6 +136,11 @@ const fragment=studio+`
   c+=env*(.029+metal*.46)*tint;
   c+=.55*pow(max(0.,dot(R,key)),150.)*shine;
   c*=mix(.53,1.,smoothstep(.0,.68,p.y));
+  #ifdef PIT
+  if(glazing>.5){
+   c=vec3(.005,.013,.024)+garageLight*(.27+.54*fres)+vec3(.014,.028,.052)*max(0.,N.y);
+  }
+  #endif
   c=mix(c,tint,glow);
   c=pow(max(c,vec3(0.)),vec3(.4545));
   if(copySign<0.)c=mix(room(),c, .25*(1.-smoothstep(.025,.92,p.y)));
@@ -149,6 +170,7 @@ function makeModel(id){
        uniforms:{...uniforms,tint:{value:new T.Color(color)},shine:{value:shine},metal:{value:metal},glow:{value:glow},copySign:{value:side}}})
      }
      part=new T.Mesh(o.geometry,mats[key+side])
+     part.userData.finish=key
     }else part=new T.Group()
     if(o.name!=='Coachwork')part.position.copy(o.position)
     if(!/^Wheel/.test(o.name)&&o.name!=='Coachwork')part.quaternion.copy(o.quaternion)
@@ -159,6 +181,32 @@ function makeModel(id){
    for(const child of source.children)copy(child,holder)
  }
  models.set(id,group);stage.add(group)
+}
+// The garage and showroom share geometry. Keep preview paint local to the garage.
+export function displayModel(id,probe){
+ if(!models.has(id))makeModel(id)
+ const model=models.get(id).children[0].clone(true)
+ const materials=new Map()
+ model.traverse(o=>{
+  if(!o.isMesh)return
+  const finish=o.userData.finish
+  if(!materials.has(finish)){
+   const mat=o.material.clone()
+   mat.defines.PIT=1
+   mat.uniforms.hallProbe={value:probe}
+   mat.uniforms.glazing={value:+(finish==='Smoked')}
+   materials.set(finish,mat)
+  }
+  o.material=materials.get(finish)
+ })
+ return {model,tint:materials.get(bodyFinish[id]).uniforms.tint.value}
+}
+export function paintModel(id,colour){
+ if(!models.has(id))makeModel(id)
+ models.get(id).traverse(o=>{
+  if(o.userData.finish===bodyFinish[id])o.material.uniforms.tint.value.set(colour)
+ })
+ thumbnailsDone=false
 }
 export function displayCar(id,angle){
  if(!models.has(id))makeModel(id)

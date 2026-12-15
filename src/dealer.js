@@ -2,11 +2,12 @@ import {vehicles,wrap} from './physics'
 import {displayCar,thumbnails} from './showroom'
 import {$} from './hud'
 const choices=[...document.querySelectorAll('#dealer .choice')]
-let selected,model=0,angle=2.31,anchor=null,changed=true
+let fromHome,selected,model=0,angle=2.31,anchor=null,changed=true
 export const shop={
  get open(){return !$('dealer').hidden},
  get id(){return vehicles[model].id},
- show(current,preview){
+ show(current,preview,home){
+  fromHome=home
   selected=current
   $('dealer').hidden=false
   this.choose(vehicles.findIndex(v=>v.id===preview))
@@ -17,7 +18,7 @@ export const shop={
   const v=vehicles[model]
   for(const [tag,value] of Object.entries({marque:v.name,variant:v.model,litres:v.litres,power:v.ps,
    torque:v.nm,mass:v.mass.toLocaleString('de-DE'),description:v.description,
-   carNumber:'0'+(model+1)+' / 0'+vehicles.length,selectLabel:v.id===selected?'Zur Startaufstellung':'Auswählen'}))$(tag).textContent=value
+   carNumber:'0'+(model+1)+' / 0'+vehicles.length,selectLabel:v.id===selected?(fromHome?'Zur Garage':'Zur Startaufstellung'):'Auswählen'}))$(tag).textContent=value
   for(const btn of choices){
    btn.setAttribute('aria-pressed',String(btn.dataset.car===v.id))
    btn.classList.toggle('inUse',btn.dataset.car===selected)
