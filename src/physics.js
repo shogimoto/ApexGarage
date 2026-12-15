@@ -1,5 +1,5 @@
 import {buildCar} from './buildCar'
-import {velora,orsini,torqueAt} from './motor'
+import {velora,orsini,kairo,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
 const stock=[
  {id:'velora',name:'Velora',model:'GT-S',engine:velora,litres:'3,5 l V6',mass:1340,
   color:'#ff4322',description:'Kurzer Radstand und wenig Gewicht für schnelle Richtungswechsel.',
@@ -8,7 +8,12 @@ const stock=[
  {id:'orsini',name:'Orsini',model:'500 R',engine:orsini,litres:'5,0 l V8',mass:1540,
   color:'#009ce4',description:'Kräftiger Antritt und lange Gänge für die Geraden von Costa Sol.',
   final:3.42,gears:[3.25,3.24,2.12,1.55,1.18,.95,.79],up:6910,down:3800,
-  front:1.31,rear:1.505,load:.535,inertia:1.71,resistance:.000323,traction:.665,radius:.346,launch:1530}
+  front:1.31,rear:1.505,load:.535,inertia:1.71,resistance:.000323,traction:.665,radius:.346,launch:1530},
+ {id:'kairo',name:'Kairo',model:'R34-X',engine:kairo,litres:'2,6 l R6 Biturbo',mass:1480,price:65000,
+  color:'#3a50ed',description:'Zwei Turbolader und variabler Allradantrieb für den Sprint aus engen Kurven.',
+  final:3.72,gears:[3.32,3.83,2.36,1.685,1.312,1,.793],up:7250,down:4250,
+  front:1.34,rear:1.36,load:.54,inertia:1.58,resistance:.000342,traction:.905,radius:.341,launch:2350,
+  awd:{maxFront:.45,response:8,preload:.09}}
 ]
 export const vehicles=stock.map(v=>buildCar(v))
 export let vehicle=vehicles[0],engineProfile=vehicle.engine
@@ -137,7 +142,8 @@ export const cfg={sensitivity:1.3,dead:0.09,rumble:true,volume:0.36,assist:true}
 export const car={s:0}
 export function reset(s=0){
  const p=at(s)
- Object.assign(car,{...p,s:wrap(s,length),yaw:p.a,u:0,v:0,w:0,turn:0,steer:0,d:0,gear:1,rpm:engineProfile.idle,cut:false,shift:0,reverse:0,g:0,ax:0,ay:0,roll:0,tilt:p.grade,slip:0,bump:0,brake:0,gas:0,impact:0,skid:0})
+ Object.assign(car,{turbo:engineProfile.twins?new TwinTurbo(engineProfile.twins):null,
+   coupling:vehicle.awd?.preload||0,split:vehicle.awd?.preload||0,frontDrive:0,rearDrive:0,...p,s:wrap(s,length),yaw:p.a,u:0,v:0,w:0,turn:0,steer:0,d:0,gear:1,rpm:engineProfile.idle,cut:false,shift:0,reverse:0,g:0,ax:0,ay:0,roll:0,tilt:p.grade,slip:0,bump:0,brake:0,gas:0,impact:0,skid:0})
 }
 reset()
 
@@ -174,17 +180,45 @@ export function tick(h,input){
  const heading=c.yaw-c.a,along=u*cos(heading)-v*sin(heading)
  const normalG=clamp(9.81*cos(c.grade)+along*along*c.bend,5.3,14.7)
  const mu=grass?.49:kerb?.91:1.12,grip=mu*(course.grip??1)*(course.wet?vehicle.wet:vehicle.dry)*(normalG+s*s*vehicle.aero)
- const crankTorque=torqueAt(dyno,c.rpm,c.cut?0:th)
+ let crankTorque=torqueAt(dyno,c.rpm,c.cut?0:th)
+ if(c.turbo){
+   const t=motor.twins,boost=c.turbo.step(h,c.rpm,th,c.cut)
+   if(!c.cut){
+     const base=torqueAt(vehicle.offBoost,c.rpm,th)
+     const peak=equilibrium(t,c.rpm,th)
+     // Interpolate between two cylinder simulations using actual charge
+     // density. Allow residual boost when the next gear engages.
+     const gain=densityGain(t,boost)
+     crankTorque=base+(peak>.04?(crankTorque-base)*min(1.35,gain/densityGain(t,peak)):max(0,base)*gain)
+   }
+ }
  const wheelTorque=ratio[max(0,c.gear)]*final*.9*crankTorque*(c.shift>0?.2:1)
- const drive=(rev?-1:1)*clamp(wheelTorque/(radius*mass),0,grip*vehicle.traction)
+ const load=clamp(vehicle.load+vehicle.balance*min(1,s*s/2200)-c.ax*.017*vehicle.transfer,.32,.72)
+ const demand=max(0,wheelTorque/(radius*mass))
+ let drive=min(demand,grip*vehicle.traction)
+ if(vehicle.awd){
+   const centre=vehicle.awd
+   const rearLimit=grip*(1-load)*vehicle.traction
+   const frontLimit=grip*load*vehicle.traction
+   const slip=clamp((demand-rearLimit*.68)/max(.1,rearLimit),0,1)
+   const target=hand?0:clamp(centre.preload+slip*.36+(course.wet?.08:0)*th,0,centre.maxFront)
+   c.coupling=damp(c.coupling,target,centre.response,h)
+   // Couple some rear slip to the front axle, keeping the driver's
+   // handbrake independent. Each axle has its own friction budget.
+   c.frontDrive=hand?0:min(frontLimit,demand*c.coupling,rearLimit*centre.maxFront/(1-centre.maxFront))
+   c.rearDrive=min(rearLimit,demand-c.frontDrive)
+   drive=c.frontDrive+c.rearDrive
+   c.split=drive>0?c.frontDrive/drive:c.coupling
+ }else c.rearDrive=drive
+ if(rev)drive=-drive
  const drag=vehicle.resistance*s*s+(grass?2.45:.16)+coupling*max(0,-wheelTorque)/(radius*mass)
  const resist=drag+grip*bt*.97*vehicle.braking+(hand?3.9:0)
  let acc=drive-9.81*sin(c.grade)*cos(heading)
  let forward=u+h*acc
  forward-=sign(forward)*min(abs(forward),resist*h)
  // Bicycle model. Axle loading, tyre saturation and combined grip under power.
- let load=clamp(vehicle.load+vehicle.balance*min(1,s*s/2200)-c.ax*.017*vehicle.transfer,.32,.72),front=grip*load*sqrt(1-.55*bt*bt),
- rear=grip*(1-load)*sqrt(max(.28,1-.62*(drive/(grip*(1-load)))**2-.48*bt*bt))*(hand?.3:1)
+ let front=grip*load*sqrt(max(.28,1-.55*bt*bt-.62*(c.frontDrive/(grip*load))**2)),
+ rear=grip*(1-load)*sqrt(max(.28,1-.62*(c.rearDrive/(grip*(1-load)))**2-.48*bt*bt))*(hand?.3:1)
  let af=c.steer*sign(u)-atan2(v+fa*w,max(3,s)),ar=-atan2(v-ra*w,max(3,s))
  let ff=front*Math.tanh(af*12*vehicle.turnIn),fr=rear*Math.tanh(ar*13)
  const targetYaw=clamp(u*Math.tan(c.steer)/(fa+ra),-grip/max(s,1),grip/max(s,1))

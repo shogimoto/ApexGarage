@@ -38,7 +38,7 @@ function steer() {
   }
 }
 
-for (const [id, cylinders] of [['velora', 6], ['orsini', 8]]) {
+for (const [id, cylinders] of [['velora', 6], ['orsini', 8], ['kairo', 6]]) {
   test(id + ' · Motorprofil, Beschleunigung und Audio', () => {
     sim.useVehicle(id)
     sim.prepare(true)
@@ -105,7 +105,7 @@ for (const [id,name,metres,height,tunnels] of [
   assert.ok(Math.abs(Math.max(...sim.track.map(p=>p.y))-height)<.001)
   assert.equal(sim.track.length,sim.N)
   assert.equal(sim.at(0).z,sim.at(sim.length).z)
-  for(const carId of ['velora','orsini']){
+  for(const carId of ['velora','orsini','kairo']){
     sim.useVehicle(carId)
     sim.prepare(false,1,1)
     sim.launch()

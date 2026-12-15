@@ -35,16 +35,70 @@ export const orsini = {
   intake:[[.342,.133,319,.178],[.569,.092,299,.15]]
 }
 
+// 2,568 cm³ inline six. A parallel turbocharger on each three-cylinder
+// exhaust collector, with alternating pulses every 120 crank degrees.
+export const kairo={
+  name:'Kairo 2.6 R6 Biturbo',boreMM:86,strokeMM:73.7,rodMM:121.5,compression:8.7,
+  idle:860,limit:7740,flywheelKgM2:.233,order:[1,5,3,6,2,4],
+  firingDegrees:[0,120,240,360,480,600],
+  inlet:{open:350,close:582,areaMM2:978},outlet:{open:134,close:368,areaMM2:854},
+  sparkAdvance:17,burnDegrees:59,fuelJkg:43.5e6,airFuel:12.9,heatFraction:.74,
+  headersMM:[386,294,329,318,292,403],headerDiameterMM:38,
+  banks:[[1,2,3],[4,5,6]],bankPipes:[[.81,.058,813,.39],[.99,.058,793,.43]],
+  exhaust:[[1.46,.079,683,.1],[.42,.156,592,.24],[.73,.074,509,.09]],
+  inletRunnerMM:[243,236,230,231,236,243],inletDiameterMM:39,
+  intake:[[.43,.101,329,.21],[.69,.081,303,.18]],
+  twins:{bar:.50,threshold:1420,full:3620,inertia:[.205,.228],cooling:.63,chargeTime:.069}
+}
+
 const {PI, sin, cos, sqrt, exp, abs, min, max, floor} = Math
 const atm=101325, R=287, gamma=1.34, gm=gamma-1, cv=R/gm, cp=cv+R
 const clamp=(x,a,b)=>max(a,min(x,b))
 const turn=720, resolution=4, steps=turn*resolution, rad=PI/180
 const area=d=>PI*d*d/4
 const soundSpeed=temp=>sqrt(gamma*R*temp)
-function pressureLoad(rpm,throttle,profile){
+// Mean-value compressor model. Gauge pressure is in bar. The intercooler
+// removes a fraction of the compression heating before the intake valves.
+export function equilibrium(t,rpm,gas){
+ const flow=clamp((rpm-t.threshold)/(t.full-t.threshold),0,1)
+ return t.bar*flow*flow*(3-2*flow)*gas*gas
+}
+export function densityGain(t,bar){
+ const pr=1+1e5*bar/atm
+ const heat=(pr**.286-1)/.72
+ return pr/(1+(1-t.cooling)*heat)-1
+}
+export class TwinTurbo{
+ constructor(spec){
+  this.spec=spec
+  this.energy=[0,0]
+  this.boost=this.dump=this.throttle=0
+ }
+ step(dt,rpm,gas,cut){
+  const t=this.spec
+  // Each shaft stores kinetic energy proportional to speed squared.
+  // Approximate turbine power from exhaust flow, integrate the loss
+  // term analytically. The wastegates cap the two pressure ratios.
+  const throttle=cut?0:gas
+  const flow=equilibrium(t,rpm,throttle)
+  for(let i=0;i<2;i++){
+   const k=flow>this.energy[i]?t.inertia[i]*clamp(4200/rpm,.61,1.58):.45
+   this.energy[i]+=(flow-this.energy[i])*(1-exp(-dt/k))
+  }
+  const closing=max(0,this.throttle-throttle)
+  this.throttle=throttle
+  this.dump=clamp(this.dump*exp(-dt/.094)+closing*this.boost,0,t.bar)
+  const target=throttle<.12?0:(this.energy[0]+this.energy[1])*.5
+  this.boost+=(target-this.boost)*(1-exp(-dt/(throttle<.12?.047:t.chargeTime)))
+  return this.boost
+ }
+}
+function pressureLoad(rpm,throttle,profile,actual){
   const fill=profile.filling??1
   const spool=clamp((rpm-1550)/2400,0,1)
-  const boost=(profile.boost||0)*spool*throttle*throttle
+  const t=profile.twins
+  const boost=t?densityGain(t,actual??equilibrium(t,rpm,throttle))*throttle:
+    (profile.boost||0)*spool*throttle*throttle
   return atm*(.238+.746*throttle*fill+boost+.073*(1-throttle)*clamp((profile.idle+630-rpm)/650,0,1))
 }
 function valve(theta,cam){
@@ -297,6 +351,11 @@ export class Engine{
     this.p=profile
     this.fs=sampleRate
     this.net=new PipeNetwork(g,sampleRate)
+    if(profile.twins){
+      this.bypass=new Duct(sampleRate,[.237,.03,341,.54])
+      this.jet=0
+      this.seed=7349
+    }
     this.rpm=this.target=profile.idle
     this.pressure=this.map=pressureLoad(this.rpm,0,profile)
     this.cut=false
@@ -316,9 +375,13 @@ export class Engine{
     this.release=1-exp(-1/(.22*sampleRate))
     this.shaftRate=1-exp(-1/(.027*sampleRate))
   }
-  control(rpm,throttle,cut=false,cam=0){
+  control(rpm,throttle,cut=false,cam=0,boost,dump=0){
     this.target=clamp(rpm,this.p.idle*.7,this.p.limit*1.12)
-    this.map=pressureLoad(this.target,clamp(throttle,0,1),this.p)
+    this.map=pressureLoad(this.target,clamp(throttle,0,1),this.p,boost)
+    if(this.bypass){
+      this.jet=max(this.jet,dump)
+      this.airFlow=(boost??equilibrium(this.p.twins,this.target,throttle))*throttle
+    }
     this.cut=cut || this.target>=this.p.limit
     if(this.cam!==cam){
       this.cam=cam
@@ -342,7 +405,18 @@ export class Engine{
       const dr=(work-this.averageWork)*900/(PI*PI*this.p.flywheelKgM2*speed)
       this.ripple=clamp((this.ripple+dr)*(1-this.shaftRate),-this.rpm*.07,this.rpm*.07)
       back.push(net.exhaust)
-      front.push(net.intake)
+      let intake=net.intake
+      if(this.bypass){
+        // Turbulent jet from compressor recirculation excites a short
+        // return pipe. Radiate its outlet at the front of the car.
+        const duct=this.bypass
+        this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0
+        this.jet*=1-15/this.fs
+        duct.sendA=.77*duct.a+(this.seed/2147483648-1)*(this.jet*610+this.airFlow*30)
+        intake+=duct.end()
+        duct.step()
+      }
+      front.push(intake)
       let l=back.left+.31*front.left,r=back.right+.31*front.right
       this.dcL+=this.dcRate*(l-this.dcL)
       this.dcR+=this.dcRate*(r-this.dcR)

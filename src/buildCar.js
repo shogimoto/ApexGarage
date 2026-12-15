@@ -14,15 +14,29 @@ function measure(base,fit){
  if(fit.has('pistons'))p.compression+=1.15
  if(fit.has('cams')){p.inlet.open-=6;p.inlet.close+=9;p.outlet.close+=4;p.inlet.areaMM2*=1.08}
  if(fit.has('head')){p.inlet.areaMM2*=1.14;p.outlet.areaMM2*=1.14}
- if(fit.has('turbo'))p.boost=.32
+ const t=p.twins
+ if(t){
+  if(fit.has('ecu'))t.bar+=.23
+  if(fit.has('turbo')){
+   t.bar+=1.46
+   t.full+=610;t.threshold+=310
+   t.inertia=[.243,.265]
+   p.inletDiameterMM+=4
+  }
+  if(fit.has('intake')){t.cooling=.91;t.chargeTime=.052}
+  if(fit.has('headers')){
+   t.full-=280
+   for(const pipe of p.bankPipes){pipe[1]+=.011;pipe[3]*=.72}
+  }
+ }else if(fit.has('turbo'))p.boost=.32
  if(fit.has('filter')){p.filling+=.016;p.intake[1][3]*=.65}
- if(fit.has('intake')){
+ if(fit.has('intake')&&!t){
   p.inletRunnerMM=p.inletRunnerMM.map(n=>n*.84)
   p.inletDiameterMM+=3;p.intake[0][1]*=1.14;p.filling+=.021
  }
  if(fit.has('headers')){
   p.headerDiameterMM+=4
-  p.headersMM.fill(base.id==='velora'?525:780)
+  if(!t)p.headersMM.fill(base.id==='velora'?525:780)
   p.outlet.areaMM2*=1.1;p.filling+=.011
  }
  if(fit.has('cat')){p.exhaust[0][3]*=.55;p.exhaust[0][1]*=1.12;p.filling+=.012}
@@ -37,7 +51,8 @@ function measure(base,fit){
   power=Math.max(power,torque*r*Math.PI/30/735.499)
   peak=Math.max(peak,torque)
  }
- const result={engine:p,dyno,ps:Math.round(power),nm:Math.round(peak)}
+ const offBoost=t?makeTorqueMap({...p,twins:null}):null
+ const result={engine:p,dyno,offBoost,ps:Math.round(power),nm:Math.round(peak)}
  if(benches.size>=64)benches.delete(benches.keys().next().value)
  benches.set(key,result)
  return result
@@ -49,10 +64,13 @@ export function buildCar(base,ids=[]){
   turnIn:1,steering:1,roll:1,transfer:1,drop:0,ride:1,
   aero:.00046,balance:0}
  if(fit.has('ecu'))v.up+=240
- if(fit.has('turbo'))v.mass+=24
- if(fit.has('intake'))v.mass-=3
+ if(fit.has('turbo'))v.mass+=v.awd?7:24
+ if(fit.has('intake'))v.mass+=v.awd?4:-3
  if(fit.has('exhaust'))v.mass-=12
- if(fit.has('diff'))v.traction+=.072
+ if(fit.has('diff')){
+  v.traction+=.072
+  if(v.awd)v.awd={maxFront:.5,response:23,preload:.18}
+ }
  if(fit.has('short'))v.final*=1.12
  if(fit.has('long'))v.final*=.9
  if(fit.has('clutch')){v.shiftUp=.085;v.shiftDown=.074}

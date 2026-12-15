@@ -1,7 +1,8 @@
 """Build the 30 original part models and render the transparent workshop atlas.
 Run with Blender 4.3 from the project root. Order follows src/tuning.js.
 """
-import bpy
+import bpy,sys
+kairo="--kairo" in sys.argv
 from math import sin,cos,pi,tau
 from mathutils import Vector,Matrix
 from pathlib import Path
@@ -19,11 +20,11 @@ scene.cycles.max_bounces=4
 scene.render.film_transparent=True
 scene.view_settings.view_transform='AgX'
 scene.view_settings.look='AgX - Medium High Contrast'
-scene.render.resolution_x=1440;scene.render.resolution_y=1200
+scene.render.resolution_x=1440;scene.render.resolution_y=200 if kairo else 1200
 scene.render.image_settings.file_format='WEBP'
 scene.render.image_settings.color_mode='RGBA'
 scene.render.image_settings.quality=95
-scene.render.filepath=str(base/'assets/textures/tuning.webp')
+scene.render.filepath=str(base/'assets/textures'/('kairo.webp' if kairo else 'tuning.webp'))
 look=Vector((.44,-1,.61)).normalized().to_track_quat('Z','Y')
 right=look@Vector((1,0,0));up=look@Vector((0,1,0));front=look@Vector((0,0,1))
 cache={}
@@ -239,16 +240,55 @@ def render_part(i):
             box(black,(.87*k,.22,-.44),(.29,.55,.08))
         box(red,(0,-.36,.63),(3.37,.066,.082))
 
-for i,name in enumerate(['ECU','Forged pistons','Cams','Head','Turbo','Air filter','Intake','Headers','Catalyst','Exhaust','Limited slip','Short gears','Long gears','Clutch','Flywheel','Springs','Coilovers','Front stabilizer','Rear stabilizer','Steering','Brake pads','Ceramic brake','Sport','Slick','Rain','Carbon','Rims','Splitter','Diffuser','Wing']):
+def kairo_part(i):
+    if i==0:
+        render_part(0)
+        box(blue,(0,0,.49),(1.72,.92,.16))
+        box(black,(0,0,.58),(1.45,.62,.06))
+        for j in range(5):box(white,(-.51+j*.26,0,.615),(.137,.38,.023),(0,0,-.32))
+    if i==1:
+        for x in [-1.23,1.23]:
+            n=len(collection.objects)
+            render_part(4)
+            for part in list(collection.objects)[n:]:part.location.x+=x
+            ring(blue,(x,-.633,0),.534,.052,Y)
+    if i==2:
+        box(iron,(0,0,0),(3.39,.48,1.36))
+        for j in range(17):box(alloy,(0,-.26,-.643+j*.08),(3.44,.05,.04))
+        for side in (-1,1):
+            box(alloy,(side*1.77,0,0),(.27,.58,1.53))
+            cyl(steel,(side*2.08,0,-.36),.221,.53,X)
+            cyl(blue,(side*2.18,0,-.36),.241,.22,X)
+    if i==3:
+        for s in (-1,1):
+            x=s*.48
+            pipe(steel,.31,[(x,-1.47,-.33),(x,-.47,-.33),(x,.31,.14),(x,1.65,.18)])
+            cyl(iron,(x,.92,.16),.37,.677,Y)
+            ring(gold,(x,1.23,.16),.39,.041,Y)
+            ring(alloy,(x,-1.43,-.33),.327,.105,Y)
+            cyl(black,(x,-1.49,-.33),.243,.02,Y)
+    if i==4:
+        cyl(iron,(0,0,0),.89,1.34,X)
+        for j in range(-4,5):cyl(steel,(j*.155,0,0),.945,.061,X)
+        for s in [-1,1]:
+            cyl(blue,(s*.75,0,0),.866,.18,X)
+            cyl(iron,(s*1.15,0,0),.424,.71,X)
+            ring(alloy,(s*1.503,0,0),.415,.094,X)
+        cyl(steel,(0,-.934,0),.424,.91,Y)
+        ring(blue,(0,-1.413,0),.457,.093,Y)
+        box(black,(0,.02,1.04),(1.1,.89,.41))
+
+names=['Boost ECU','Twins','Intercooler','Downpipes','Centre diff'] if kairo else ['ECU','Forged pistons','Cams','Head','Turbo','Air filter','Intake','Headers','Catalyst','Exhaust','Limited slip','Short gears','Long gears','Clutch','Flywheel','Springs','Coilovers','Front stabilizer','Rear stabilizer','Steering','Brake pads','Ceramic brake','Sport','Slick','Rain','Carbon','Rims','Splitter','Diffuser','Wing']
+for i,name in enumerate(names):
     collection=bpy.data.collections.new(f'{i+1:02d} {name}');scene.collection.children.link(collection)
-    render_part(i)
+    (kairo_part if kairo else render_part)(i)
     bpy.context.view_layer.update()
     pts=[o.matrix_world@Vector(p) for o in collection.objects for p in o.bound_box]
     def bounds(v):
         a=[v.dot(p) for p in pts];return (min(a)+max(a))/2,max(a)-min(a)
     cx,w=bounds(right);cy,h=bounds(up)
     k=min(2.53/w,1.72/h)
-    centre=right*((i%5-2)*2.88-cx*k)+up*((2.5-i//5)*2-cy*k)
+    centre=right*((i%5-2)*2.88-cx*k)+up*((0 if kairo else 2.5-i//5)*2-cy*k)
     for o in collection.objects:
         o.scale*=k;o.location=o.location*k+centre
 for pos,power,tint,sz in [((-8,-7,11),2700,(1,.96,.89),8),((7,3,7),3200,(.72,.84,1),6),((3,-8,2),760,(.76,.86,1),4)]:
@@ -258,5 +298,5 @@ for pos,power,tint,sz in [((-8,-7,11),2700,(1,.96,.89),8),((7,3,7),3200,(.72,.84
 cam=bpy.data.cameras.new('Parts catalogue');cam.type='ORTHO';cam.ortho_scale=14.4
 o=bpy.data.objects.new('Catalogue',cam);scene.collection.objects.link(o)
 o.location=front*30;o.rotation_euler=look.to_euler();scene.camera=o
-bpy.ops.wm.save_as_mainfile(filepath=str(base/'blender/Tuning.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(base/'blender'/('Kairo-Teile.blend' if kairo else 'Tuning.blend')),compress=True)
 bpy.ops.render.render(write_still=True)

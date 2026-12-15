@@ -5,14 +5,14 @@ const js=buildSync({stdin:{contents:`
  export * from './src/physics'
  export * from './src/tuning'
  export * from './src/race'
- export {Engine} from './src/motor'
+ export {Engine,TwinTurbo} from './src/motor'
 `,resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const data={exports:{}}
 new Function('module','exports',js)(data,data.exports)
 const sim=data.exports
 const {parts,part,readWorkshop,changeSetup,installed,prize,award,previewBuild,installBuild}=sim
 
-test('30 verschiedene Teile passen auf beide Fahrzeuge und ändern Fahrwerte',()=>{
+test('30 verschiedene Teile passen auf alle drei Fahrzeuge und ändern Fahrwerte',()=>{
  assert.equal(parts.length,30)
  assert.equal(new Set(parts.map(p=>p.id)).size,30)
  for(const stock of sim.vehicles){
@@ -127,4 +127,88 @@ test('Tuning wirkt auf Beschleunigung, Bremsweg, Nasshaftung und Motorakustik',(
    assert.ok(samples(parts.slice(0,10).map(p=>p.id)).some(x=>Math.abs(x)>.01))
    installBuild(id,[])
  }
+})
+
+test('Kairo · bestehender Spielstand, einmaliger Autokauf und fünf eigene Teile',()=>{
+ const stock=previewBuild('kairo',[])
+ const w=readWorkshop({balance:45000,velora:{owned:['turbo'],setups:[['turbo']]}})
+ assert.equal(stock.price,65000)
+ assert.equal(w.kairoPurchased,false)
+ assert.equal(sim.purchase(w,stock),false)
+ assert.equal(changeSetup(w,'kairo','fit','ecu'),false)
+ assert.equal(w.balance,45000)
+ award(w,20000)
+ assert.ok(sim.purchase(w,stock))
+ assert.equal(w.balance,0)
+ award(w,120000)
+ assert.equal(sim.purchase(w,stock),false)
+ const buy=sim.catalogue('kairo').filter(p=>p.tile!==undefined)
+ assert.deepEqual(buy.map(p=>p.id),['ecu','turbo','intake','headers','diff'])
+ for(const p of buy)assert.ok(changeSetup(w,'kairo','fit',p.id))
+ assert.equal(w.balance,120000-50100)
+ assert.deepEqual(installed(w.velora),['turbo'])
+ assert.equal(sim.catalogue('velora').find(p=>p.id==='turbo').price,18500)
+ assert.deepEqual(readWorkshop(JSON.parse(JSON.stringify(w))),w)
+})
+
+test('Kairo · getrennte Turbinen, Ansprechzeit, Druckabbau und Umluftventil',()=>{
+ const v=previewBuild('kairo',[]),p=v.engine
+ assert.equal(v.ps,320)
+ assert.equal(v.mass,1480)
+ assert.deepEqual(p.order,[1,5,3,6,2,4])
+ assert.deepEqual(p.banks,[[1,2,3],[4,5,6]])
+ const turbo=new sim.TwinTurbo(p.twins)
+ const dt=1/120
+ const run=(n,rpm,gas)=>{for(let i=0;i<n;i++)turbo.step(dt,rpm,gas,!gas)}
+ run(120,1000,1)
+ assert.equal(turbo.boost,0)
+ run(12,4200,1)
+ assert.ok(turbo.boost>0&&turbo.boost<.25)
+ assert.ok(turbo.energy[0]>turbo.energy[1])
+ run(210,4200,1)
+ assert.ok(turbo.boost>.49&&turbo.boost<=.5)
+ run(1,4200,0)
+ assert.ok(turbo.dump>.49)
+ function vent(dump){
+  const m=new sim.Engine(p,48000)
+  const l=new Float32Array(9600),r=new Float32Array(l.length)
+  m.control(4200,0,true,0,turbo.boost,dump)
+  m.render(l,r)
+  assert.ok(l.every(Number.isFinite)&&r.every(Number.isFinite))
+  return l
+ }
+ assert.notDeepEqual(vent(turbo.dump),vent(0))
+ run(100,3000,0)
+ assert.ok(turbo.boost<.001&&turbo.dump<.001)
+ const extreme=previewBuild('kairo',parts.slice(0,10).map(p=>p.id))
+ assert.ok(Math.abs(extreme.ps-900)<3)
+ assert.ok(extreme.engine.twins.bar>2&&extreme.engine.twins.cooling>p.twins.cooling)
+ assert.equal(p.twins.bar,.5)
+})
+
+test('Kairo · variabler Vorderachsantrieb und Entkopplung mit Handbremse',()=>{
+ sim.useCourse('tokyo');sim.useVehicle('kairo')
+ const drive=(rt,hand=0)=>sim.tick(1/120,{rt,lt:0,stick:0,hand,analog:true})
+ const c=sim.car
+ function start(parts){
+  installBuild('kairo',parts)
+  sim.reset()
+  const coast=c.split
+  for(let i=0;i<35;i++)drive(1)
+  assert.ok(c.split>coast&&c.frontDrive>0&&c.rearDrive>0)
+  return c.split
+ }
+ const stock=start([])
+ assert.ok(stock<=.45)
+ const active=start(['diff'])
+ assert.ok(active>stock&&active<=.5)
+ drive(1,1)
+ assert.equal(c.frontDrive,0)
+ sim.reset()
+ assert.equal(c.turbo.boost,0)
+ installBuild('kairo',[]);sim.useVehicle('velora');sim.reset()
+ drive(1)
+ assert.equal(c.frontDrive,0)
+ assert.equal(c.turbo,null)
+ sim.useCourse('costa')
 })

@@ -1,12 +1,12 @@
 import {vehicles,course,wrap,previewBuild} from './physics'
 import {torqueAt} from './motor'
-import {parts,part,groups,credits,setupName,installed,fitted} from './tuning'
+import {catalogue,part,groups,credits,setupName,installed,fitted} from './tuning'
 import {$} from './hud'
 
 let api,leave,pose,pad=false,group=0,index=0,preview=null,modal=null
 const model=()=>vehicles.find(v=>v.id===api.owned)
 const bay=()=>api.workshop[api.owned]
-const item=()=>parts[group*5+index]
+const item=()=>catalogue(api.owned)[group*5+index]
 const buttons=id=>Array.from($(id).querySelectorAll('button'))
 const number=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2})
 const visibleFace=id=>['wing','floor','exhaust'].includes(id)
@@ -45,6 +45,12 @@ function metrics(before,after,p){
   tyres:[course.wet?'Nassgrip':'Trockengrip','%',v=>percent(course.wet?v.wet:v.dry)],
   aero:['Abtrieb bei 180','kg',v=>Math.round(v.aero*2500*v.mass/9.81)]
  }
+ if(before.awd){
+  fourth.diff=['Allrad vorn max.','%',v=>percent(v.awd.maxFront)]
+  fourth.turbo=fourth.ecu=['Ladedruck','bar',v=>v.engine.twins.bar]
+  fourth.headers=['Volldruck','U/min',v=>v.engine.twins.full,-1]
+  fourth.intake=['Kühlwirkung','%',v=>percent(v.engine.twins.cooling)]
+ }
  fields.push(fourth[p.slot]||(['wing','floor','splitter'].includes(p.id)?fourth.aero:['Leistungsgewicht','kg/PS',v=>v.mass/v.ps,-1]))
  $('metrics').innerHTML=fields.map(([label,unit,read,sign=1])=>{
    const a=read(before),b=read(after)
@@ -66,7 +72,7 @@ function hints(){
  ].map(([key,label,cls])=>'<span>'+keycap(key,cls)+label+'</span>').join('')
 }
 function refresh(){
- const p=item(),v=model(),b=bay(),active=installed(b)
+ const p=item(),v=model(),b=bay(),active=installed(b),parts=catalogue(v.id)
  const on=active.includes(p.id),has=b.owned.includes(p.id)
  const other=active.map(part).find(o=>o.slot===p.slot&&!on)
  preview=on?v:previewBuild(v.id,fitted(active,p.id))
@@ -82,7 +88,8 @@ function refresh(){
   el.dataset.part=o.id
   el.setAttribute('aria-pressed',String(i===index))
   el.classList.toggle('mounted',using)
-  el.innerHTML='<i class="thumb" style="background-position:'+i*25+'% '+group*20+'%"></i><b>'+o.name+'</b><span>'+(using?'✓ Eingebaut':stored?'Im Lager':credits(o.price))+'</span>'
+  const tile=o.tile===undefined?'thumb':'thumb r6'
+  el.innerHTML='<i class="'+tile+'" style="background-position:'+(o.tile??i)*25+'% '+group*20+'%"></i><b>'+o.name+'</b><span>'+(using?'✓ Eingebaut':stored?'Im Lager':credits(o.price))+'</span>'
  })
  buttons('tuneSlots').forEach((el,i)=>{
   el.setAttribute('aria-pressed',String(i===b.active))

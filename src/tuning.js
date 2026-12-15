@@ -42,6 +42,21 @@ const catalog=[
 ]
 export const parts=catalog.flatMap((rows,group)=>rows.map(([id,name,price,description,slot=id],index)=>
  ({id,name,price,description,slot,group,index})))
+// Same installation slots, model-dependent equipment, pricing and illustrations.
+const r6=[
+ ['ecu','Ladedrucksteuerung',6700,'Hebt den Solldruck um 0,23 bar und den Begrenzer um 240 U/min an.'],
+ ['turbo','Renn-Biturbo',26700,'Zwei größere Turbolader. Bis zu 1,96 bar ohne Zusatzsteuerung, späteres Ansprechen.'],
+ ['intake','Ladeluftkühler',4300,'Kühlere, dichtere Ladeluft und schnellerer Druckaufbau. Besonders wirksam mit Renn-Biturbo.'],
+ ['headers','Twin-Downpipes',5200,'Zwei größere Abgasrohre nach den Turbinen. Der volle Ladedruck liegt 280 U/min früher an.'],
+ ['diff','Aktives Mittendifferenzial',7200,'Verteilt das Drehmoment schneller und leitet bis zu 50 % an die Vorderachse.']
+]
+const kairoParts=parts.map(p=>{
+ const tile=r6.findIndex(o=>o[0]===p.id)
+ if(tile<0)return p
+ const [,name,price,description]=r6[tile]
+ return {...p,name,price,description,tile}
+})
+export const catalogue=id=>id==='kairo'?kairoParts:parts
 const byId=new Map(parts.map(p=>[p.id,p]))
 export const part=id=>byId.get(id)
 export const credits=n=>n.toLocaleString('de-DE')+' Cr.'
@@ -56,8 +71,8 @@ function valid(value,max){
  return Number.isSafeInteger(value)&&value>=0&&value<=max
 }
 export function readWorkshop(raw){
- const state={balance:valid(raw?.balance,999999999)?raw.balance:45000}
- for(const id of ['velora','orsini']){
+ const state={kairoPurchased:raw?.kairoPurchased===true,balance:valid(raw?.balance,999999999)?raw.balance:45000}
+ for(const id of ['velora','orsini','kairo']){
   const data=raw?.[id]
   const owned=Array.isArray(data?.owned)?[...new Set(data.owned.filter(key=>byId.has(key)))]:[]
   const setups=[0,1,2].map(n=>{
@@ -69,16 +84,22 @@ export function readWorkshop(raw){
  }
  return state
 }
+export function purchase(state,car){
+ if(car.id!=='kairo'||state.kairoPurchased||!Number.isSafeInteger(car.price)||car.price<=0||state.balance<car.price)return false
+ state.balance-=car.price
+ state.kairoPurchased=true
+ return true
+}
 export function changeSetup(state,id,action,key){
  const bay=state[id]
- if(!bay?.setups)return false
+ if(!bay?.setups||id==='kairo'&&!state.kairoPurchased)return false
  const ids=installed(bay)
  if(action==='select'){
   if(!valid(key,2))return false
   bay.active=key
  }else if(action==='reset')bay.setups[bay.active]=[]
  else{
-  const p=part(key)
+  const p=catalogue(id).find(o=>o.id===key)
   if(!p)return false
   if(action==='remove'){
    if(!ids.includes(key))return false

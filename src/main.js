@@ -1,14 +1,16 @@
 import {home,finishes,colourOf} from './home'
 import {loadGarage} from './garage3d'
-import {readWorkshop,installed,changeSetup,credits,prize,award} from './tuning'
+import {readWorkshop,installed,changeSetup,purchase,credits,prize,award} from './tuning'
 import {paintModel,refreshModel} from './showroom'
 import {createNavigator} from './navigation'
 import {shop} from './dealer'
 import {vehicle,vehicles,useVehicle,installBuild,course,courses} from './physics'
 import {motorChanged} from './sound'
 let owned='velora',lastViewed=null,shopOrigin='',waitForRelease=false
-const times=Object.fromEntries(courses.map(c=>[c.id,{velora:0,orsini:0}]))
-const tunedTimes=Object.fromEntries(courses.map(c=>[c.id,{velora:0,orsini:0}]))
+const blankCars=()=>Object.fromEntries(vehicles.map(v=>[v.id,0]))
+const unlocked=v=>!v.price||v.id==='kairo'&&workshop.kairoPurchased
+const times=Object.fromEntries(courses.map(c=>[c.id,blankCars()]))
+const tunedTimes=Object.fromEntries(courses.map(c=>[c.id,blankCars()]))
 let records=times.costa,initial='costa',workshop=readWorkshop(),tuneTest=false
 function recordsFor(v){
  return v.parts.length?tunedTimes[course.id]:times[course.id]
@@ -17,7 +19,7 @@ function selectRecords(){
  records=recordsFor(vehicle)
  best=records[vehicle.id]
 }
-const paints={velora:0,orsini:0},stats={races:0,wins:0,podium:0}
+const paints=blankCars(),stats={races:0,wins:0,podium:0}
 const navigate=createNavigator()
 import {renderViews,sizeMirror} from './mirrors'
 import {camera,renderer,light} from './scene'
@@ -55,7 +57,7 @@ try{
   if(Number.isInteger(n)&&finishes[n])paints[v.id]=n
  }
  for(const k in stats)if(Number.isSafeInteger(rec?.stats?.[k])&&rec.stats[k]>=0)stats[k]=rec.stats[k]
- if(vehicles.some(v=>v.id===rec?.vehicle))owned=rec.vehicle
+ if(vehicles.some(v=>v.id===rec?.vehicle&&unlocked(v)))owned=rec.vehicle
  for(let k in cfg)if(typeof rec?.cfg?.[k]===typeof cfg[k])cfg[k]=rec.cfg[k]
  if(rec?.steeringVersion!==2&&cfg.sensitivity===1)cfg.sensitivity=1.3
  cfg.sensitivity=clamp(cfg.sensitivity,.6,2.5)
@@ -123,7 +125,7 @@ function applyCourse(id){
  prepare(false,laps,level);rebuildMap();changed=true
 }
 home.init({
- get owned(){return owned},get records(){return Object.fromEntries(vehicles.map(v=>[v.id,recordsFor(v)[v.id]]))},paints,stats,commit,workshop,
+ get owned(){return owned},get records(){return Object.fromEntries(vehicles.map(v=>[v.id,recordsFor(v)[v.id]]))},paints,stats,commit,workshop,unlocked,
  change(action,key){
   if(!changeSetup(workshop,owned,action,key))return false
   installBuild(owned,installed(workshop[owned]))
@@ -190,7 +192,8 @@ function openDealer(preview){
  $('hud').hidden=true;$('overlay').hidden=true
  keys.clear();changed=true;accum=0;prevTS=0
  audioFrame(true,cam)
- shop.show(owned,preview||lastViewed||vehicles.find(v=>v.id!==owned).id,shopOrigin==='home')
+ const featured=vehicles.find(v=>!unlocked(v))||vehicles.find(v=>v.id!==owned)
+ shop.show(owned,preview||lastViewed||featured.id,shopOrigin==='home',workshop,unlocked)
 }
 function drive(id,trial,test=trial,preview=null){
  home.close();$('hud').hidden=false
@@ -201,6 +204,12 @@ function drive(id,trial,test=trial,preview=null){
 }
 function exitShop(action){
  if(!shop.open)return
+ const chosen=vehicles.find(v=>v.id===shop.id)
+ if(action==='pick'&&!unlocked(chosen)){
+   if(!shop.confirming){shop.confirm();return}
+   if(!purchase(workshop,chosen))return
+   shop.cancel()
+ }
  const id=lastViewed=shop.id
  shop.close();$('hud').hidden=false
  changed=true;prevTS=0;accum=0;keys.clear()
@@ -219,6 +228,8 @@ function exitShop(action){
 }
 $('showDealer').onclick=$('shopPause').onclick=$('driveBar').onclick=()=>openDealer()
 $('leaveShop').onclick=()=>exitShop()
+$('cancelDeal').onclick=()=>shop.cancel()
+$('confirmDeal').onclick=()=>exitShop('pick')
 $('tryCar').onclick=()=>exitShop('test')
 $('selectCar').onclick=()=>exitShop('pick')
 function restart(trial=race.trial,test=race.test&&trial){
@@ -265,6 +276,12 @@ addEventListener('keydown',e=>{
  if(!ready)return
  if(shop.open){
    if(e.code==='Tab')return
+   if(shop.confirming){
+    if(e.repeat){e.preventDefault();return}
+    if(e.code.startsWith('Arrow')){e.preventDefault();shop.toggle()}
+    if(e.code==='NumpadEnter'){e.preventDefault();document.activeElement.click()}
+    return
+   }
    if(e.code==='Space'&&document.activeElement?.tagName==='BUTTON')return
    e.preventDefault()
    if(e.repeat)return
@@ -275,7 +292,7 @@ addEventListener('keydown',e=>{
     else exitShop('pick')
    }
    else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
-    shop.step(e.code==='ArrowLeft'?-1:1);$('selectCar').focus({preventScroll:true})
+    shop.step(e.code==='ArrowLeft'?-1:1);shop.focusAction()
    }else if(e.code==='KeyA'||e.code==='KeyD')keys.add(e.code)
    return
  }
@@ -356,7 +373,7 @@ function poll(dt){
   if(pad&&!home.open&&!shop.open){toast('Controller verbunden');if(paused)$('dialogtitle').textContent='PAUSE'}
  }else gamepad=pad
  const val=i=>pad?.buttons[i]?.value||0,down=i=>!!pad?.buttons[i]?.pressed
- const screen=shop.open?'shop':paused?'pause':home.open?home.section:race.phase
+ const screen=shop.confirming?'purchase':shop.open?'shop':paused?'pause':home.open?home.section:race.phase
  const direction=navigate(pad,dt,screen)
  const previous=buttons
  buttons=pad?pad.buttons.map(b=>b.pressed):[]
@@ -370,6 +387,12 @@ function poll(dt){
  input.rt=key('KeyW','ArrowUp')?1:val(7)
  input.lt=key('KeyS','ArrowDown')?1:val(6)
  if(shop.open){
+  if(shop.confirming){
+   if(edge(1))shop.cancel()
+   else if(direction)shop.toggle()
+   else if(edge(0))($('confirmDeal')===document.activeElement?exitShop('pick'):shop.cancel())
+   return
+  }
   const rs=pad?.axes[2]||0,rotation=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))+(abs(rs)>.15?rs:0)
   if(rotation)shop.rotate(rotation*dt*2.35)
   if(edge(1)||edge(9))exitShop()
@@ -471,8 +494,8 @@ function draw(dt){
  let chase=cam<2||look||abs(orbit)>.01,near=cam===1
  let yaw=(chase?follow:c.yaw)+(look?PI:orbit)
  root.visible=chase||cam===2
- let dist=chase?(near?5.12:6.52)+sp*.53:cam===2?(vehicle.id==='orsini'?-.97:-.7):vehicle.id==='orsini'?-2.44:-2.28
- let elev=chase?(near?1.87:2.27):cam===2?(vehicle.id==='orsini'?1.26:1.16):.71
+ let dist=chase?(near?5.12:6.52)+sp*.53:cam===2?(vehicle.id==='velora'?-.7:-.97):vehicle.id==='velora'?-2.28:-2.44
+ let elev=chase?(near?1.87:2.27):cam===2?(vehicle.id==='velora'?1.16:1.26):.71
  let x=c.x-sin(yaw)*dist,z=c.z+cos(yaw)*dist
  let ground=locate(x,z,c.s)
  if(chase&&abs(ground.d)>10.05){

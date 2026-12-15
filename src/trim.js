@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 // Fit geometry in the local frames of the Blender body and the four hubs.
 // The showroom copies the same meshes, including the mirrored display car.
 export function makeTrim({body,wheels},id,materials){
- const v8=id==='orsini'
+ const v8=id==='orsini',r6=id==='kairo'
  function add(parent,kit,finish,geometry){
    const mesh=new T.Mesh(geometry,materials[finish])
    mesh.userData={kit,finish}
@@ -15,7 +15,7 @@ export function makeTrim({body,wheels},id,materials){
  function slab(x,y,z,w,h,d,pitch=0){
    return new T.BoxGeometry(w,h,d).rotateX(pitch).translate(x,y,z)
  }
- const front=v8?-2.36:-2.26,rear=v8?2.36:2.22
+ const front=v8?-2.36:r6?-2.37:-2.26,rear=v8?2.36:r6?2.31:2.22
  const lip=[slab(0,.097,front,1.49,.051,.23)]
  const floor=[slab(0,.145,rear-.025,1.65,.062,.27,-.11)]
  const wing=[slab(0,1.373,rear-.134,2.1,.062,.301,-.14)]
@@ -40,15 +40,16 @@ export function makeTrim({body,wheels},id,materials){
   new T.TorusGeometry(.244,.015,8,40).rotateY(Math.PI/2)])
  for(const hub of wheels){
    hub.traverse(o=>{
-    if(o.isMesh&&['Polished','Champagne'].includes(o.userData.finish))o.userData.stockRim=true
+    if(o.isMesh&&['Polished','Champagne','Titanium'].includes(o.userData.finish))o.userData.stockRim=true
    })
    const side=Math.sign(hub.position.x)
-   add(hub,'rims','Champagne',wheel.clone().translate(side*(v8?.166:.18),0,0))
+   add(hub,'rims','Champagne',wheel.clone().translate(side*(v8?.166:r6?.158:.18),0,0))
    add(body,'ceramic','Champagne',slab(hub.position.x+side*.122,.35,hub.position.z+.14,.044,.197,.09))
  }
 }
 export function fitTrim(model,build){
  model.traverse(o=>{
+  if(o.name==='DeckSpoiler')o.visible=!build.parts.includes('wing')
   if(o.name==='Coachwork')o.position.y=-build.drop
   if(o.userData.kit)o.visible=build.parts.includes(o.userData.kit)
   if(o.userData.stockRim)o.visible=!build.parts.includes('rims')

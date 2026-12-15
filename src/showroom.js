@@ -149,6 +149,7 @@ const fragment=studio+`
   gl_FragColor=vec4(c,1.);
  }`
 const finishes={
+ Indigo:[0x3a50ed,1.22,.84],Titanium:[0x738399,1.32,.93],Crystal:[0x9acaee,1.37,.7],Amber:[0xff9f22,.2,.1,.76],
  Vermilion:[0xff3606,1.04,.72],Azzurro:[0x008de2,1.28,.92],Champagne:[0xe6a45e,1,.97],
  Brake:[0xff391e,0,0,1],Ruby:[0xe21612,.23,0,.7],Daylight:[0xf2fbff,0,0,1],
  Polished:[0xb8c6dc,1.9,1],Ivory:[0xfffaeb,.8,.44],Smoked:[0x0b1621,1.58,.22],

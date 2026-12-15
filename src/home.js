@@ -11,7 +11,7 @@ export const finishes=[
  ['Sonnengelb','#ffb911'],['Smaragd','#008566'],['Bordeaux','#b91c3e']
 ]
 export function colourOf(id,index){
- return finishes[index][1]||(id==='velora'?'#ff3606':'#008de2')
+ return finishes[index][1]||(id==='velora'?'#ff3606':id==='kairo'?'#3a50ed':'#008de2')
 }
 const entries=Array.from($('mainMenu').children)
 const garage=$('home'),view=$('garageView')
@@ -125,11 +125,11 @@ function refresh(){
   })
  }else if(section==='cars'){
   $('garageTitle').textContent=v.name+' '+v.model
-  stats([['Motor',v.litres],['Leistung',v.ps+' PS'],['Drehmoment',v.nm+' Nm'],['Gewicht',v.mass.toLocaleString('de-DE')+' kg'],['Antrieb','Heckantrieb']])
+  stats([['Motor',v.litres],['Leistung',v.ps+' PS'],['Drehmoment',v.nm+' Nm'],['Gewicht',v.mass.toLocaleString('de-DE')+' kg'],['Antrieb',v.awd?'Variabler Allrad':'Heckantrieb']])
  }else if(profile){
   $('garageTitle').textContent=course.name
   stats([['Rennen gesamt',api.stats.races],['Siege',api.stats.wins],['Podestplätze',api.stats.podium],
-    ...vehicles.map(v=>[v.name+' '+v.model+(v.parts.length?' · Tuning':' · Serie'),api.records[v.id]?clock(api.records[v.id]):'–'])])
+    ...vehicles.filter(api.unlocked).map(v=>[v.name+' '+v.model+(v.parts.length?' · Tuning':' · Serie'),api.records[v.id]?clock(api.records[v.id]):'–'])])
  }
  dirty=true;hints()
 }
@@ -180,7 +180,7 @@ function step(n){
  if(section==='routes'){routeIndex=wrap(routeIndex+n,courses.length);vista=0}
  else if(section==='paint')paint=wrap(paint+n,finishes.length)
  else{
-  car=wrap(car+n,vehicles.length)
+  do{car=wrap(car+n,vehicles.length)}while(!api.unlocked(current()))
   if(section==='menu')api.commit(current().id)
  }
  refresh()

@@ -78,7 +78,7 @@ function bar(x,y,w,bg,amt,fg){
 }
 function drawDial(){
  let v=Math.round(Math.hypot(car.u,car.v)*3.6),rpm=car.rpm/8000
- const key=[vehicle.id,v,Math.round(rpm*500),car.gear,car.gas,car.brake].join()
+ const key=[vehicle.id,v,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
  if(key===lastDial)return
  lastDial=key
  g.setTransform(2,0,0,2,360,360);g.clearRect(-180,-180,360,288)
@@ -97,6 +97,12 @@ function drawDial(){
  g.save();g.translate(0,-65);g.transform(1,0,-.1,1,0,0);g.fillStyle=accent;g.beginPath();g.roundRect(-18,-17,36,35,5);g.fill();label(car.gear<0?'R':car.gear,0,12,34,'#0d1624',700,false);g.restore()
  label(v,-3,40,107,white,800)
  label('KM/H',0,67,19,'#fffeff')
+ $('telemetry').hidden=!car.turbo
+ if(car.turbo){
+   const f=Math.round(car.split*100)
+   write($('boost'),car.turbo.boost.toFixed(2).replace('.',',')+' BAR')
+   write($('split'),'AWD  '+f+' / '+(100-f))
+ }
  g.save();g.transform(1,0,-.22,1,0,0)
  bar(13,83,-82,'#ffffff48',car.brake,'#ff5142');bar(23,83,82,'#ffffff48',car.gas,'#62edb9')
  g.restore()

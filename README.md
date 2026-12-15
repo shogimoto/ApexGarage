@@ -4,13 +4,45 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Kairo R34-X
+
+Unter **Fahrzeughändler → Kairo R34-X** kannst du das Coupé sofort auf der gewählten Strecke testen. Drücke **X** auf dem Xbox-Controller oder **T** auf der Tastatur. **B** oder **H** bringt dich zum Händler zurück. Fahrzeugwahl, Guthaben und Bestzeiten bleiben bei der Probefahrt erhalten.
+
+![Kairo R34-X mit indigoblauem Werkslack beim Fahrzeughändler](docs/screenshots/Kairo-Haendler.jpg)
+
+Der Kairo kostet **65.000 Cr.** Die beiden bisherigen Autos stehen weiterhin frei zur Verfügung. Beim Start mit 45.000 Cr. fehlen noch 20.000 Cr. Ein Sieg über drei Runden auf Costa Sol mit mittlerer KI-Stärke reicht dafür. Beim Händler bestätigst du den Kauf mit **A** oder **Enter** und anschließend im Kaufdialog. Mit **B** oder **Esc** kannst du dort noch abbrechen. Nach dem Kauf steht der Kairo dauerhaft in deiner lokalen Garage und lässt sich mit **LB / RB** auswählen.
+
+### Fahren mit Biturbo und Allrad
+
+Der 2,6-Liter-Reihensechszylinder leistet in Serie **320 PS** und erreicht **338 Nm**. Je drei Zylinder speisen einen Turbolader. Die beiden Turbinen laufen bei steigender Last zeitverzögert hoch. Beim Gaswegnehmen öffnet das Schubumluftventil. Der Motor nutzt dieselbe Zylinder- und Rohrsimulation wie die anderen Autos. Für die Turbolader berechnet das Spiel Druckaufbau, Ladeluftkühlung und Druckabbau mit einem vereinfachten Modell.
+
+Oberhalb des Drehzahlmessers siehst du den Ladedruck in bar und die Drehmomentverteilung in Prozent. **AWD 35 / 65** bedeutet 35 % vorn und 65 % hinten. Beim Beschleunigen und auf nasser Fahrbahn kann der Antrieb mehr Kraft an die Vorderräder leiten. Die Handbremse entkoppelt den Vorderachsantrieb.
+
+![Kairo in Neo Tokyo mit Allrad- und Ladedruckanzeige](docs/screenshots/Kairo-NeoTokyo.jpg)
+
+### Fünf Teile speziell für den Kairo
+
+Der Kairo hat 30 Werkstattplätze. Die folgenden fünf Teile ersetzen die entsprechenden Teile der beiden anderen Modelle.
+
+| Kategorie | Teil | Preis | Wirkung |
+| --- | --- | ---: | --- |
+| Motor | Ladedrucksteuerung | 6.700 Cr. | Zusätzliche 0,23 bar und 240 U/min bis zum Begrenzer |
+| Motor | Renn-Biturbo | 26.700 Cr. | Zwei größere Turbolader mit bis zu 1,96 bar ohne Zusatzsteuerung und späterem Ansprechen |
+| Gaswechsel | Ladeluftkühler | 4.300 Cr. | Dichtere Ladeluft und schnellerer Druckaufbau |
+| Gaswechsel | Twin-Downpipes | 5.200 Cr. | Voller Ladedruck 280 U/min früher |
+| Antrieb | Aktives Mittendifferenzial | 7.200 Cr. | Schnellere Kraftverteilung und bis zu 50 % vorn statt 45 % |
+
+![Vorschau des Renn-Biturbos in der Werkstatt](docs/screenshots/Kairo-Biturbo.jpg)
+
+Für einen direkten Vergleich lasse **Setup A** in Serie und montiere in **B** den Renn-Biturbo. Der virtuelle Prüfstand zeigt dafür 634 PS. Mit allen zehn Teilen aus Motor und Gaswechsel erreicht der Kairo im Spiel 900 PS. Probiere auf dem feuchten Asphalt in Neo Tokyo auch Regenreifen und das aktive Mittendifferenzial aus.
+
 ## Tuning-Werkstatt
 
-Wähle im Hauptmenü mit **LB / RB** den Velora GT-S oder den Orsini 500 R. Öffne anschließend die **Tuning-Werkstatt**. Bei der Auswahl eines Teils siehst du die Werte deines aktuellen Setups und die Vorschau mit dem neuen Teil. Beim Velora erhöht der Twin-Scroll-Turbo zum Beispiel die simulierte Spitzenleistung von 319 auf 454 PS und das Gewicht um 24 kg.
+Wähle im Hauptmenü mit **LB / RB** ein Auto aus deiner Garage. Öffne anschließend die **Tuning-Werkstatt**. Bei der Auswahl eines Teils siehst du die Werte deines aktuellen Setups und die Vorschau mit dem neuen Teil. Beim Velora erhöht der Twin-Scroll-Turbo zum Beispiel die simulierte Spitzenleistung von 319 auf 454 PS und das Gewicht um 24 kg.
 
 ![Vergleich von Serie und Turbo im Velora GT-S](docs/screenshots/Tuning-Turbo.jpg)
 
-Du startest mit **45.000 Cr.** für beide Autos zusammen. Mit **X** kannst du das ausgewählte Teil vor dem Kauf kostenlos auf deiner aktuellen Strecke ausprobieren, auch wenn dein Guthaben dafür noch nicht reicht. **B** bringt dich zum selben Teil zurück. Probefahrten verändern weder das Guthaben noch die Bestzeiten.
+Du startest mit **45.000 Cr.** für alle Fahrzeuge zusammen. Mit **X** kannst du das ausgewählte Teil vor dem Kauf kostenlos auf deiner aktuellen Strecke ausprobieren, auch wenn dein Guthaben dafür noch nicht reicht. **B** bringt dich zum selben Teil zurück. Probefahrten verändern weder das Guthaben noch die Bestzeiten.
 
 | In der Werkstatt | Xbox | Tastatur |
 | --- | --- | --- |
@@ -27,7 +59,7 @@ Jedes Fahrzeug hat ein eigenes Teilelager und **drei automatisch gespeicherte Se
 
 ![Vorschau des GT-Heckflügels mit montierten Schmiedefelgen](docs/screenshots/Tuning-Aero.jpg)
 
-### Alle 30 Teile
+### Die 30 Teile von Velora und Orsini
 
 | Kategorie | Verfügbare Teile |
 | --- | --- |
@@ -80,9 +112,9 @@ In der Röhre hörst du den Motor, den nächsten Gegner und Reifenreflexionen vo
 
 ## Stufe 3 · Garage
 
-![Garage mit gewählter Strecke Passo Nero](docs/screenshots/PassoNero-Garage.jpg)
+![Kairo R34-X in der Garage mit gewählter Strecke Neo Tokyo](docs/screenshots/Kairo-Garage.jpg)
 
-Beide Sportcoupés stehen frei zur Verfügung. Mit **LB** und **RB** wechselst du im Hauptmenü direkt dein aktives Auto. Unter **Meine Fahrzeuge** kannst du die technischen Daten vergleichen, bevor du mit **A** bestätigst oder mit **B** abbrichst. Beim **Fahrzeughändler** startet **X** eine unverbindliche Testfahrt.
+Mit **LB** und **RB** wechselst du im Hauptmenü direkt dein aktives Auto. Unter **Meine Fahrzeuge** kannst du die technischen Daten vergleichen, bevor du mit **A** bestätigst oder mit **B** abbrichst. Beim **Fahrzeughändler** startet **X** eine unverbindliche Testfahrt.
 
 Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farben. Mit **A** speicherst du den gewählten Lack auch für die Strecke. **B** verwirft die Vorschau. Im **Fahrerprofil** stehen deine bisherigen Bestzeiten aus dem Zeitfahren. Das Spiel zählt auch abgeschlossene Rennen, Siege und Podestplätze. Über **Einstellungen** erreichst du unter anderem Lenkempfindlichkeit, Licht, Spiegel und Motorlautstärke.
 
@@ -100,7 +132,7 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (15,51 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (15,84 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Tuning-Werkstatt, Fahrzeuge, alle drei Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -116,8 +148,9 @@ Für eine freie Probefahrt öffnest du den **Händler** in der Garage oder in de
 | --- | --- | ---: | ---: | ---: |
 | Velora GT-S | 3,5 l V6 | 319 PS | 348 Nm | 1.340 kg |
 | Orsini 500 R | 5,0 l V8 | 480 PS | 516 Nm | 1.540 kg |
+| Kairo R34-X | 2,6 l R6 Biturbo | 320 PS | 338 Nm | 1.480 kg |
 
-![Fahrzeughändler mit beiden Modellen und drehbarer Vorschau](docs/screenshots/CostaSol-Haendler.jpg)
+![Kostenlose Probefahrt mit dem Kairo auf Costa Sol](docs/screenshots/Kairo-Probefahrt.jpg)
 
 ## Steuerung auf der Strecke und beim Händler
 
@@ -131,7 +164,7 @@ In der Startaufstellung kommst du mit **B** oder **Esc** zurück in die Garage. 
 | Modell drehen | Ziehen oder A / D | Rechter Stick |
 | Testfahrt starten | T | X |
 | Zurück zum Händler | H | B |
-| Fahrzeug auswählen | Eingabe | A |
+| Fahrzeug auswählen oder Kauf bestätigen | Eingabe | A |
 | Beschleunigen | W / ↑ | RT |
 | Bremsen, im Stand für Rückwärtsfahrt halten | S / ↓ | LT |
 | Lenken | A / D oder ← / → | Linker Stick |
@@ -142,7 +175,7 @@ In der Startaufstellung kommst du mit **B** oder **Esc** zurück in die Garage. 
 | Pause und Optionen | Esc oder P | Menü |
 | Ton umschalten | M | View |
 
-Guthaben, Teilelager, Setups, Fahrzeugwahl, Lack, Optionen, Rennstatistik und Bestzeiten liegen im lokalen Browserspeicher. Online- und Offline-Version speichern diese Daten getrennt. Wenn du bereits gespielt hast, behalte das Browserprofil und möglichst den Dateipfad bei. Je nach Browser kann ein neuer Speicherort einen eigenen Spielstand bekommen.
+Gekaufte Fahrzeuge, Guthaben, Teilelager, Setups, Fahrzeugwahl, Lack, Optionen, Rennstatistik und Bestzeiten liegen im lokalen Browserspeicher. Online- und Offline-Version speichern diese Daten getrennt. Wenn du bereits gespielt hast, behalte das Browserprofil und möglichst den Dateipfad bei. Je nach Browser kann ein neuer Speicherort einen eigenen Spielstand bekommen.
 
 ## Aus dem Quellcode bauen
 
@@ -155,7 +188,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle drei Strecken, die Menüeingaben, beide Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile für beide Autos, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle drei Strecken, die Menüeingaben, alle drei Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.
 
@@ -169,15 +202,29 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | --- | --- |
 | [src](src/) | Spiellogik, Benutzeroberfläche, Händler, Fahrphysik und WebGL-Darstellung |
 | [src/tuning.js](src/tuning.js) und [src/buildCar.js](src/buildCar.js) | Teilekatalog, Käufe, Setups, Prämien und Berechnung der Fahrzeugdaten |
-| [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6 und V8 |
+| [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6, V8 und R6 Biturbo |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Bearbeitbare Szenen für Tuningteile, Garage, Costa Sol mit Velora, Passo Nero, Neo Tokyo und Orsini |
+| [blender](blender/) | Bearbeitbare Szenen für Tuningteile, Garage, Costa Sol mit Velora, Passo Nero, Neo Tokyo, Orsini und Kairo |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
 
 Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin`, `assets/nero-probes.bin` und `assets/tokyo-probes.bin` dienen den Reflexionen auf Lack und Glas.
+
+### Kairo in Blender bearbeiten
+
+[Kairo-R34-X.blend](blender/Kairo-R34-X.blend) enthält das Fahrzeug mit getrennten Radnaben, Karosserie, Gläsern, Leuchten und Serienspoiler. Die Spielfassung liegt in [Kairo.glb](assets/models/Kairo.glb). Exportiere nach Änderungen mit Y als Hochachse und behalte die Objektnamen, Materialien und lokalen Achsen bei. Das Spiel nutzt die Namen unter anderem für die Außenspiegel, die Radbewegung und den Austausch des Spoilers.
+
+Die folgenden Befehle mit Blender 4.3.2 erzeugen die ursprünglichen Modelle, das GLB und das transparente Teilebild neu. Sie überschreiben die jeweiligen Dateien. Sichere manuelle Änderungen vorher. Für die Typenschilder nutzt das Skript DejaVu Sans Bold, sofern verfügbar.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/kairo.py
+blender -b --factory-startup --python-exit-code 1 -P blender/tuning.py -- --kairo
+npm run build
+```
+
+Der zweite Befehl erzeugt [Kairo-Teile.blend](blender/Kairo-Teile.blend) und [kairo.webp](assets/textures/kairo.webp) mit den fünf zusätzlichen Vorschaumodellen.
 
 ### Tuningteile in Blender bearbeiten
 

@@ -13,6 +13,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {roadMaterial,oceanMaterial,mountains,grove,paving} from './scene'
 import {localStone,softenStone} from './ranges'
 const materials={
+ Indigo:metal(0x3a50ed,-1),Titanium:metal(0x627289,.36),Crystal:metal(0xa0c0dc,.51),
  Azzurro:metal(0x0085ce,-1),Champagne:metal(0xd09951,.22),Ivory:metal(0xfaf6e7,-1),Amber:basic(0xff9a27),
  Architecture:architecture(facadeImage),Vermilion:bodyMat,
  Graphite:metal(0x262831,.09), Carbon:metal(0x11151c,.05), Blackout:lit(0x090b0f,{side:T.DoubleSide}),
@@ -48,7 +49,7 @@ function register(root,id){
  root.traverse(o=>{if(o.isMesh)o.userData.finish=o.material.name})
  garage[id]={root,body,wheels}
 }
-export const bodyFinish={velora:'Vermilion',orsini:'Azzurro'}
+export const bodyFinish={velora:'Vermilion',orsini:'Azzurro',kairo:'Indigo'}
 export function setBodyColour(id,colour){
  materials[bodyFinish[id]].color.set(colour)
 }
@@ -97,13 +98,14 @@ export function gridVisible(visible){
  for(const {group} of gridModels)group.visible=visible
 }
 export async function loadBlender(){
- const [binary,panoramas,coupe]=await Promise.all([unpack('costa-sol'),unpack('panoramas'),unpack('orsini')])
+ const [binary,panoramas,coupe,kairo]=await Promise.all([unpack('costa-sol'),unpack('panoramas'),unpack('orsini'),unpack('kairo')])
  loadProbes(panoramas,courses[0]);selectLighting()
- const [asset,second]=await Promise.all([binary,coupe].map(data=>new GLTFLoader().parseAsync(data,'')))
+ const [asset,second,third]=await Promise.all([binary,coupe,kairo].map(data=>new GLTFLoader().parseAsync(data,'')))
  const world=asset.scene
- world.add(second.scene)
+ world.add(second.scene,third.scene)
  register(world.getObjectByName('Velora'),'velora')
  register(world.getObjectByName('Orsini'),'orsini')
+ register(world.getObjectByName('Kairo'),'kairo')
  ;({root,body,wheels}=garage.velora)
  world.traverse(o=>{
    if(!o.isMesh)return
@@ -136,10 +138,11 @@ export async function loadBlender(){
     g.putImageData(pixels,0,0)
  })
  const blobShadow=new T.Mesh(new T.PlaneGeometry(3.5,6.125),basic(0x000000,{map:shadow,transparent:true,opacity:1,depthWrite:false}))
- blobShadow.position.y=.045;blobShadow.rotation.x=-PI/2;root.add(blobShadow);garage.orsini.root.add(blobShadow.clone())
+ blobShadow.position.y=.045;blobShadow.rotation.x=-PI/2;root.add(blobShadow)
+ for(const car of Object.values(garage))if(car.root!==root)car.root.add(blobShadow.clone())
  shadeRoots(world)
  coast=world
- scene.add(world,garage.velora.root,garage.orsini.root)
+ scene.add(world,...Object.values(garage).map(model=>model.root))
  buildGrid(blobShadow)
  for(const [id,model] of Object.entries(garage))makeTrim(model,id,materials)
  switchCar(vehicle.id)
@@ -162,7 +165,7 @@ export function updateCar(dt){
  body.rotation.set(c.tilt-root.rotation.x,0,c.roll,'YXZ')
  body.position.y=c.bump-vehicle.drop
  for(let i=0;i<4;i++){
-   wheels[i].rotation.x-=c.u*dt/(vehicle.id==="orsini"?.354:.352)
+   wheels[i].rotation.x-=c.u*dt/wheels[i].position.y
    if(i<2)wheels[i].rotation.y=-c.steer
  }
  materials.Brake.color.set(c.brake>.09?0xffefe0:0xff6047)

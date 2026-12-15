@@ -76,8 +76,9 @@ export function audioFrame(paused,cam){
  if(rivalNode)rivalMix(cam,volume)
  if(paused)return
  const rpm=Math.round(car.rpm),load=car.gas,cut=car.cut
- if(rpm!==lastCmd[0]||load!==lastCmd[1]||cut!==lastCmd[2]||cam!==lastCmd[3]){
-  lastCmd=[rpm,load,cut,cam]
+ const boost=car.turbo?.boost,dump=car.turbo?.dump
+ if(boost!==lastCmd[4]||dump!==lastCmd[5]||rpm!==lastCmd[0]||load!==lastCmd[1]||cut!==lastCmd[2]||cam!==lastCmd[3]){
+  lastCmd=[rpm,load,cut,cam,boost,dump]
   command?.(lastCmd)
  }
  air.gain.setTargetAtTime(min(.27,(car.u/100)**2)+car.impact*.63,now,.035)

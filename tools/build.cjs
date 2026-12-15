@@ -46,6 +46,8 @@ function build() {
     TUNECSS: read('src/workshop.css').toString(),
     TUNEPANEL: read('src/workshop.html').toString(),
     GARAGECSS: read('src/garage.css').toString(),
+    KAIRO: model(read('assets/models/Kairo.glb')),
+    KAIPARTS: texture('kairo.webp'),
     ORSINI: model(read('assets/models/Orsini.glb')),
     MOTOR: read('src/motor.js').toString(),
     PROBES: compressed(read('assets/probes.bin')),
