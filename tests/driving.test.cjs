@@ -95,3 +95,35 @@ test('Zurücksetzen und Rückwärtsfahrt zählen keine zusätzliche Runde', () =
   assert.equal(sim.race.me.times.length, 0)
   assert.equal(sim.race.me.next, sim.length)
 })
+
+test('Passo Nero · Höhenprofil, acht Fahrzeuge, zwei Tunnel und Wechsel zurück', () => {
+  const coast=sim.length
+  sim.useCourse('nero')
+  assert.ok(sim.length>4200 && sim.length<4250)
+  assert.ok(Math.abs(Math.max(...sim.track.map(p=>p.y))-145)<.001)
+  assert.equal(sim.track.length,sim.N)
+  assert.equal(sim.at(0).z,sim.at(sim.length).z)
+  for(const id of ['velora','orsini']){
+    sim.useVehicle(id)
+    sim.prepare(false,1,1)
+    sim.launch()
+    const {race}=sim
+    const visited=new Set()
+    run(fullThrottle,3.65)
+    for(let i=0;i<240*60 && race.phase!=='finish';i++){
+      run(steer(),1/60)
+      for(const t of sim.course.tunnels)if(sim.car.s>t.start&&sim.car.s<t.end)visited.add(t.name)
+      assert.ok(Number.isFinite(sim.car.y)&&Math.abs(sim.car.d)<10.45)
+    }
+    assert.equal(visited.size,2)
+    assert.equal(race.phase,'finish')
+    assert.equal(race.me.times.length,1)
+    assert.equal(race.rivals.length,7)
+    for(let i=0;i<2400&&!race.complete;i++)sim.postRace(.1)
+    assert.ok(race.rivals.every(b=>b.finished>0))
+  }
+  sim.useCourse('costa')
+  sim.prepare(false,3,1)
+  assert.equal(sim.length,coast)
+  assert.ok(sim.race.rivals.every(b=>b.speed.length===sim.N))
+})

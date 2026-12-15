@@ -4,8 +4,8 @@ import {shadeRoots} from './grove.js'
 import {drivers,race,player} from './race'
 import * as T from 'three'
 import {scene,tex,basic,lit} from './scene'
-import {sin,cos,PI,car,abs,clamp,vehicle} from './physics'
-import {reflectionSet,loadProbes,finishMaterial,trackFinish} from './lighting'
+import {sin,cos,PI,car,abs,clamp,vehicle,courses,useCourse} from './physics'
+import {reflectionSet,loadProbes,selectLighting,finishMaterial,trackFinish} from './lighting'
 const local=reflectionSet(),metal=(color,r)=>finishMaterial(color,r,local)
 const bodyMat=metal(0xff3a0c,-1)
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -57,14 +57,35 @@ export async function unpack(id){
  node.remove()
  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
  const buffer=await new Response(stream).arrayBuffer()
- if(id==='panoramas')return buffer
+ if(id.endsWith('panoramas'))return buffer
  const raw=new Uint8Array(buffer)
  for(let i=12;i<raw.length;i++)raw[i]^=raw[i-12]
  return raw.buffer
 }
+import {dressAlps} from './alpine'
+let coast,alps,loadingAlps
+export function ensureAlps(){
+ if(!loadingAlps)loadingAlps=Promise.all([unpack('passo-nero'),unpack('nero-panoramas')]).then(async ([file,probes])=>{
+   const asset=await new GLTFLoader().parseAsync(file,'')
+   alps=asset.scene
+   dressAlps(alps)
+   loadProbes(probes,courses[1],96,48)
+   alps.visible=false;scene.add(alps)
+ })
+ return loadingAlps
+}
+export function selectWorld(id){
+ useCourse(id)
+ coast.visible=id==='costa'
+ if(alps)alps.visible=id==='nero'
+ selectLighting()
+}
+export function gridVisible(visible){
+ for(const {group} of gridModels)group.visible=visible
+}
 export async function loadBlender(){
  const [binary,panoramas,coupe]=await Promise.all([unpack('costa-sol'),unpack('panoramas'),unpack('orsini')])
- loadProbes(panoramas)
+ loadProbes(panoramas,courses[0]);selectLighting()
  const [asset,second]=await Promise.all([binary,coupe].map(data=>new GLTFLoader().parseAsync(data,'')))
  const world=asset.scene
  world.add(second.scene)
@@ -104,7 +125,8 @@ export async function loadBlender(){
  const blobShadow=new T.Mesh(new T.PlaneGeometry(3.5,6.125),basic(0x000000,{map:shadow,transparent:true,opacity:1,depthWrite:false}))
  blobShadow.position.y=.045;blobShadow.rotation.x=-PI/2;root.add(blobShadow);garage.orsini.root.add(blobShadow.clone())
  shadeRoots(world)
- scene.add(world)
+ coast=world
+ scene.add(world,garage.velora.root,garage.orsini.root)
  buildGrid(blobShadow)
  switchCar(vehicle.id)
 }

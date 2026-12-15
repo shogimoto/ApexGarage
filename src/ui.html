@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>APEX GARAGE · Costa Sol</title>
+<title>APEX GARAGE · Costa Sol &amp; Passo Nero</title>
 <style>
 /*FONTS*/
 *{box-sizing:border-box}
@@ -305,13 +305,14 @@ output{text-align:right;font:700 16px barlow-condensed}
  <div id="garageView" aria-label="Kamera bewegen"></div>
  <header>
   <div id="garageBrand"><svg viewBox="0 0 48 32"><path d="M0 30 24 2H36L46 30H34L28 12 13 30Z"/><path d="M19 30 28 20 31 30Z"/></svg>APEX<span>GARAGE</span></div>
-  <div id="boxName"><svg viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1115 0z"/><circle cx="12" cy="10" r="2.6"/></svg>Costa Sol <span>Box 01</span><button id="freeView" aria-label="Freie Ansicht" title="Freie Ansicht (F)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div>
+  <div id="boxName"><svg viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1115 0z"/><circle cx="12" cy="10" r="2.6"/></svg><button id="routeShortcut" title="Streckenauswahl">Costa Sol</button> <span>Box 01</span><button id="freeView" aria-label="Freie Ansicht" title="Freie Ansicht (F)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div>
  </header>
  <div id="garagePanel">
   <div id="garageSection">Hauptmenü</div>
   <nav id="mainMenu" aria-label="Hauptmenü">
    <button id="raceMenu"><svg viewBox="0 0 24 24"><path d="M3 22V3h18v13H3"/><path fill="currentColor" stroke="none" d="M3 3h6v4.4H3zm6 4.4h6v4.3H9zM15 3h6v4.4h-6zM3 11.7h6V16H3zm12 0h6V16h-6z"/></svg>Rennen</button>
    <button id="timeMenu"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.3"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 8 3-4"/></svg>Zeitfahren</button>
+   <button id="routeMenu"><svg viewBox="0 0 24 24"><path d="M3 16 6 6a3 3 0 0 1 4-2l10 4a3 3 0 1 1-2 6l-4-1a2 2 0 0 0-3 2l-.4 3a4 4 0 0 1-7.6-2Z"/><path d="M11 3 9 7"/></svg>Streckenauswahl</button>
    <button id="carsMenu"><svg viewBox="0 0 24 24"><path d="M3 11l2-6h14l2 6M2 10h20v7H2zM5 13h3m8 0h3M3 17v2h3v-2m12 0v2h3v-2"/></svg>Meine Fahrzeuge</button>
    <button id="dealerMenu"><svg viewBox="0 0 24 24"><path d="M4 13v8h16v-8M2 9l2-6h16l2 6a2.5 2.5 0 01-5 0 2.5 2.5 0 01-5 0 2.5 2.5 0 01-5 0 2.5 2.5 0 01-5 0zm6-6L7 9m5-6v6m4-6 1 6M8 21v-6h5v6"/></svg>Fahrzeughändler</button>
    <button id="paintMenu"><svg viewBox="0 0 24 24"><path d="M20 3a6 6 0 01-6.75 8.7l-8.5 8.5a2.1 2.1 0 01-3-3l8.5-8.5A6 6 0 0118 2l-4 4 2.5 2.5L21 4Z"/></svg>Werkstatt</button>
@@ -320,11 +321,13 @@ output{text-align:right;font:700 16px barlow-condensed}
   </nav>
   <section id="garageDetails" hidden>
    <h2 id="garageTitle"></h2>
+   <canvas id="routeMap" width="600" height="270" hidden aria-label="Streckenverlauf"></canvas>
    <div id="garageStats"></div>
    <div id="swatches" hidden></div>
    <div id="garageActions"><button id="garageBack">Zurück</button><button id="garageConfirm"></button></div>
   </section>
  </div>
+ <button id="vista" hidden>Ansicht wechseln</button>
  <aside id="garageCar" aria-live="polite">
   <button id="garagePrev" aria-label="Vorheriges Auto"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div><div id="garageName"></div><div id="garageSpecs"></div></div>
@@ -465,6 +468,8 @@ output{text-align:right;font:700 16px barlow-condensed}
 <script type="application/octet-stream" id="panoramas">/*PROBES*/</script>
 <script type="application/octet-stream" id="pit-garage">/*GARAGE*/</script>
 <script type="application/octet-stream" id="orsini">/*ORSINI*/</script>
+<script type="application/octet-stream" id="passo-nero">/*NERO*/</script>
+<script type="application/octet-stream" id="nero-panoramas">/*NEROPROBES*/</script>
 <script type="application/octet-stream" id="costa-sol">/*MODEL*/</script>
 <script>
 const facadeImage=new Image()

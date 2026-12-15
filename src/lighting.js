@@ -1,10 +1,11 @@
 import * as T from 'three'
-import {at,length,clamp,sin,cos,mix,wrap} from './physics'
+import {at,course,length,step,clamp,sin,cos,mix,wrap} from './physics'
 
 // Per-frame values are shared by the sky, water, track, glass and clear coat.
 export const weather={
   daySun:{value:new T.Vector3()},skyTop:{value:new T.Color()},horizon:{value:new T.Color()},
   sunlight:{value:new T.Color()},dusk:{value:0},elapsed:{value:0},skyNoise:{value:null},
+  alpine:{value:0},fullLap:{value:length},pitchM:{value:step},
   probes:{value:null},lamp:{value:new T.Vector4()},forward:{value:new T.Vector4()}
 }
 const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight()
@@ -60,11 +61,12 @@ export function illuminate(scene,c,race,choice,pixelBudget=2211840){
   tint(weather.horizon.value,0xc1e4ff,0xffb58b,warm).convertLinearToSRGB()
   tint(weather.skyTop.value,0x0b5eb4,0x2c4079,warm).convertLinearToSRGB()
   tint(scene.fog.color,0xc2dcf1,0xffbd9a,warm)
-  scene.fog.density=.00136+.00022*warm
+  scene.fog.density=(weather.alpine.value ? .00048 : .00136)+.00022*warm
   weather.elapsed.value=race.time
   weather.sunlight.value.copy(sun.color)
   weather.dusk.value=warm
-  const tunnel=ease((c.s-646)/19)*ease((765-c.s)/13)
+  let tunnel=0
+  for(const t of course.tunnels)tunnel=Math.max(tunnel,ease((c.s-t.start+25)/19)*ease((t.end+14-c.s)/13))
   weather.lamp.value.set(c.x,c.y+.69,c.z,Math.max(late,tunnel))
   weather.forward.value.set(sin(c.yaw+c.steer*.23),-cos(c.yaw+c.steer*.23),Math.tan(c.grade)*cos(c.yaw-c.a),c.brake)
 }
@@ -94,20 +96,28 @@ vec3 skyRGB(vec3 dir){
 
 // Two layers are sampled for each car. The texture array uses the GPU's native
 // wrap at the panorama seam. The empty texels show the live sky through trees.
-const W=192,H=96
+const captures=new Map()
 let frames=[]
-export function loadProbes(data){
+export function loadProbes(data,route,W=192,H=96){
   const n=data.byteLength/(W*H*4)
   if(!Number.isInteger(n)||n<2||n>256)throw Error('Ungültige Panoramabilder')
   const env=new T.DataArrayTexture(new Uint8Array(data),W,H,n)
   env.magFilter=env.minFilter=T.LinearFilter
   env.wrapS=T.RepeatWrapping
   env.needsUpdate=true
-  weather.probes.value=env
-  frames=Array.from({length:n},(_,i)=>{
-    const p=at(i*length/n,0,1.3)
-    return new T.Vector4(p.x,p.y,p.z,i)
+  const samples=Array.from({length:n},(_,i)=>{
+    const f=i*route.N/n,j=Math.floor(f),p=route.track[j],q=route.track[(j+1)%route.N]
+    return new T.Vector4(mix(p.x,q.x,f-j),mix(p.y,q.y,f-j)+1.3,mix(p.z,q.z,f-j),i)
   })
+  captures.set(route.id,{env,samples})
+}
+export function selectLighting(){
+  const capture=captures.get(course.id)
+  weather.probes.value=capture.env
+  weather.alpine.value=+(course.id==='nero')
+  weather.fullLap.value=length
+  weather.pitchM.value=step
+  frames=capture.samples
 }
 export function reflectionSet(){
   const local={fromProbe:{value:new T.Vector4()},toProbe:{value:new T.Vector4()},blendProbe:{value:0}}
@@ -146,8 +156,27 @@ const sections=Array.from({length:6},(_,i)=>at(671+i*16))
 const vec=(x,z)=>'vec2('+x.toFixed(5)+','+z.toFixed(5)+')'
 const sectionPlanes=sections.map((f,i)=>
   'float d'+i+'=dot(p.xz-'+vec(f.x,f.z)+','+vec(sin(f.a),-cos(f.a))+');').join('\n')
+// The two bores follow nearly straight gradients. Generate their portal planes
+// from the shared route samples instead of testing unrelated world coordinates.
+import {courses} from './physics'
+const alpineCode=courses[1].tunnels.map((t,i)=>{
+  const path=courses[1],get=s=>path.track[Math.round(s/path.step)]
+  const a=get(t.start),b=get(t.end),dx=b.x-a.x,dz=b.z-a.z,span=Math.hypot(dx,dz)
+  return `{
+   vec2 offset=p.xz-${vec(a.x,a.z)},axis=${vec(dx/span,dz/span)};
+   float s=dot(offset,axis);
+   if(abs(dot(offset,vec2(-axis.y,axis.x)))<15.&&s> -4.&&s<${(span+4).toFixed(4)}){
+     float h=p.y-mix(${a.y.toFixed(4)},${b.y.toFixed(4)},s/${span.toFixed(4)});
+     float roof=smoothstep(-2.,5.,min(s,${span.toFixed(4)}-s))*(1.-smoothstep(${t.height},${(t.height+1).toFixed(2)},h));
+     float lamp=.5+.5*cos((s*1.005-1.)*.785398);
+     return vec3(roof,roof*lamp*lamp,h);
+   }
+  }`
+}).join('\n')
 const galleryCode=`
+uniform float alpine;
 vec3 gallery(vec3 p){
+  if(alpine>.5){${alpineCode} return vec3(0.);}
   if(p.x<356.||p.x>409.||p.z< -393.||p.z> -290.)return vec3(0.);
   ${sectionPlanes}
   float roof=smoothstep(-2.,4.,min(d0,-d5));
@@ -232,8 +261,10 @@ export function trackFinish(mat,surfaceLight=""){
   mat.customProgramCacheKey=()=>surfaceLight?'track':'trackside'
   mat.onBeforeCompile=shader=>inject(shader,lightsCode+'\nuniform vec3 daySun,sunlight;\nuniform float dusk;',`
     vec3 cover=gallery(scenePoint);
-    outgoingLight-=reflectedLight.indirectDiffuse*.59*cover.x;
-    outgoingLight+=diffuseColor.rgb*(.14*cover.x+.25*cover.y)*vec3(1.,.87,.61);
+    outgoingLight-=reflectedLight.indirectDiffuse*(.59+.22*alpine)*cover.x;
+    outgoingLight-=reflectedLight.directDiffuse*.92*alpine*cover.x;
+    outgoingLight+=diffuseColor.rgb*(.14*cover.x+(.25+.27*alpine)*cover.y)*
+      (alpine>.5&&scenePoint.x>675.?vec3(.62,.85,1.):vec3(1.,.82,.53));
     outgoingLight+=beams(scenePoint)*(.43+diffuseColor.rgb);
     ${surfaceLight||'if(cover.x>.01 && diffuseColor.r>.9 && diffuseColor.g>.75 && diffuseColor.b<.5 && cover.z>6.48)outgoingLight+=vec3(1.,.86,.45);'}
   `)

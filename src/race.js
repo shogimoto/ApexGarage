@@ -15,7 +15,12 @@ export const player=5
 export const levels=['Leicht','Normal','Profi']
 export const delta=(a,b)=>wrap(a-b+L/2,L)-L/2
 const angle=a=>atan2(sin(a),cos(a))
-const curve=track.map((p,i)=>angle(track[(i+5)%N].a-track[wrap(i-5,N)].a)/(step*10))
+let curve,previousTrack
+function updateCurvature(){
+ if(track===previousTrack)return
+ previousTrack=track
+ curve=track.map((p,i)=>angle(track[(i+5)%N].a-track[wrap(i-5,N)].a)/(step*10))
+}
 function profile(d){
  const speed=new Float32Array(N)
  const skill=d.pace*[.86,1,1.127][race.level]
@@ -51,6 +56,7 @@ function gridDriver(id,trial){
  return a
 }
 export function prepare(trial=false,laps=3,level=1){
+ updateCurvature()
  Object.assign(race,{trial,laps,level,time:0,phase:trial?'trial':'grid',countdown:0,signal:0,
      events:[],wrong:0,finishDelay:0,complete:false,lapBest:0})
  race.field=(trial?[player]:drivers.map((_,i)=>i)).map(i=>gridDriver(i,trial))

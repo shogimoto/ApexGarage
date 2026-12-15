@@ -30,48 +30,68 @@ export const {sin,cos,abs,min,max,sign,PI,sqrt,exp,atan2}=Math, clamp=(x,a,b)=>m
 // Coordinates in metres, road tangent faces -Z at the start
 // Horizontal centreline. Use plan metres to design the climbs independently
 // of the bend radii, then resample by true 3D travel distance.
-const plan=[[0,0],[0,-103],[6,-166],[47,-222],[148,-247],[215,-294],[240,-370],[289,-413],[360,-395],[391,-331],[382,-212],[401,-145],[488,-91],[545,-30],[550,92],[525,183],[463,214],[395,199],[316,109],[253,92],[217,130],[226,188],[282,268],[270,335],[206,378],[99,366],[36,307],[5,197],[0,90]]
-const curve=new T.CatmullRomCurve3(plan.map(([x,z])=>new T.Vector3(x,0,z)),true)
-curve.arcLengthDivisions=6000
-const planLength=curve.getLength()
-// Plan metres, height above the grid and length of the vertical easements.
-// Integrate a smoothstep gradient at each end. Grade and curvature are
-// continuous even where the car reaches a crest or the bottom of a dip.
-const hills=[[110,0,0],[329,21.5,72],[608,50,82],[1010,6,95],[1314,35,94],
-             [1575,9,84],[1880,41,87],[2345,0,115]]
-function elevation(x){
- if(x<=hills[0][0])return 0
- for(let i=1;i<hills.length;i++){
-   const [end,y,ramp]=hills[i]
-   if(x>end)continue
-   const [begin,y0]=hills[i-1]
-   const m=(y-y0)/(end-begin-ramp)
-   const left=x-begin,right=end-x
-   const t=min(left,right)/ramp
-   if(t>=1)return y0+m*(left-ramp*.5)
-   const rise=m*ramp*t*t*t*(1-.5*t)
-   return left<right?y0+rise:y-rise
- }
- return 0
+function layout(info,plan,hills){
+  const curve=new T.CatmullRomCurve3(plan.map(([x,z])=>new T.Vector3(x,0,z)),true)
+  curve.arcLengthDivisions=6000
+  const planLength=curve.getLength()
+  // Plan metres, height above the grid and length of the vertical easements.
+  // Integrate a smoothstep gradient at each end. Grade and curvature are
+  // continuous even where the car reaches a crest or the bottom of a dip.
+  function elevation(x){
+   if(x<=hills[0][0])return 0
+   for(let i=1;i<hills.length;i++){
+     const [end,y,ramp]=hills[i]
+     if(x>end)continue
+     const [begin,y0]=hills[i-1]
+     const m=(y-y0)/(end-begin-ramp)
+     const left=x-begin,right=end-x
+     const t=min(left,right)/ramp
+     if(t>=1)return y0+m*(left-ramp*.5)
+     const rise=m*ramp*t*t*t*(1-.5*t)
+     return left<right?y0+rise:y-rise
+   }
+   return 0
+  }
+  const divisions=6000,dx=planLength/divisions,chain=new Float64Array(divisions+1)
+  for(let i=1;i<=divisions;i++)
+   chain[i]=chain[i-1]+Math.hypot(dx,elevation(i*dx)-elevation((i-1)*dx))
+  const length=chain[divisions], N=Math.round(length/2),step=length/N
+  let seg=0
+  const track=Array.from({length:N},(_,i)=>{
+   const s=i*step
+   while(chain[seg+1]<s)seg++
+   const x=(seg+(s-chain[seg])/(chain[seg+1]-chain[seg]))*dx
+   const p=curve.getPointAt(x/planLength),v=curve.getTangentAt(x/planLength)
+   return {x:p.x,y:elevation(x),z:p.z,a:atan2(v.x,-v.z),
+     grade:Math.atan((elevation(x+.5)-elevation(x-.5))),bend:0,turnRate:0}
+  })
+  for(let i=0;i<N;i++){
+   const p=track[wrap(i-1,N)],q=track[(i+1)%N]
+   track[i].bend=(q.grade-p.grade)/(2*step)
+   track[i].turnRate=atan2(sin(q.a-p.a),cos(q.a-p.a))/(2*step)
+  }
+  return {...info,track,length,step,N}
 }
-const divisions=6000,dx=planLength/divisions,chain=new Float64Array(divisions+1)
-for(let i=1;i<=divisions;i++)
- chain[i]=chain[i-1]+Math.hypot(dx,elevation(i*dx)-elevation((i-1)*dx))
-export const length=chain[divisions], N=Math.round(length/2),step=length/N
-let seg=0
-export const track=Array.from({length:N},(_,i)=>{
- const s=i*step
- while(chain[seg+1]<s)seg++
- const x=(seg+(s-chain[seg])/(chain[seg+1]-chain[seg]))*dx
- const p=curve.getPointAt(x/planLength),v=curve.getTangentAt(x/planLength)
- return {x:p.x,y:elevation(x),z:p.z,a:atan2(v.x,-v.z),
-   grade:Math.atan((elevation(x+.5)-elevation(x-.5))),bend:0,turnRate:0}
-})
-for(let i=0;i<N;i++){
- const p=track[wrap(i-1,N)],q=track[(i+1)%N]
- track[i].bend=(q.grade-p.grade)/(2*step)
- track[i].turnRate=atan2(sin(q.a-p.a),cos(q.a-p.a))/(2*step)
+// Tunnel bounds use the same distance coordinate as physics and the Blender export.
+export const courses=[
+ layout({id:'costa',name:'Costa Sol',region:'Mittelmeerküste',rise:50,
+  tunnels:[{start:671,end:751,width:21,height:6.9,open:.46}]},
+ [[0,0],[0,-103],[6,-166],[47,-222],[148,-247],[215,-294],[240,-370],[289,-413],[360,-395],[391,-331],[382,-212],[401,-145],[488,-91],[545,-30],[550,92],[525,183],[463,214],[395,199],[316,109],[253,92],[217,130],[226,188],[282,268],[270,335],[206,378],[99,366],[36,307],[5,197],[0,90]],
+ [[110,0,0],[329,21.5,72],[608,50,82],[1010,6,95],[1314,35,94],
+             [1575,9,84],[1880,41,87],[2345,0,115]]),
+ layout({id:'nero',name:'Passo Nero',region:'Italienische Alpen',rise:145,
+  tunnels:[{start:1320,end:1576,width:21.8,height:8.6,open:0,name:'Galleria del Granito'},
+           {start:2384,end:2584,width:21.8,height:7.7,open:0,name:'Galleria del Lago'}]},
+ [[0,0],[0,-110],[0,-190],[17,-252],[70,-284],[144,-290],[240,-290],[330,-290],[377,-307],[389,-342],[366,-377],[300,-393],[135,-402],[68,-426],[38,-474],[52,-520],[114,-549],[211,-552],[405,-552],[510,-552],[586,-522],[624,-455],[618,-362],[562,-257],[554,-191],[584,-130],[650,-82],[706,-4],[708,118],[708,268],[697,374],[654,441],[592,447],[548,407],[534,329],[540,218],[519,171],[471,157],[421,191],[393,294],[359,352],[303,377],[256,362],[211,315],[160,307],[129,334],[115,389],[76,409],[32,395],[9,348],[13,275],[0,209],[0,157],[0,84]],
+ [[103,0,0],[698,49,82],[1090,78,94],[1820,145,116],[2070,140,96],
+  [2770,83,118],[3170,58,98],[3480,41,95],[4040,0,107]])
+]
+export let course,track,length,step,N
+export function useCourse(id){
+ course=courses.find(c=>c.id===id)||courses[0]
+ ;({track,length,step,N}=course)
 }
+useCourse('costa')
 export function at(s,d=0,h=0){
  const f=wrap(s/step,N), i=Math.floor(f),p=track[i],q=track[(i+1)%N],k=f-i
  const a=p.a+k*atan2(sin(q.a-p.a),cos(q.a-p.a))

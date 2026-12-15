@@ -2,7 +2,7 @@ import {showTufts} from './tufts'
 import * as T from 'three'
 import {growTrees} from './grove.js'
 import {rangeMaterial} from './ranges'
-import {track,at,locate,length,step,N,wrap,sin,cos,abs,min,max,mix,PI,clamp} from './physics'
+import {course,track,at,locate,length,step,N,wrap,sin,cos,abs,min,max,mix,PI,clamp} from './physics'
 export const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,3500)
 export const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
 document.body.prepend(renderer.domElement)
@@ -11,7 +11,12 @@ renderer.shadowMap.type=T.PCFSoftShadowMap
 scene.background=new T.Color(0x9bd5f7)
 scene.fog=new T.FogExp2(0xc0d9eb,.00132)
 import {initDay,weather,skyCode,illuminate,trackFinish} from './lighting'
-export function light(c,race,choice,pixelBudget){illuminate(scene,c,race,choice,pixelBudget);showTufts(c,pixelBudget)}
+import {showFirs} from './alpine'
+export function light(c,race,choice,pixelBudget){
+ illuminate(scene,c,race,choice,pixelBudget)
+ if(course.id==='nero')showFirs(c,pixelBudget)
+ else showTufts(c,pixelBudget)
+}
 export const basic=(color,props)=>new T.MeshBasicMaterial({color,...props}),lit=(color,props)=>new T.MeshLambertMaterial({color,...props})
 export function tex(w,h,draw){
  let c=document.createElement('canvas');c.width=w;c.height=h

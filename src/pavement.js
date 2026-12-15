@@ -1,6 +1,5 @@
 import {soilCode,landMaps,shoulderPlanting} from './soil'
 import * as T from 'three'
-import {length,step} from './physics'
 import {treadMap,sampleTraces} from './traces'
 import {trackFinish} from './lighting'
 
@@ -20,8 +19,7 @@ const shared=`
 uniform sampler2D basalt,rubber,skyNoise;
 uniform highp sampler2DArray trackTrace;
 varying vec2 vLap;
-const float fullLap=${length.toFixed(7)};
-const float pitchM=${step.toFixed(7)};
+uniform float fullLap,pitchM;
 float band(float x,float h,float w){
   // Box filtering keeps paint thin at distant or grazing angles.
   return smoothstep(-w,w,x+h)-smoothstep(-w,w,x-h);

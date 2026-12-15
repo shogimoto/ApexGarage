@@ -4,7 +4,7 @@ import {length,locate,clamp,sin,cos,wrap} from './physics'
 // Two guard rows make bilinear filtering continuous between adjacent tiles,
 // including between the last bend and the next lap. Only upload changed tiles.
 const W=256,rows=256,count=79,ht=rows+2,total=rows*count
-const dx=14.254/W,ds=length/total
+const dx=14.254/W
 const ink=new Uint8Array(W*ht*count)
 export const treadMap=new T.DataArrayTexture(ink,W,ht,count)
 treadMap.format=T.RedFormat
@@ -20,6 +20,7 @@ export const sampleTraces=`
 let owner,last=null
 const dirty=new Set()
 function stroke(a,b){
+  const ds=length/total
   const u=b.d-a.d,v=wrap(b.s-a.s+length*.5,length)-length*.5
   const square=u*u+v*v
   if(square<.000005||square>49)return false

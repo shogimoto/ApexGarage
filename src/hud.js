@@ -1,6 +1,6 @@
 import {race,levels,drivers,player,line} from './race'
 import {Vector3} from 'three'
-import {vehicle,engineProfile,length,track,car,at,wrap,PI,abs,sin,cos,min,max,clamp} from './physics'
+import {course,vehicle,engineProfile,length,track,car,at,wrap,PI,abs,sin,cos,min,max,clamp} from './physics'
 export const $=id=>document.getElementById(id)
 const accent='#ffda24',white='#ffffff',pad=n=>String(n).padStart(2,'0')
 export const clock=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t)%60)+'.'+String(Math.floor(t*1000)%1000).padStart(3,'0')
@@ -9,15 +9,28 @@ export function toast(txt,time=2000){
  $('toast').textContent=txt;$('toast').className='show'
  clearTimeout(timer);timer=setTimeout(()=>$('toast').className='',time)
 }
-$('dist').textContent=(length/1000).toFixed(2).replace('.',',')+' KM'
+let summit,circuit,scale,originX,originY,profilePos=-1
+const mapX=p=>originX-p.z*scale,mapY=p=>originY+p.x*scale
+const plotY=h=>33-28*h/summit
+export function rebuildMap(){
+ profilePos=-1
+ $('location').childNodes[1].textContent=course.name.toUpperCase()
+ $('dist').textContent=(length/1000).toFixed(2).replace('.',',')+' KM'
 // Elevations refer to the timing line, so the profile cursor and the
 // lap clock cross the start together. Keep the SVG outline static.
-const summit=Math.max(...track.map(p=>p.y))
-const plotY=h=>33-28*h/summit
+summit=course.rise
 const outline=Array.from({length:193},(_,i)=>(i?'L':'M')+(4+i)+' '+plotY(at(line+i*length/192).y).toFixed(2)).join('')
 $('hillLine').setAttribute('d',outline)
 $('hillArea').setAttribute('d',outline+'L196 35L4 35Z')
-let profilePos=-1
+ const x=track.map(p=>p.x),z=track.map(p=>p.z)
+ const left=min(...x),right=max(...x),top=min(...z),bottom=max(...z)
+ scale=min(540/(bottom-top),336/(right-left))
+ originX=300+(bottom+top)*.5*scale;originY=198-(left+right)*.5*scale
+ circuit=new Path2D()
+ for(const p of track)circuit.lineTo(mapX(p),mapY(p))
+ circuit.closePath()
+}
+rebuildMap()
 function drawHills(){
  const x=4+192*(race.me.dist<0&&abs(car.y)<.01?0:wrap(car.s-line,length)/length)
  const grade=Math.round(100*Math.tan(car.grade)*cos(car.yaw-car.a))
@@ -29,9 +42,7 @@ function drawHills(){
  $('hillDot').setAttribute('cx',x.toFixed(2))
  $('hillDot').setAttribute('cy',plotY(car.y).toFixed(2))
 }
-const circuit=new Path2D()
-for(let p of track)circuit.lineTo(286-p.z*.625,27+p.x*.625)
-circuit.closePath()
+
 const map=$('map').getContext('2d'),g=$('tach').getContext('2d')
 let lastMap=-2,lastDial=''
 function drawMap(){
@@ -41,16 +52,17 @@ function drawMap(){
  map.lineJoin='round'
  map.lineWidth=27;map.strokeStyle='#11192699';map.stroke(circuit)
  map.lineWidth=13;map.strokeStyle='#ffffff';map.stroke(circuit)
- map.lineWidth=6;map.beginPath();map.moveTo(305,7);map.lineTo(305,49);map.stroke()
+ const flag=at(line),fx=mapX(flag),fy=mapY(flag)
+ map.lineWidth=6;map.beginPath();map.moveTo(fx,fy-20);map.lineTo(fx,fy+21);map.stroke()
  for(let j=0;j<3;j++)for(let k=0;k<4;k++){
- map.fillStyle=(j+k)%2?'#111926':'white';map.fillRect(306+k*7,3+j*7,7,7)
+ map.fillStyle=(j+k)%2?'#111926':'white';map.fillRect(fx+1+k*7,fy-24+j*7,7,7)
  }
  for(const b of race.rivals){
    if(b.finished!==null)continue
-   map.beginPath();map.arc(286-b.z*.625,27+b.x*.625,10,0,2*PI)
+   map.beginPath();map.arc(mapX(b),mapY(b),10,0,2*PI)
    map.fillStyle=b.color;map.fill();map.lineWidth=4;map.strokeStyle='#0c1522';map.stroke()
  }
- map.save();map.translate(286-car.z*.625,27+car.x*.625);map.rotate(car.yaw)
+ map.save();map.translate(mapX(car),mapY(car));map.rotate(car.yaw)
  map.beginPath();map.moveTo(29,0);map.lineTo(-18,20);map.lineTo(-11,0);map.lineTo(-18,-20);map.closePath()
  map.strokeStyle='#1b1b21';map.lineWidth=9;map.stroke();map.fillStyle=accent;map.fill();map.restore()
 }
@@ -176,7 +188,7 @@ export function hud(camera,best){
 }
 export function results(){
  const r=race,me=r.me
- $('finishMeta').textContent='COSTA SOL  /  '+r.laps+(r.laps===1?' RUNDE':' RUNDEN')+'  /  '+levels[r.level].toUpperCase()
+ $('finishMeta').textContent=course.name.toUpperCase()+'  /  '+r.laps+(r.laps===1?' RUNDE':' RUNDEN')+'  /  '+levels[r.level].toUpperCase()
  $('outcome').textContent=me.rank===1?'SIEG!':me.rank+'. PLATZ'
  $('totalResult').textContent=clock(me.finished)
  $('bestResult').textContent=clock(r.lapBest)

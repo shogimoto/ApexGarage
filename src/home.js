@@ -1,5 +1,7 @@
-import {vehicles,wrap,clamp} from './physics'
+import {vehicles,wrap,clamp,courses,course} from './physics'
 import {$,clock} from './hud'
+import {ensureAlps} from './coupe'
+import {previewCourse,routeMap} from './courseView'
 import {renderGarage,defaultAngle} from './garage3d'
 
 export const finishes=[
@@ -14,6 +16,28 @@ const garage=$('home'),view=$('garageView')
 let api,section='menu',cursor=0,car=0,paint=0,pad=false,dirty=true
 let free=false,angle=defaultAngle,height=1.56,zoom=1,drag=null
 const current=()=>vehicles[car]
+let routeIndex=0,vista=0,alpsReady=false,failed=false
+function cycleVista(){
+ vista=wrap(vista+1,3)
+ $('vista').textContent='Ansicht '+(vista+1)+' / 3  ›';dirty=true
+}
+function showCourse(){
+ const route=courses[routeIndex]
+ const pending=route.id==='nero'&&!alpsReady
+ $('garageTitle').textContent=route.name
+ $('garageName').textContent=route.region
+ $('garageSpecs').textContent='0'+(routeIndex+1)+' / 0'+courses.length+(route.id===course.id?'   ·   Aktiv':'   ·   Vorschau')
+ $('garageConfirm').disabled=pending
+ $('garageConfirm').textContent=pending?(failed?'Ladefehler':'Lädt …'):'Auswählen'
+ $('vista').textContent='Ansicht '+(vista+1)+' / 3  ›'
+ routeMap($('routeMap'),route)
+ stats([['Länge',(route.length/1000).toFixed(2).replace('.',',')+' km'],['Höhenunterschied',route.rise+' m'],
+  [route.id==='nero'?'Tunnel':'Galerie',route.tunnels.map(t=>(t.end-t.start)+' m').join(' · ')]])
+ if(pending&&!failed)ensureAlps().then(()=>{
+   alpsReady=true
+   if(section==='routes'){refresh();dirty=true}
+ }).catch(e=>{console.error(e);failed=true;if(section==='routes')refresh()})
+}
 function hints(){
  const detail=section!=='menu',paintShop=section==='paint'
  const labels=[
@@ -37,6 +61,9 @@ function hints(){
   if(section==='stats')labels.splice(0,2)
   labels[section==='stats'?0:2]=[pad?'B':'Esc','Zurück','face back']
  }
+ if(section==='routes'){
+  labels.splice(0,labels.length,[pad?'LB RB':'← →','Strecke'],[pad?'A':'Enter','Auswählen','face'],[pad?'B':'Esc','Zurück','face back'],[pad?'Y':'F','Ansicht wechseln','face panorama'])
+ }
  $('garageHints').innerHTML=labels.map(([key,text,cls])=>
   '<span><kbd class="'+(pad&&cls||'')+'">'+key+'</kbd>'+text+'</span>').join('')
  $('garagePad').textContent=pad?'Xbox verbunden':'Xbox · Taste drücken'
@@ -58,15 +85,25 @@ function stats(rows){
 }
 function refresh(){
  const v=current(),menu=section==='menu',painting=section==='paint',profile=section==='stats'
+ const routes=section==='routes'
+ garage.classList.toggle('routes',routes)
+ $('routeShortcut').textContent=course.name
+ $('routeShortcut').disabled=routes
+ $('routeMap').hidden=$('vista').hidden=!routes
+ $('freeView').hidden=routes
+ $('garagePrev').ariaLabel=routes?'Vorherige Strecke':'Vorheriges Auto'
+ $('garageNext').ariaLabel=routes?'Nächste Strecke':'Nächstes Auto'
  $('garageName').innerHTML=v.name+' <em>'+v.model+'</em>'
  $('garageSpecs').innerHTML=v.litres+'<i></i>'+v.ps+' PS<i></i>'+v.mass.toLocaleString('de-DE')+' kg'
- $('garageSection').textContent=menu?'Hauptmenü':({paint:'Werkstatt  /  Lackierung',cars:'Meine Fahrzeuge',stats:'Fahrerprofil'})[section]
+ $('garageSection').textContent=menu?'Hauptmenü':({paint:'Werkstatt  /  Lackierung',cars:'Meine Fahrzeuge',stats:'Fahrerprofil',routes:'Streckenauswahl'})[section]
  $('mainMenu').hidden=!menu;$('garageDetails').hidden=menu
  $('garagePrev').hidden=$('garageNext').hidden=painting||profile
  $('swatches').hidden=!painting
  $('garageConfirm').hidden=profile
  $('garageConfirm').textContent=painting?'Speichern':'Übernehmen'
- if(painting){
+ $('garageConfirm').disabled=false
+ if(routes)showCourse()
+ else if(painting){
   $('garageTitle').textContent=finishes[paint][0]
   stats([['Fahrzeug',v.name+' '+v.model],['Aktueller Lack',finishes[api.paints[v.id]][0]]])
   Array.from($('swatches').children).forEach((btn,i)=>{
@@ -77,8 +114,8 @@ function refresh(){
   $('garageTitle').textContent=v.name+' '+v.model
   stats([['Motor',v.litres],['Leistung',v.ps+' PS'],['Drehmoment',v.nm+' Nm'],['Gewicht',v.mass.toLocaleString('de-DE')+' kg'],['Antrieb','Heckantrieb']])
  }else if(profile){
-  $('garageTitle').textContent='Costa Sol'
-  stats([['Rennen beendet',api.stats.races],['Siege',api.stats.wins],['Podestplätze',api.stats.podium],
+  $('garageTitle').textContent=course.name
+  stats([['Rennen gesamt',api.stats.races],['Siege',api.stats.wins],['Podestplätze',api.stats.podium],
     ...vehicles.map(v=>[v.name+' '+v.model+' · Zeitfahren',api.records[v.id]?clock(api.records[v.id]):'–'])])
  }
  dirty=true;hints()
@@ -94,12 +131,17 @@ function toggleView(){
 function show(next='menu'){
  if(free)toggleView()
  section=next
+ if(section==='routes'){routeIndex=courses.indexOf(course);vista=0}
  car=vehicles.findIndex(v=>v.id===api.owned)
  paint=api.paints[current().id]
  garage.hidden=false
  select(cursor);refresh()
 }
 function confirm(){
+ if(section==='routes'){
+  if($('garageConfirm').disabled)return
+  api.select(courses[routeIndex].id)
+ }
  if(section==='paint')api.commit(current().id,paint)
  if(section==='cars')api.commit(current().id)
  show()
@@ -110,6 +152,7 @@ function activate(){
  switch(entries[cursor].id){
   case 'raceMenu':api.race(false);break
   case 'timeMenu':api.race(true);break
+  case 'routeMenu':show('routes');break
   case 'carsMenu':show('cars');break
   case 'dealerMenu':api.dealer();break
   case 'paintMenu':show('paint');break
@@ -119,7 +162,8 @@ function activate(){
 }
 function step(n){
  if(section==='stats')return
- if(section==='paint')paint=wrap(paint+n,finishes.length)
+ if(section==='routes'){routeIndex=wrap(routeIndex+n,courses.length);vista=0}
+ else if(section==='paint')paint=wrap(paint+n,finishes.length)
  else{
   car=wrap(car+n,vehicles.length)
   if(section==='menu')api.commit(current().id)
@@ -127,6 +171,7 @@ function step(n){
  refresh()
 }
 function orbit(dx,dy,dz=0){
+ if(section==='routes')return
  angle+=dx;height=clamp(height+dy,.79,3.24);zoom=clamp(zoom+dz,.82,1.26)
  dirty=true
 }
@@ -134,6 +179,7 @@ function resetCamera(){
  angle=defaultAngle;height=1.56;zoom=1;dirty=true
 }
 function command(key){
+ if(section==='routes'&&key==='view'){cycleVista();return}
  if(key==='view'||free&&['confirm','back'].includes(key)){toggleView();return}
  if(key==='confirm')activate()
  if(key==='back'&&section!=='menu')show()
@@ -158,6 +204,8 @@ export const home={
    btn.onclick=()=>{select(i);activate()}
   })
   $('freeView').onclick=toggleView
+  $('routeShortcut').onclick=()=>show('routes')
+  $('vista').onclick=cycleVista
   $('garagePrev').onclick=()=>step(-1)
   $('garageNext').onclick=()=>step(1)
   $('garageBack').onclick=()=>show()
@@ -202,6 +250,11 @@ export const home={
  },
  paint(force){
   if(!force&&!dirty)return
+  if(section==='routes'){
+   const route=courses[routeIndex]
+   if(route.id!=='nero'||alpsReady)previewCourse(route,vista)
+   dirty=false;return
+  }
   const id=current().id
   renderGarage(id,colourOf(id,section==='paint'?paint:api.paints[id]),angle,height,zoom,free)
   dirty=false

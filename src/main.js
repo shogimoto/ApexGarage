@@ -3,23 +3,25 @@ import {loadGarage} from './garage3d'
 import {paintModel} from './showroom'
 import {createNavigator} from './navigation'
 import {shop} from './dealer'
-import {vehicle,vehicles,useVehicle} from './physics'
+import {vehicle,vehicles,useVehicle,course,courses} from './physics'
 import {motorChanged} from './sound'
 let owned='velora',lastViewed=null,shopOrigin='',waitForRelease=false
-const records={velora:0,orsini:0},paints={velora:0,orsini:0},stats={races:0,wins:0,podium:0}
+const times=Object.fromEntries(courses.map(c=>[c.id,{velora:0,orsini:0}]))
+let records=times.costa,initial='costa'
+const paints={velora:0,orsini:0},stats={races:0,wins:0,podium:0}
 const navigate=createNavigator()
 import {renderViews,sizeMirror} from './mirrors'
 import {camera,renderer,light} from './scene'
-import {root,updateCar,loadBlender,switchCar,setBodyColour} from './coupe'
+import {root,updateCar,loadBlender,switchCar,setBodyColour,selectWorld,ensureAlps} from './coupe'
 import {at,length,car,tick,reset,cfg,clamp,sin,cos,min,max,abs,atan2,PI,damp,wrap,locate} from './physics'
-import {$,toast,hints,hud,clock,results,standings} from './hud'
+import {$,toast,hints,hud,clock,results,standings,rebuildMap} from './hud'
 import {race,prepare,launch,simulateRace,recoverCar,postRace} from './race'
 import {sound,audioFrame,startTone} from './sound'
 let paused=false,cam=0,look=false,orbit=0,follow=0,lagPitch=0,changed=true,started=false,best=0,prevTS=0,accum=0,ready=false
 let keys=new Set(),gamepad=null,buttons=[],padStatus='',lastRumble=0,disabled=false
 const input={lt:0,rt:0,stick:0,analog:false,hand:0}
 let laps=3,level=1,lighting=0,mirror=true,previousBest=0
-function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:records.velora,records,paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}))}catch{}}
+function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,course:course.id,paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}))}catch{}}
 try{
  let rec=JSON.parse(localStorage.getItem('apex-costa-sol-v1'))
  if([1,3,5].includes(rec?.laps))laps=rec.laps
@@ -29,6 +31,13 @@ try{
  if(rec?.best>0&&Number.isFinite(rec.best))previousBest=rec.best
  if(rec?.hillsBest>0&&Number.isFinite(rec.hillsBest))records.velora=rec.hillsBest
  for(const v of vehicles)if(Number.isFinite(rec?.records?.[v.id])&&rec.records[v.id]>0)records[v.id]=rec.records[v.id]
+ for(const c of courses){
+  for(const v of vehicles){
+   const t=rec?.times?.[c.id]?.[v.id]
+   if(Number.isFinite(t)&&t>0)times[c.id][v.id]=t
+  }
+  if(rec?.course===c.id)initial=c.id
+ }
  for(const v of vehicles){
   const n=rec?.paints?.[v.id]
   if(Number.isInteger(n)&&finishes[n])paints[v.id]=n
@@ -92,8 +101,14 @@ function toGarage(){
  waitForRelease=true;changed=true;accum=0;prevTS=0
  home.show()
 }
+function applyCourse(id){
+ selectWorld(id)
+ records=times[id];best=records[owned]
+ prepare(false,laps,level);rebuildMap();changed=true
+}
 home.init({
- get owned(){return owned},records,paints,stats,commit,
+ get owned(){return owned},get records(){return records},paints,stats,commit,
+ select(id){applyCourse(id);save()},
  race(trial){sound();drive(owned,trial,false)},
  dealer(){openDealer()},
  settings(){pause(true,'EINSTELLUNGEN')}
@@ -109,7 +124,7 @@ connection()
 function pause(on,title='PAUSE'){
  if(shop.open||race.phase==='finish')return
  if(on){
-  $('small').textContent='Costa Sol  /  '+vehicle.name+' '+vehicle.model+' · '+vehicle.litres
+  $('small').textContent=course.name+'  /  '+vehicle.name+' '+vehicle.model+' · '+vehicle.litres
   $('shopPause').firstChild.textContent=race.test?'Testfahrt beenden ':race.phase==='grid'?'Fahrzeughändler ':'Fahrt beenden und zum Händler '
   $('otherMode').hidden=!!race.test||home.open
   for(const id of ['toHome','shopPause','restart'])$(id).hidden=home.open
@@ -469,7 +484,8 @@ function frame(now){
  }
  audioFrame(paused||race.phase==='finish',look?4:cam)
 }
-Promise.all([loadGarage(),loadBlender()]).then(()=>{
+Promise.all([loadGarage(),loadBlender(),initial==='nero'?ensureAlps():null]).then(()=>{
+ applyCourse(initial)
  for(const v of vehicles)if(paints[v.id])applyColour(v.id)
  home.show()
  ready=true;follow=car.yaw;lagPitch=car.grade

@@ -1,16 +1,37 @@
-# APEX GARAGE · Costa Sol
+# APEX GARAGE · Costa Sol & Passo Nero
 
 **[Jetzt im Browser spielen →](https://shogimoto.github.io/ApexGarage/)**
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
-![Hauptmenü in der Garage von Costa Sol mit dem Velora GT-S und Xbox-Steuerung](docs/screenshots/CostaSol-Garage.jpg)
+## Streckenauswahl
+
+Öffne in der Garage **Streckenauswahl** oder klicke oben rechts auf den Streckennamen. **LB / RB** oder **← / →** wechseln den Kurs. **Y** oder **F** schalten zwischen drei Kameraperspektiven um. Mit **A** oder **Enter** übernimmst du den Kurs für Rennen, Zeitfahren und Probefahrten. Mit **B** oder **Esc** kehrst du ohne Änderung zurück. Die gelben Abschnitte auf der Karte zeigen die Tunnel und die Galerie.
+
+| Strecke | Länge | Höhenunterschied | Besonderheiten |
+| --- | ---: | ---: | --- |
+| Costa Sol | 2,53 km | 50 m | Küstenstraße, Hafen und 80 m lange Galerie |
+| Passo Nero | 4,23 km | 145 m | Bergdorf, Serpentinen, zwei Felstunnel und Viadukt über dem Lago Nero |
+
+![Passo Nero in der Streckenauswahl](docs/screenshots/PassoNero-Auswahl.jpg)
+
+Das Spiel speichert die letzte Streckenwahl und für jede Kombination aus Auto und Strecke eine eigene Zeitfahrbestzeit. Bestehende Zeiten bleiben Costa Sol zugeordnet. Siege und Podestplätze zählen über beide Kurse hinweg.
+
+### Die Tunnel von Passo Nero
+
+Die **Galleria del Granito** beginnt 1,29 km hinter der Zeitmesslinie. Sie ist 256 m lang und 8,60 m hoch. Die **Galleria del Lago** folgt nach 2,35 km. Sie ist 200 m lang und 7,70 m hoch. Vor den Portalen schaltet das Spiel das Fahrlicht ein.
+
+In der Röhre hörst du den Motor, den nächsten Gegner und Reifenreflexionen von beiden Seitenwänden und der Decke. Fahre im Zeitfahren mit Kopfhörern einmal in der Mitte und einmal näher an der rechten Wand. Die rechte Reflexion kommt bei geringerem Abstand früher an. Der Nachhall klingt am Ausgang aus. Falls der Browser den Ton beim Start blockiert, klicke ins Spielfenster.
+
+![Passo Nero mit Startfeld und Rückspiegel](docs/screenshots/PassoNero-Start.jpg)
 
 ## Stufe 3 · Garage
 
+![Garage mit gewählter Strecke Passo Nero](docs/screenshots/PassoNero-Garage.jpg)
+
 Beide Sportcoupés stehen frei zur Verfügung. Mit **LB** und **RB** wechselst du im Hauptmenü direkt dein aktives Auto. Unter **Meine Fahrzeuge** kannst du die technischen Daten vergleichen, bevor du mit **A** bestätigst oder mit **B** abbrichst. Beim **Fahrzeughändler** startet **X** eine unverbindliche Testfahrt.
 
-Die **Werkstatt** bietet für jedes Modell den Werkslack und fünf weitere Farben. Mit **A** speicherst du den gewählten Lack auch für die Strecke. **B** verwirft die Vorschau. Im **Fahrerprofil** stehen deine bisherigen Bestzeiten aus dem Zeitfahren. Ab dieser Version zählt das Spiel auch abgeschlossene Rennen, Siege und Podestplätze. Über **Einstellungen** erreichst du unter anderem Lenkempfindlichkeit, Licht, Spiegel und Motorlautstärke.
+Die **Werkstatt** bietet für jedes Modell den Werkslack und fünf weitere Farben. Mit **A** speicherst du den gewählten Lack auch für die Strecke. **B** verwirft die Vorschau. Im **Fahrerprofil** stehen deine bisherigen Bestzeiten aus dem Zeitfahren. Das Spiel zählt auch abgeschlossene Rennen, Siege und Podestplätze. Über **Einstellungen** erreichst du unter anderem Lenkempfindlichkeit, Licht, Spiegel und Motorlautstärke.
 
 | In der Garage | Xbox | Tastatur oder Maus |
 | --- | --- | --- |
@@ -26,9 +47,9 @@ Die **Werkstatt** bietet für jedes Modell den Werkslack und fünf weitere Farbe
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (9,80 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecke](docs/screenshots/)
+[**Spiel herunterladen · ZIP (13,31 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
-Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Fahrzeuge, Strecke, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
+Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Fahrzeuge, beide Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
 ![Probefahrt im Orsini 500 R auf der Startgeraden von Costa Sol](docs/screenshots/CostaSol-Testfahrt.jpg)
 
@@ -81,7 +102,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft die Menüeingaben, beide Motorprofile, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen.
+- `npm test` prüft beide Strecken, die Menüeingaben, beide Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.
 
@@ -95,13 +116,14 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | --- | --- |
 | [src](src/) | Spiellogik, Benutzeroberfläche, Händler, Fahrphysik und WebGL-Darstellung |
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6 und V8 |
+| [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Bearbeitbare Szenen für Garage, Strecke mit Velora und Orsini |
+| [blender](blender/) | Bearbeitbare Szenen für Garage, Costa Sol mit Velora, Passo Nero und Orsini |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
 
-Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin` dienen den Reflexionen auf Lack und Glas.
+Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin` und `assets/nero-probes.bin` dienen den Reflexionen auf Lack und Glas.
 
 ### Garage in Blender bearbeiten
 
@@ -110,3 +132,19 @@ Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Bl
 [garage.py](blender/garage.py) erzeugt die ursprüngliche Szene mit Blender 4.3.2 neu. Der Befehl `blender -b --factory-startup --python-exit-code 1 -P blender/garage.py` überschreibt die beiden Garagendateien. Sichere eigene Änderungen vorher. Für die Beschriftung nutzt das Skript unter Linux DejaVu Sans Bold, sofern installiert.
 
 Die Fahrzeugkamera lässt sich um 360 Grad drehen. Der Boden spiegelt die aktuelle Szene über eine zweite Kamera. Für Lack und Glas erzeugt das Spiel beim Laden ein Umgebungspanorama aus der Garage. Bei ruhender Kamera muss die Ansicht nur nach Änderungen neu gezeichnet werden.
+
+### Passo Nero in Blender bearbeiten
+
+[PassoNero.blend](blender/PassoNero.blend) enthält die Strecke, beide Tunnel, das Viadukt, das Gelände, den See, das Dorf und die Bäume. Die WebGL-Darstellung ergänzt prozedurale Materialien, Nadelzweige und Fahrbahnmarkierungen. Die Szenenvorschau in Blender weicht deshalb vom Spiel ab.
+
+[tools/route.cjs](tools/route.cjs) liest die Stützpunkte, Steigungen und Tunnelgrenzen aus [src/physics.js](src/physics.js). So entsprechen die Fahrbahn und die KI derselben Linie. Ändere bei größeren Streckenumbauten auch die an Streckenmetern platzierten Bauwerke und die Vorschaukameras.
+
+Die folgenden Befehle im Projektstamm erzeugen die Szene und die Reflexionen neu. Sie überschreiben die Blender-Datei, das GLB und das Panoramaarchiv. Sichere eigene Modelländerungen vorher. Verwendet wurden Blender 4.3.2 mit NumPy und SciPy im Blender-Python, die Schrift DejaVu Sans Bold und die per `npm ci` installierten Pakete.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/passo_nero.py
+blender -b blender/PassoNero.blend --python-exit-code 1 -P blender/nero_probes.py
+npm run build
+```
+
+Der zweite Befehl überprüft die Fahrbahn mit neun Messstrahlen pro Querschnitt und berechnet 192 Panoramen. Bei manuellen Änderungen an der Szene exportiere zuerst `assets/models/PassoNero.glb` aus Blender unter Beibehaltung der Materialnamen, UV-Koordinaten und Vertexfarben. Führe anschließend nur den zweiten und dritten Befehl aus.

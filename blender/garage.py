@@ -194,6 +194,10 @@ for k in range(3):
     box('Brand',-1.59+k*.166,7.97,3.027,.1,.032,.723,ry(.33))
 lettering('C O S T A   S O L','Ink',-3.14,7.97,2.516,1.97,.115)
 
+# Store the alternative plaque behind the fascia until the game selects it.
+section='Alpine sign'
+lettering('P A S S O   N E R O','Ink',-3.14,8.094,2.516,2.25,.115)
+
 section='Workshop'
 def bench(x):
     box('Seam',x,7.564,.525,3.52,.828,.983)

@@ -1,8 +1,9 @@
 import {race} from './race'
-import {car,cfg,min,abs,engineProfile} from './physics'
+import {createTunnelBus} from './acoustics'
+import {car,course,cfg,min,abs,engineProfile} from './physics'
 import {Engine,velora} from './motor'
 import {$,toast} from './hud'
-let ctx,out,air,tires,mute=false,node,command,lastCmd=[],lastVolume=-1
+let ctx,out,acoustic,air,tires,mute=false,node,command,lastCmd=[],lastVolume=-1
 function icon(){
  const active=ctx?.state==='running'&&!mute
  $('wave').setAttribute('d',active?'M16 8q4 4 0 8m3-11q7 7 0 14':'M17 10l5 5m0-5-5 5')
@@ -19,7 +20,7 @@ function fallback(){
     engine.render(b.getChannelData(0),b.getChannelData(1))
   }
   command=data=>{if(data.profile)engine=new Engine(data.profile,ctx.sampleRate);else engine.control(...data)}
-  node.connect(out)
+  node.connect(acoustic.input)
   if(lastCmd.length)command(lastCmd)
  }catch(e){toast('Motorton konnte nicht gestartet werden');console.warn(e)}
 }
@@ -32,7 +33,7 @@ async function startMotor(){
   node=new AudioWorkletNode(ctx,'apex-motor',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:engineProfile})
   node.onprocessorerror=fallback
   command=data=>node.port.postMessage(data)
-  node.connect(out)
+  node.connect(acoustic.input)
   if(lastCmd.length)command(lastCmd)
   if(ctx.createStereoPanner)startRival()
  }catch(e){console.warn('AudioWorklet nicht verfügbar',e);fallback()}
@@ -47,7 +48,7 @@ function roadSounds(){
  function band(hz,q){
   const filter=ctx.createBiquadFilter();filter.type='bandpass'
   filter.frequency.value=hz;filter.Q.value=q;noise.connect(filter)
-  const g=ctx.createGain();g.gain.value=0;filter.connect(g);g.connect(out);return g
+  const g=ctx.createGain();g.gain.value=0;filter.connect(g);g.connect(hz>1000?acoustic.input:out);return g
  }
  air=band(560,.72);tires=band(1480,4)
 }
@@ -58,6 +59,7 @@ export function sound(action){
   if(!ctx){
    ctx=new AudioContext({latencyHint:'interactive',sampleRate:48000})
    out=ctx.createGain();out.gain.value=0;out.connect(ctx.destination)
+   acoustic=createTunnelBus(ctx,out)
    ctx.onstatechange=icon
    startMotor()
    roadSounds()
@@ -70,6 +72,7 @@ export function audioFrame(paused,cam){
  if(!ctx||ctx.state!=='running')return
  const now=ctx.currentTime,volume=paused||mute?0:cfg.volume
  if(volume!==lastVolume){out.gain.setTargetAtTime(volume,now,.022);lastVolume=volume}
+ acoustic.update(course,car,paused||mute)
  if(rivalNode)rivalMix(cam,volume)
  if(paused)return
  const rpm=Math.round(car.rpm),load=car.gas,cut=car.cut
@@ -107,7 +110,7 @@ function startRival(){
   rivalNode.port.postMessage(null)
   rivalGain=ctx.createGain();rivalGain.gain.value=0
   rivalPan=ctx.createStereoPanner()
-  rivalNode.connect(rivalPan);rivalPan.connect(rivalGain);rivalGain.connect(out)
+  rivalNode.connect(rivalPan);rivalPan.connect(rivalGain);rivalGain.connect(acoustic.input)
  }catch{rivalNode=null}
 }
 function rivalMix(cam,volume){
