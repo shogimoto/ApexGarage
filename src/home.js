@@ -11,7 +11,7 @@ export const finishes=[
  ['Sonnengelb','#ffb911'],['Smaragd','#008566'],['Bordeaux','#b91c3e']
 ]
 export function colourOf(id,index){
- return finishes[index][1]||(id==='velora'?'#ff3606':id==='kairo'?'#3a50ed':'#008de2')
+ return finishes[index][1]||(id==='velora'?'#ff3606':id==='kairo'?'#3a50ed':id==='falken'?'#ff951a':'#008de2')
 }
 const entries=Array.from($('mainMenu').children)
 const garage=$('home'),view=$('garageView')
@@ -125,7 +125,7 @@ function refresh(){
   })
  }else if(section==='cars'){
   $('garageTitle').textContent=v.name+' '+v.model
-  stats([['Motor',v.litres],['Leistung',v.ps+' PS'],['Drehmoment',v.nm+' Nm'],['Gewicht',v.mass.toLocaleString('de-DE')+' kg'],['Antrieb',v.awd?'Variabler Allrad':'Heckantrieb']])
+  stats([['Motor',v.litres],['Begrenzer',v.engine.limit.toLocaleString('de-DE')+' U/min'],['Leistung',v.ps+' PS'],['Drehmoment',v.nm+' Nm'],['Gewicht',v.mass.toLocaleString('de-DE')+' kg'],['Antrieb',v.awd?'Variabler Allrad':'Heckantrieb']])
  }else if(profile){
   $('garageTitle').textContent=course.name
   stats([['Rennen gesamt',api.stats.races],['Siege',api.stats.wins],['Podestplätze',api.stats.podium],

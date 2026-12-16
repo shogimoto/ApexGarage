@@ -38,7 +38,7 @@ function steer() {
   }
 }
 
-for (const [id, cylinders] of [['velora', 6], ['orsini', 8], ['kairo', 6]]) {
+for (const [id, cylinders] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken', 8]]) {
   test(id + ' · Motorprofil, Beschleunigung und Audio', () => {
     sim.useVehicle(id)
     sim.prepare(true)
@@ -105,7 +105,7 @@ for (const [id,name,metres,height,tunnels] of [
   assert.ok(Math.abs(Math.max(...sim.track.map(p=>p.y))-height)<.001)
   assert.equal(sim.track.length,sim.N)
   assert.equal(sim.at(0).z,sim.at(sim.length).z)
-  for(const carId of ['velora','orsini','kairo']){
+  for(const carId of ['velora','orsini','kairo','falken']){
     sim.useVehicle(carId)
     sim.prepare(false,1,1)
     sim.launch()
@@ -128,4 +128,39 @@ for (const [id,name,metres,height,tunnels] of [
   sim.prepare(false,3,1)
   assert.equal(sim.length,coast)
   assert.ok(sim.race.rivals.every(b=>b.speed.length===sim.N))
+})
+
+test('S92 · ausgewogene Achslasten, direktes Einlenken und abfangbares Übersteuern am Passo Nero',()=>{
+  const {car,cfg}=sim
+  const previous={vehicle:sim.vehicle.id,course:sim.course.id,assist:cfg.assist}
+  try{
+    sim.useCourse('nero')
+    cfg.assist=false
+    function enter(id){
+      sim.useVehicle(id)
+      sim.reset(0)
+      Object.assign(car,{u:18,gear:2,rpm:4800})
+      for(let i=0;i<18;i++)sim.tick(dt,{...fullThrottle,stick:.65,rt:.19})
+      return car.w
+    }
+    const gt=enter('orsini')
+    assert.ok(enter('falken')>gt)
+    const v=sim.vehicle
+    assert.equal(v.load,.5)
+    assert.equal(v.front,v.rear)
+    assert.equal(v.engine.limit,8400)
+    assert.equal(v.awd,undefined)
+    const rearSlip=()=>Math.abs(Math.atan2(car.v-v.rear*car.w,car.u))*180/Math.PI
+    for(let i=18;i<87;i++)sim.tick(dt,{...fullThrottle,stick:.65,rt:i<29?.19:1})
+    assert.ok(rearSlip()>6&&rearSlip()<11)
+    assert.ok(car.rearDrive>0&&car.frontDrive===0)
+    for(let i=87;i<164;i++)sim.tick(dt,{...fullThrottle,stick:i<128?-.4:0,rt:.1})
+    assert.ok(rearSlip()<1&&Math.abs(car.w)<.06)
+    assert.ok(Math.abs(car.d)<7&&car.impact===0)
+  }finally{
+    cfg.assist=previous.assist
+    sim.useCourse(previous.course)
+    sim.useVehicle(previous.vehicle)
+    sim.reset()
+  }
 })

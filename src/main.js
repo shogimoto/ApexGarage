@@ -1,15 +1,20 @@
 import {home,finishes,colourOf} from './home'
 import {loadTrackside} from './models'
 import {loadGarage} from './garage3d'
-import {readWorkshop,installed,changeSetup,purchase,credits,prize,award} from './tuning'
+import {readWorkshop,installed,changeSetup,purchase,ownsCar,credits,prize,award} from './tuning'
 import {loadStudio,paintModel,refreshModel} from './showroom'
 import {createNavigator} from './navigation'
 import {shop} from './dealer'
 import {vehicle,vehicles,useVehicle,installBuild,course,courses} from './physics'
 import {motorChanged} from './sound'
 let owned='velora',lastViewed=null,shopOrigin='',waitForRelease=false
+// A shared test-drive link only previews a car and circuit. Ownership,
+// the saved circuit and lap records remain under the user's control.
+const query=new URLSearchParams(location.search)
+const previewCar=vehicles.find(v=>v.id===query.get('probe'))
+let previewRoute=previewCar&&courses.find(c=>c.id===query.get('strecke'))
 const blankCars=()=>Object.fromEntries(vehicles.map(v=>[v.id,0]))
-const unlocked=v=>!v.price||v.id==='kairo'&&workshop.kairoPurchased
+const unlocked=v=>ownsCar(workshop,v.id)
 const times=Object.fromEntries(courses.map(c=>[c.id,blankCars()]))
 const tunedTimes=Object.fromEntries(courses.map(c=>[c.id,blankCars()]))
 let records=times.costa,initial='costa',workshop=readWorkshop(),tuneTest=false
@@ -33,7 +38,7 @@ let paused=false,cam=0,look=false,orbit=0,follow=0,lagPitch=0,changed=true,start
 let keys=new Set(),gamepad=null,buttons=[],padStatus='',lastRumble=0,disabled=false
 const input={lt:0,rt:0,stick:0,analog:false,hand:0}
 let laps=3,level=1,lighting=0,mirror=true,previousBest=0
-function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,tunedTimes,workshop,course:course.id,paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}))}catch{}}
+function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,tunedTimes,workshop,course:previewRoute?initial:course.id,paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}))}catch{}}
 try{
  let rec=JSON.parse(localStorage.getItem('apex-costa-sol-v1'))
  workshop=readWorkshop(rec?.workshop)
@@ -106,6 +111,11 @@ function commit(id,paint){
 }
 function toGarage(){
  if(paused&&!race.trial)applyOptions()
+ if(previewRoute){
+   previewRoute=null
+   $('dealerClass').textContent='Sportcoupé'
+   if(course.id!==initial)applyCourse(initial)
+ }
  $('hud').inert=$('home').inert=false
  paused=false;started=false;look=false;orbit=0;cam=0;keys.clear()
  $('hud').hidden=true;$('overlay').hidden=true;$('results').hidden=true
@@ -193,7 +203,7 @@ function openDealer(preview){
  $('hud').hidden=true;$('overlay').hidden=true
  keys.clear();changed=true;accum=0;prevTS=0
  audioFrame(true,cam)
- const featured=vehicles.find(v=>!unlocked(v))||vehicles.find(v=>v.id!==owned)
+ const featured=vehicles.find(v=>!unlocked(v)&&workshop.balance>=v.price)||vehicles.find(v=>!unlocked(v))||vehicles.find(v=>v.id!==owned)
  shop.show(owned,preview||lastViewed||featured.id,shopOrigin==='home',workshop,unlocked)
 }
 function drive(id,trial,test=trial,preview=null){
@@ -541,11 +551,16 @@ function frame(now){
  }
  audioFrame(paused||race.phase==='finish',look?4:cam)
 }
-loadTrackside().then(()=>Promise.all([loadGarage(),loadStudio(),loadBlender(),ensureWorld(initial)])).then(()=>{
- applyCourse(initial)
+loadTrackside().then(()=>Promise.all([loadGarage(),loadStudio(),loadBlender(),ensureWorld(initial),
+ previewRoute&&ensureWorld(previewRoute.id)])).then(()=>{
+ applyCourse(previewRoute?.id||initial)
  for(const v of vehicles)if(paints[v.id])applyColour(v.id)
  home.show()
  ready=true;follow=car.yaw;lagPitch=car.grade
+ if(previewCar){
+   if(previewRoute)$('dealerClass').textContent='Testfahrt · '+previewRoute.name
+   openDealer(previewCar.id)
+ }
  frame(performance.now())
  $('loading').hidden=true
  window.ready=true

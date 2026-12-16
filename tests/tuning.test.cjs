@@ -12,7 +12,7 @@ new Function('module','exports',js)(data,data.exports)
 const sim=data.exports
 const {parts,part,readWorkshop,changeSetup,installed,prize,award,previewBuild,installBuild}=sim
 
-test('30 verschiedene Teile passen auf alle drei Fahrzeuge und ändern Fahrwerte',()=>{
+test('30 verschiedene Teile passen auf alle vier Fahrzeuge und ändern Fahrwerte',()=>{
  assert.equal(parts.length,30)
  assert.equal(new Set(parts.map(p=>p.id)).size,30)
  for(const stock of sim.vehicles){
@@ -211,4 +211,32 @@ test('Kairo · variabler Vorderachsantrieb und Entkopplung mit Handbremse',()=>{
  assert.equal(c.frontDrive,0)
  assert.equal(c.turbo,null)
  sim.useCourse('costa')
+})
+
+test('S92 · Kauf neben Kairo, bestehende Garage, Setups und 8.400-U/min-Limit',()=>{
+ const stock=previewBuild('falken',[])
+ assert.equal(stock.price,42000)
+ assert.equal(stock.ps,425)
+ assert.equal(stock.nm,396)
+ assert.equal(stock.engine.order.length,8)
+ assert.equal(stock.engine.twins,undefined)
+ assert.equal(stock.engine.boost,undefined)
+ const state=readWorkshop({kairoPurchased:true,kairo:{owned:['diff'],setups:[['diff']]}})
+ assert.equal(sim.ownsCar(state,'falken'),false)
+ assert.equal(changeSetup(state,'falken','fit','diff'),false)
+ assert.ok(sim.purchase(state,stock))
+ assert.equal(state.balance,3000)
+ assert.ok(sim.ownsCar(state,'kairo')&&sim.ownsCar(state,'falken'))
+ assert.deepEqual(installed(state.kairo),['diff'])
+ award(state,50000)
+ assert.equal(sim.purchase(state,stock),false)
+ assert.ok(changeSetup(state,'falken','fit','ecu'))
+ assert.equal(state.balance,48800)
+ const tuned=previewBuild('falken',installed(state.falken))
+ assert.equal(tuned.engine.limit,8400)
+ assert.ok(tuned.ps>stock.ps&&tuned.up<8400)
+ assert.deepEqual(readWorkshop(JSON.parse(JSON.stringify(state))),state)
+ const newbie=readWorkshop()
+ assert.ok(sim.purchase(newbie,stock))
+ assert.ok(!sim.ownsCar(newbie,'kairo'))
 })

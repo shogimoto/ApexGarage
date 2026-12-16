@@ -32,7 +32,7 @@ test('Blender-Exporte enthalten Händlerstudio, Startampel, sieben Fahrer und R�
     for(let i=0;i<position.count;i++)assert.equal(uv.getY(i),position.getY(i),name)
   }
 })
-for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X']]){
+for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X'],['Falken','Falken-S92']]){
   test(name+' wechselt zwischen Serie und Blender-Anbauteilen an Karosserie und allen vier Rädern',async()=>{
     const [scene,kit]=await Promise.all([load(name,source),load('Fitments','Anbauteile')])
     const root=scene.getObjectByName(name),body=root.getObjectByName('Coachwork')
@@ -78,3 +78,14 @@ for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['
     assert.ok(body.position.y===0)
   })
 }
+
+test('S92 · Carbon-Dach ist lackunabhängig, Radstand entspricht dem Fahrwerk',async()=>{
+  const car=(await load('Falken','Falken-S92')).getObjectByName('Falken')
+  const roof=new Set()
+  car.getObjectByName('CarbonRoof').traverse(o=>{if(o.isMesh)roof.add(o.material.name)})
+  assert.deepEqual(roof,new Set(['Carbon','Weave']))
+  for(const s of ['L','R']){
+    const f=car.getObjectByName('WheelF'+s),r=car.getObjectByName('WheelR'+s)
+    assert.ok(Math.abs(Math.abs(f.position.z-r.position.z)-2.76)<.001)
+  }
+})

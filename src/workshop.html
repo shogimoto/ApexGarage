@@ -29,13 +29,13 @@
    </div>
    <div id="curve">
     <div><b>Leistung · PS</b><span>Aktuell</span><em>Vorschau</em></div>
-    <svg viewBox="0 0 300 94" preserveAspectRatio="none" role="img" aria-label="Leistung über Drehzahl von 0 bis 8.000 Umdrehungen pro Minute">
+    <svg id="powerChart" viewBox="0 0 300 94" preserveAspectRatio="none" role="img" aria-label="Leistung über Drehzahl von 0 bis 8.000 Umdrehungen pro Minute">
      <defs><linearGradient id="tintGraph" x2="0" y2="100%"><stop stop-color="#ffdf4a" stop-opacity=".32"/><stop offset="1" stop-color="#ffda24" stop-opacity="0"/></linearGradient></defs>
      <path stroke="#bce6ff28" stroke-width="1" d="M1 4H299M1 43H299M1 82H299M1 4V82M75 4V82M150 4V82M225 4V82M299 4V82"/>
      <path id="curveFill" stroke="none" fill="url(#tintGraph)"/>
      <path id="curveNow" stroke="#abbbd0" stroke-dasharray="5 4" stroke-width="2.4"/>
      <path id="curveNext" stroke="#ffda24" stroke-width="2.6"/>
-     <g stroke="none" fill="#adbed0" font-size="11"><text x="0" y="94">0</text><text x="141" y="94">4.000</text><text x="300" y="94" text-anchor="end">8.000 U/min</text></g>
+     <g stroke="none" fill="#adbed0" font-size="11"><text x="0" y="94">0</text><text id="rpmMid" x="150" y="94" text-anchor="middle">4.000</text><text id="rpmEnd" x="300" y="94" text-anchor="end">8.000 U/min</text></g>
     </svg>
    </div>
    <div id="metrics"></div>

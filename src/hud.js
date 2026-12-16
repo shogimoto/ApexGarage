@@ -77,7 +77,8 @@ function bar(x,y,w,bg,amt,fg){
  g.fillStyle=bg;g.fillRect(x,y,w,8);g.fillStyle=fg;g.fillRect(x,y,w*amt,8)
 }
 function drawDial(){
- let v=Math.round(Math.hypot(car.u,car.v)*3.6),rpm=car.rpm/8000
+ const scale=Math.ceil(vehicle.engine.limit/1000)*1000,ticks=scale/200
+ let v=Math.round(Math.hypot(car.u,car.v)*3.6),rpm=Math.min(1,car.rpm/scale)
  const key=[vehicle.id,v,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
  if(key===lastDial)return
  lastDial=key
@@ -85,9 +86,9 @@ function drawDial(){
  let shade=g.createRadialGradient(0,0,10,0,0,177)
  shade.addColorStop(0,'#090f1a94');shade.addColorStop(.8,'#0c142061');shade.addColorStop(1,'#0c142000')
  g.fillStyle=shade;g.fillRect(-180,-180,360,275)
- arc(153,0,1,7,'#ffffff50');arc(153,vehicle.up/8000,1,7,'#ff4534');arc(153,0,rpm,8,accent)
- for(let i=0;i<=40;i++){
- let k=i/40,a=a0+k*span,r=i%5?137:128
+ arc(153,0,1,7,'#ffffff50');arc(153,vehicle.up/scale,1,7,'#ff4534');arc(153,0,rpm,8,accent)
+ for(let i=0;i<=ticks;i++){
+ let k=i/ticks,a=a0+k*span,r=i%5?137:128
  g.beginPath();g.moveTo(145*cos(a),145*sin(a));g.lineTo(r*cos(a),r*sin(a));g.lineWidth=i%5?1.8:3.5;g.strokeStyle=i>=Math.floor(vehicle.up/200)?'#ff5448':i%5?'#ffffffbc':white;g.stroke()
  if(i%5===0){g.textAlign='center';label(i/5,111*cos(a),111*sin(a)+7,21,i>=Math.floor(vehicle.up/200)?'#ff6458':white)}
  }

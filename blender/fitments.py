@@ -5,21 +5,22 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from parts_mesh import *
 
 # Extract the original linked model without a copy of the coastal environment.
-reset('Velora GT-S')
-collection_v,velora=append_car('CostaSol.blend','Velora')
-# Independently switch the road spoiler without hiding exhausts or mirrors.
-aero=next(o for o in collection_v.objects if o.name=='Aero')
-blade=aero.copy();blade.data=aero.data.copy();blade.name='DeckSpoiler'
-collection_v.objects.link(blade)
-for obj in (aero,blade):
-    bm=bmesh.new();bm.from_mesh(obj.data)
-    removed=[v for v in bm.verts if (v.co.y < -1.72 and v.co.z>.84) != (obj==blade)]
-    bmesh.ops.delete(bm,geom=removed,context='VERTS')
-    assert bm.faces
-    bm.to_mesh(obj.data);bm.free()
-view((-5,7,3),(0,0,.68),6.9)
-save('Velora-GT-S')
-export('Velora',collection_v.objects)
+if '--kits-only' not in sys.argv:
+    reset('Velora GT-S')
+    collection_v,velora=append_car('CostaSol.blend','Velora')
+    # Independently switch the road spoiler without hiding exhausts or mirrors.
+    aero=next(o for o in collection_v.objects if o.name=='Aero')
+    blade=aero.copy();blade.data=aero.data.copy();blade.name='DeckSpoiler'
+    collection_v.objects.link(blade)
+    for obj in (aero,blade):
+        bm=bmesh.new();bm.from_mesh(obj.data)
+        removed=[v for v in bm.verts if (v.co.y < -1.72 and v.co.z>.84) != (obj==blade)]
+        bmesh.ops.delete(bm,geom=removed,context='VERTS')
+        assert bm.faces
+        bm.to_mesh(obj.data);bm.free()
+    view((-5,7,3),(0,0,.68),6.9)
+    save('Velora-GT-S')
+    export('Velora',collection_v.objects)
 
 reset('Installed equipment')
 for name,col,metallic in [('Carbon','171e2b',.43),('Graphite','303747',.56),('Gunmetal','6c7789',.77),
@@ -36,11 +37,12 @@ def part(m,key,finish,bevel=0,hub=False):
     assets.append(o)
     return o
 
-# All three bodies have distinct rear overhangs, attachment points and valances.
+# The four bodies have distinct rear overhangs, attachment points and valances.
 for i,(car,front,back,z,span) in enumerate([('velora',2.30,2.25,.875,1.016),
-        ('orsini',2.39,2.346,1.023,1.039),('kairo',2.38,2.31,.992,1.014)]):
+        ('orsini',2.39,2.346,1.023,1.039),('kairo',2.38,2.31,.992,1.014),
+        ('falken',2.29,2.27,.974,1.035)]):
     col=collection('0%d | %s'%(i+1,car.title()))
-    root=mount('Kit_'+car,col,((i-1)*3.16,0,0));assets.append(root)
+    root=mount('Kit_'+car,col,((i-1.5)*3.16,0,0));assets.append(root)
     m=Mesh();bars=Mesh();trim=Mesh()
     # Full depth shaped carbon lip with raised end fences and tension struts.
     a=seq(-1,1,44)
@@ -61,7 +63,9 @@ for i,(car,front,back,z,span) in enumerate([('velora',2.30,2.25,.875,1.016),
         m.grid([[(t,-back+dy,h)for dy,h in [(.505,.09),(.51,.129),(.15,.128),(-.102,.168),(-.127,.161),(-.123,.133)]]
             for t in (x-w/2,x+w/2)],True,False)
     for x in [-.839,-.51,-.381,-.195,0,.195,.381,.51,.839]:
-        if abs(x)>.46 and car!='velora':continue
+        if car=='falken':
+            if .26<abs(x)<.51:continue
+        elif abs(x)>.46 and car!='velora':continue
         m.grid([[(x+dx,-back+y,h) for y,h in [(.35,.113),(-.103,.153),(-.164,.082),(-.12,.065),(.31,.065)]]
                 for dx in [-.012,.012]],True,False)
         strip.beam((x,-back-.103,.15),(x,-back-.161,.082),.008)
@@ -89,6 +93,7 @@ for i,(car,front,back,z,span) in enumerate([('velora',2.30,2.25,.875,1.016),
     # Heat-coloured titanium sleeves fit the original outlets of each model.
     tips={'velora':[(s*x,y,.326,.095)for s in sides for x,y in [(.606,2.299),(.792,2.261)]],
           'orsini':[(s*.73,2.41,.257,.107)for s in sides],
+          'falken':[(s*x,2.325,.251,.069)for s in sides for x in (.287,.43)],
           'kairo':[(-.788+.171*j,2.418,.245,.086)for j in range(2)]}
     lip=Mesh();metal=Mesh();inside=Mesh()
     for x,d,h,r in tips[car]:
@@ -100,7 +105,7 @@ for i,(car,front,back,z,span) in enumerate([('velora',2.30,2.25,.875,1.016),
     part(lip,'exhaust','Oxide');part(metal,'exhaust','Polished');part(inside,'exhaust','Blackout')
 
 # Wheel hardware is built around a hub at the origin. Share all four copies.
-col=collection('04 | Wheel and brake assemblies')
+col=collection('05 | Wheel and brake assemblies')
 root=mount('Kit_hub',col,(.0,-3.24,.44));assets.append(root)
 def ring(r,d,n=48):return [(d,r*cos(a),r*sin(a))for a in seq(0,tau,n)[:-1]]
 def spoke(r,t,d):return Vector((d,r*cos(t),r*sin(t)))
@@ -129,7 +134,7 @@ for k in sides:caliper.box((.095,-.146,k*.075),(.065,.067,.077),Matrix.Rotation(
 part(caliper,'ceramic','Ceramic',.009,True)
 # Interchangeable tyres, moulded circumferential grooves and identification bands.
 for j,(key,name) in enumerate([('sport','WhiteStripe'),('rain','AquaStripe'),('slick','GoldStripe')]):
-    col=collection('0%d | %s'%(j+5,key.title()))
+    col=collection('0%d | %s'%(j+6,key.title()))
     root=mount('Kit_'+key,col,((j-1)*1.03,-4.28,.393));assets.append(root)
     casing=Mesh();paint=Mesh()
     path=[(.24,-.14),(.316,-.142),(.341,-.124),(.351,-.105)]
@@ -145,6 +150,6 @@ for j,(key,name) in enumerate([('sport','WhiteStripe'),('rain','AquaStripe'),('s
                 a=q*tau/38
                 casing.grid([[spoke(.352,theta+off,dx*k)for off in [-.009,.009]]for theta,dx in [(a,.005),(a+.05,.066),(a+.062,.102)]],False,False)
     part(casing,key,'Rubber',hub=True);part(paint,key,name,hub=True)
-view((8,-12,8),(0,-.8,.61),12)
+view((8,-12,8),(0,-.8,.61),14)
 save('Anbauteile')
 export('Fitments',assets)

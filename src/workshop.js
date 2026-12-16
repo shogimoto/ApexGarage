@@ -13,18 +13,22 @@ const visibleFace=id=>['wing','floor','exhaust'].includes(id)
 
 function plot(current,next){
  const top=1.07*Math.max(current.ps,next.ps)
+ const scale=Math.ceil(Math.max(current.engine.limit,next.engine.limit)/1000)*1000
+ $('rpmMid').textContent=number(scale/2)
+ $('rpmEnd').textContent=number(scale)+' U/min'
+ $('powerChart').setAttribute('aria-label','Leistung über Drehzahl von 0 bis '+number(scale)+' Umdrehungen pro Minute')
  const path=v=>{
   let d=''
   for(let rpm=600;rpm<=v.engine.limit;rpm+=75){
    const ps=torqueAt(v.dyno,rpm,1)*rpm*Math.PI/30/735.499
-   d+=(d?'L':'M')+(rpm*299/8000).toFixed(1)+' '+(82-78*ps/top).toFixed(1)
+   d+=(d?'L':'M')+(rpm*299/scale).toFixed(1)+' '+(82-78*ps/top).toFixed(1)
   }
   return d
  }
  const nextLine=path(next)
  $('curveNow').setAttribute('d',path(current))
  $('curveNext').setAttribute('d',nextLine)
- $('curveFill').setAttribute('d',nextLine+'V82H22Z')
+ $('curveFill').setAttribute('d',nextLine+'V82H'+(600*299/scale).toFixed(1)+'Z')
 }
 function metrics(before,after,p){
  const fields=[

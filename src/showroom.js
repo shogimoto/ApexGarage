@@ -165,6 +165,7 @@ const fragment=studio+`
  }`
 const finishes={
  Ceramic:[0xfb4021,.76,.58],Oxide:[0x506fd6,1.52,1],GoldStripe:[0xffbf3d,.09,.19],WhiteStripe:[0xe6e9f4,.09,.19],AquaStripe:[0x57dbd5,.09,.19],
+ Solar:[0xff951a,1.05,.73],Weave:[0x292f39,.57,.36],S92Red:[0xff4017,.42,.33],
  Indigo:[0x3a50ed,1.22,.84],Titanium:[0x738399,1.32,.93],Crystal:[0x9acaee,1.37,.7],Amber:[0xff9f22,.2,.1,.76],
  Vermilion:[0xff3606,1.04,.72],Azzurro:[0x008de2,1.28,.92],Champagne:[0xe6a45e,1,.97],
  Brake:[0xff391e,0,0,1],Ruby:[0xe21612,.23,0,.7],Daylight:[0xf2fbff,0,0,1],

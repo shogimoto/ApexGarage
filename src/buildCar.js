@@ -10,7 +10,7 @@ function measure(base,fit){
  if(benches.has(key))return benches.get(key)
  const p=JSON.parse(JSON.stringify(base.engine))
  p.filling=1
- if(fit.has('ecu')){p.sparkAdvance+=1.4;p.limit+=240;p.filling+=.025}
+ if(fit.has('ecu')){p.sparkAdvance+=1.4;p.limit=Math.min(p.limit+240,base.revCeiling??Infinity);p.filling+=.025}
  if(fit.has('pistons'))p.compression+=1.15
  if(fit.has('cams')){p.inlet.open-=6;p.inlet.close+=9;p.outlet.close+=4;p.inlet.areaMM2*=1.08}
  if(fit.has('head')){p.inlet.areaMM2*=1.14;p.outlet.areaMM2*=1.14}
@@ -36,7 +36,7 @@ function measure(base,fit){
  }
  if(fit.has('headers')){
   p.headerDiameterMM+=4
-  if(!t)p.headersMM.fill(base.id==='velora'?525:780)
+  if(!t)p.headersMM.fill(base.id==='velora'?525:base.id==='falken'?580:780)
   p.outlet.areaMM2*=1.1;p.filling+=.011
  }
  if(fit.has('cat')){p.exhaust[0][3]*=.55;p.exhaust[0][1]*=1.12;p.filling+=.012}
@@ -62,8 +62,8 @@ export function buildCar(base,ids=[]){
  const v={...base,...measure(base,fit),parts:[...fit],
   shiftUp:.17,shiftDown:.12,flywheel:1,braking:1,dry:1,wet:1,
   turnIn:1,steering:1,roll:1,transfer:1,drop:0,ride:1,
-  aero:.00046,balance:0}
- if(fit.has('ecu'))v.up+=240
+  aero:.00046,balance:0,...base.chassis}
+ if(fit.has('ecu'))v.up+=v.engine.limit-base.engine.limit
  if(fit.has('turbo'))v.mass+=v.awd?7:24
  if(fit.has('intake'))v.mass+=v.awd?4:-3
  if(fit.has('exhaust'))v.mass-=12

@@ -50,6 +50,7 @@ function build() {
     SHOWROOM: model(read('assets/models/Showroom.glb')),
     TRACKSIDE: model(read('assets/models/Trackside.glb')),
     VELORA: model(read('assets/models/Velora.glb')),
+    FALKEN: model(read('assets/models/Falken.glb')),
     KAIRO: model(read('assets/models/Kairo.glb')),
     KAIPARTS: texture('kairo.webp'),
     ORSINI: model(read('assets/models/Orsini.glb')),

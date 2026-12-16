@@ -1,5 +1,5 @@
 // Persistent IDs belong to the save format. A slot can hold one part per setup.
-// The catalogue is common to both cars, ownership and fitment are car-specific.
+// The slots are common to all cars. Ownership and fitment are car-specific.
 export const groups=['Motor','Gaswechsel','Antrieb','Fahrwerk','Bremsen & Reifen','Leichtbau & Aero']
 const catalog=[
  [
@@ -56,7 +56,14 @@ const kairoParts=parts.map(p=>{
  const [,name,price,description]=r6[tile]
  return {...p,name,price,description,tile}
 })
-export const catalogue=id=>id==='kairo'?kairoParts:parts
+const v8Parts=parts.map(p=>{
+ if(p.id==='ecu')return {...p,name:'S92 Sportsteuergerät',description:'Mehr Füllung und früherer Zündzeitpunkt. Der Begrenzer bleibt bei 8.400 U/min.'}
+ if(p.id==='intake')return {...p,name:'V8 Carbon-Airbox',description:'Acht kürzere Ansaugtrichter und ein größerer Sammler verändern Leistung und Ansaugklang.'}
+ if(p.id==='headers')return {...p,name:'V8 Fächerkrümmer',description:'Acht Primärrohre mit je 580 mm Länge für einen gleichmäßigeren Gaswechsel.'}
+ if(p.id==='carbon')return {...p,name:'Carbon-Karosserie',description:'Ergänzt das serienmäßige Carbon-Dach um leichtere Karosserieteile. Spart 106 kg.'}
+ return p
+})
+export const catalogue=id=>id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
 const byId=new Map(parts.map(p=>[p.id,p]))
 export const part=id=>byId.get(id)
 export const credits=n=>n.toLocaleString('de-DE')+' Cr.'
@@ -70,9 +77,12 @@ export function fitted(ids,id){
 function valid(value,max){
  return Number.isSafeInteger(value)&&value>=0&&value<=max
 }
+const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased']])
+export const ownsCar=(state,id)=>!purchaseFlags.has(id)||state[purchaseFlags.get(id)]===true
 export function readWorkshop(raw){
- const state={kairoPurchased:raw?.kairoPurchased===true,balance:valid(raw?.balance,999999999)?raw.balance:45000}
- for(const id of ['velora','orsini','kairo']){
+ const state={balance:valid(raw?.balance,999999999)?raw.balance:45000}
+ for(const flag of purchaseFlags.values())state[flag]=raw?.[flag]===true
+ for(const id of ['velora','orsini',...purchaseFlags.keys()]){
   const data=raw?.[id]
   const owned=Array.isArray(data?.owned)?[...new Set(data.owned.filter(key=>byId.has(key)))]:[]
   const setups=[0,1,2].map(n=>{
@@ -85,14 +95,14 @@ export function readWorkshop(raw){
  return state
 }
 export function purchase(state,car){
- if(car.id!=='kairo'||state.kairoPurchased||!Number.isSafeInteger(car.price)||car.price<=0||state.balance<car.price)return false
+ if(ownsCar(state,car.id)||!Number.isSafeInteger(car.price)||car.price<=0||state.balance<car.price)return false
  state.balance-=car.price
- state.kairoPurchased=true
+ state[purchaseFlags.get(car.id)]=true
  return true
 }
 export function changeSetup(state,id,action,key){
  const bay=state[id]
- if(!bay?.setups||id==='kairo'&&!state.kairoPurchased)return false
+ if(!bay?.setups||!ownsCar(state,id))return false
  const ids=installed(bay)
  if(action==='select'){
   if(!valid(key,2))return false

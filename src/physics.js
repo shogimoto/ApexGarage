@@ -1,5 +1,5 @@
 import {buildCar} from './buildCar'
-import {velora,orsini,kairo,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
+import {velora,orsini,kairo,falken,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
 const stock=[
  {id:'velora',name:'Velora',model:'GT-S',engine:velora,litres:'3,5 l V6',mass:1340,
   color:'#ff4322',description:'Kurzer Radstand und wenig Gewicht für schnelle Richtungswechsel.',
@@ -13,7 +13,12 @@ const stock=[
   color:'#3a50ed',description:'Zwei Turbolader und variabler Allradantrieb für den Sprint aus engen Kurven.',
   final:3.72,gears:[3.32,3.83,2.36,1.685,1.312,1,.793],up:7250,down:4250,
   front:1.34,rear:1.36,load:.54,inertia:1.58,resistance:.000342,traction:.905,radius:.341,launch:2350,
-  awd:{maxFront:.45,response:8,preload:.09}}
+  awd:{maxFront:.45,response:8,preload:.09}},
+ {id:'falken',name:'Falken',model:'S92',engine:falken,litres:'4,0 l V8',mass:1490,price:42000,
+  color:'#ff951a',description:'V8 bis 8.400 U/min und 50:50-Achslast für die Kehren am Passo Nero.',
+  final:3.85,gears:[3.68,4.04,2.52,1.79,1.38,1.13,.934],up:8280,down:4920,
+  front:1.38,rear:1.38,load:.50,inertia:1.49,resistance:.000325,traction:.658,radius:.349,launch:2310,
+  revCeiling:8400,chassis:{turnIn:1.085,steering:1.035,roll:.83,transfer:.94,steerRate:21,rearStiffness:13.7,yawDamping:.53}}
 ]
 export const vehicles=stock.map(v=>buildCar(v))
 export let vehicle=vehicles[0],engineProfile=vehicle.engine
@@ -158,7 +163,7 @@ export function tick(h,input){
  let rev=c.gear<0,th=rev?brake:gas,bt=rev?gas:brake
  c.gas=th;c.brake=hand?1:bt
  const wanted=input.stick
- c.turn=damp(c.turn,wanted,input.analog?17:wanted===0?11:5.2,h)
+ c.turn=damp(c.turn,wanted,input.analog?(vehicle.steerRate??17):wanted===0?11:5.2,h)
  // Speed-dependent lock and progressive response around stick centre
  let turn=c.turn*(input.analog?.55+.45*abs(c.turn):1),lock=.038+.54/(1+(s/9)**1.92)
  const angle=turn*lock*cfg.sensitivity*vehicle.steering
@@ -174,7 +179,7 @@ export function tick(h,input){
  rpm=s*ratio[max(0,c.gear)]*rpmPerMS
  const launch=motor.idle+th*vehicle.launch
  const coupling=clamp((rpm-motor.idle)/800,0,1)
- c.rpm=damp(c.rpm,clamp(max(rpm,launch),motor.idle,motor.limit+100),20/vehicle.flywheel,h)
+ c.rpm=damp(c.rpm,clamp(max(rpm,launch),motor.idle,vehicle.revCeiling??(motor.limit+100)),20/vehicle.flywheel,h)
  c.cut=c.shift>Math.min(.065,vehicle.shiftUp*.4) || rpm>motor.limit || (th<.025 && c.rpm>1650) || (rev&&s>12)
  // Normal load drops over a crest, and rises through compression.
  const heading=c.yaw-c.a,along=u*cos(heading)-v*sin(heading)
@@ -220,10 +225,13 @@ export function tick(h,input){
  let front=grip*load*sqrt(max(.28,1-.55*bt*bt-.62*(c.frontDrive/(grip*load))**2)),
  rear=grip*(1-load)*sqrt(max(.28,1-.62*(c.rearDrive/(grip*(1-load)))**2-.48*bt*bt))*(hand?.3:1)
  let af=c.steer*sign(u)-atan2(v+fa*w,max(3,s)),ar=-atan2(v-ra*w,max(3,s))
- let ff=front*Math.tanh(af*12*vehicle.turnIn),fr=rear*Math.tanh(ar*13)
+ let ff=front*Math.tanh(af*12*vehicle.turnIn),fr=rear*Math.tanh(ar*(vehicle.rearStiffness??13))
  const targetYaw=clamp(u*Math.tan(c.steer)/(fa+ra),-grip/max(s,1),grip/max(s,1))
  let assist=cfg.assist&&!hand?clamp((s-6)/9,0,1):0
  let yawAcc=(ff*fa-fr*ra)/vehicle.inertia+assist*((targetYaw-w)*2.8+clamp(v*.63,-1.7,1.7))
+ // Progressive rear slip damping simulates the restoring moment of
+ // the rear suspension. It never steers or selects a target yaw rate.
+ if(vehicle.yawDamping&&!hand)yawAcc-=vehicle.yawDamping*w*min(1,abs(ar)*8)
  c.w=mix(targetYaw,w+h*yawAcc,k)
  if(u<0)c.w=damp(c.w,targetYaw,12,h)
  c.v=mix(c.w*ra,v+h*(ff+fr-w*u+9.81*sin(c.grade)*sin(heading)),k)

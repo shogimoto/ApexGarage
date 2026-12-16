@@ -35,6 +35,21 @@ export const orsini = {
   intake:[[.342,.133,319,.178],[.569,.092,299,.15]]
 }
 
+// Short-stroke 4.0 litre naturally aspirated V8. IDs 1–4 and 5–8 are
+// opposite banks. Each primary and throttle runner feeds its own duct.
+export const falken={
+  name:'Falken S92 4.0 V8',boreMM:92,strokeMM:75.2,rodMM:140,compression:12.3,
+  idle:890,limit:8400,flywheelKgM2:.176,
+  order:[1,5,4,8,7,2,6,3],firingDegrees:[0,90,180,270,360,450,540,630],
+  inlet:{open:342,close:597,areaMM2:1540},outlet:{open:127,close:374,areaMM2:1230},
+  sparkAdvance:21,burnDegrees:59,fuelJkg:43.5e6,airFuel:13.35,heatFraction:.80,
+  headersMM:[577,518,463,421,568,521,478,429],headerDiameterMM:43,
+  banks:[[1,2,3,4],[5,6,7,8]],bankPipes:[[.77,.059,851,.051],[.81,.059,839,.053]],
+  exhaust:[[1.18,.081,757,.055],[.39,.141,648,.235],[.55,.081,569,.063]],
+  inletRunnerMM:[244,236,230,224,244,236,230,224],inletDiameterMM:46,
+  intake:[[.206,.143,319,.135],[.324,.084,299,.11]]
+}
+
 // 2,568 cm³ inline six. A parallel turbocharger on each three-cylinder
 // exhaust collector, with alternating pulses every 120 crank degrees.
 export const kairo={

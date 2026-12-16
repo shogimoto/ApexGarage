@@ -15,6 +15,7 @@ import {localStone,softenStone} from './ranges'
 const materials={
  Ceramic:metal(0xe53b15,.22),Oxide:metal(0x5469ce,.32),GoldStripe:lit(0xeab646),
  WhiteStripe:lit(0xf6f1dc),AquaStripe:lit(0x43cacc),
+ Solar:metal(0xff951a,-1),S92Red:metal(0xff4017,.19),Weave:metal(0x282e37,.085),
  Indigo:metal(0x3a50ed,-1),Titanium:metal(0x627289,.36),Crystal:metal(0xa0c0dc,.51),
  Azzurro:metal(0x0085ce,-1),Champagne:metal(0xd09951,.22),Ivory:metal(0xfaf6e7,-1),Amber:basic(0xff9a27),
  Architecture:architecture(facadeImage),Vermilion:bodyMat,
@@ -52,7 +53,7 @@ function register(root,id){
  root.traverse(o=>{if(o.isMesh)o.userData.finish=o.material.name})
  garage[id]={root,body,wheels}
 }
-export const bodyFinish={velora:'Vermilion',orsini:'Azzurro',kairo:'Indigo'}
+export const bodyFinish={velora:'Vermilion',orsini:'Azzurro',kairo:'Indigo',falken:'Solar'}
 export function setBodyColour(id,colour){
  materials[bodyFinish[id]].color.set(colour)
 }
@@ -91,18 +92,19 @@ export function gridVisible(visible){
 }
 export async function loadBlender(){
  initSky();initBezel()
- const [world,panoramas,velora,orsini,kairo,kit]=await Promise.all([
-   loadModel('costa-sol'),unpack('panoramas'),loadModel('velora'),loadModel('orsini'),loadModel('kairo'),loadModel('fitments')])
+ const [world,panoramas,velora,orsini,kairo,falken,kit]=await Promise.all([
+   loadModel('costa-sol'),unpack('panoramas'),loadModel('velora'),loadModel('orsini'),loadModel('kairo'),loadModel('falken'),loadModel('fitments')])
  loadProbes(panoramas,courses[0]);selectLighting()
  // The original, untuned Velora in Costa Sol supplies the shared race grid.
  // The player version has a removable wing and a separate Blender source.
  const template=world.getObjectByName('Velora')
  const gridBody=template.getObjectByName('Coachwork')
  const gridHubs=['FL','FR','RL','RR'].map(s=>template.getObjectByName('Wheel'+s))
- world.add(velora,orsini,kairo)
+ world.add(velora,orsini,kairo,falken)
  register(velora.getObjectByName('Velora'),'velora')
  register(world.getObjectByName('Orsini'),'orsini')
  register(world.getObjectByName('Kairo'),'kairo')
+ register(falken.getObjectByName('Falken'),'falken')
  ;({root,body,wheels}=garage.velora)
  world.traverse(o=>{
    if(!o.isMesh)return

@@ -4,9 +4,25 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Falken S92 auf Passo Nero
+
+[**Kostenlose Probefahrt auf Passo Nero öffnen**](https://shogimoto.github.io/ApexGarage/?probe=falken&strecke=nero) · [Blender-Modell herunterladen](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/blender/Falken-S92.blend)
+
+Der Link öffnet den Fahrzeughändler mit ausgewähltem **Falken S92**. Drücke **X** am Xbox-Controller oder **T** auf der Tastatur, um die Probefahrt zu starten. Mit **B** oder **H** kommst du zurück zum Händler. Sobald du den Händler verlässt, ist wieder deine zuvor gewählte Strecke aktiv. Der Link kauft kein Auto und ändert deine Bestzeiten nicht.
+
+![Falken S92 in Solarorange mit Carbon-Dach und ausgestellten Radhäusern](docs/screenshots/Falken-Haendler.jpg)
+
+Der **4,0-Liter-V8-Saugmotor** dreht bis **8.400 U/min**. Er leistet in der Simulation **425 PS** und erreicht **396 Nm**. Die acht Zylinder verwenden eigene Ansaugkanäle und Krümmerrohre. Das Sechsganggetriebe schaltet bei 8.280 U/min hoch. Auf der Startgeraden von Costa Sol erreicht der Serienwagen in der Simulation nach rund 4,3 Sekunden 100 km/h.
+
+Die Achsen teilen sich im Stand das Gewicht zu gleichen Teilen. Der Radstand beträgt 2,76 m. Beim Beschleunigen aus einer Kehre können die angetriebenen Hinterräder seitliche Haftung verlieren. Nimm das Gas etwas zurück und lenke kurz gegen, um das Heck wieder einzufangen.
+
+![Falken S92 am Start von Passo Nero](docs/screenshots/Falken-PassoNero.jpg)
+
+Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.000 Cr.** übrig. In der Tuning-Werkstatt stehen 30 Teile und drei Setups zur Verfügung. Die Carbon-Airbox, die acht gleich langen Fächerkrümmer und das Sportsteuergerät sind auf den V8 abgestimmt. Das Sportsteuergerät behält den Begrenzer bei 8.400 U/min. Die serienmäßige Carbon-Dachhaut bleibt beim Lackieren sichtbar. Der GT-Heckflügel ersetzt die Carbonlippe am Kofferraum.
+
 ## Modelle in Blender öffnen
 
-[**Alle zwölf Blender-Szenen herunterladen · ZIP (23,16 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
+[**Alle 13 Blender-Szenen herunterladen · ZIP (24,06 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -15,7 +31,7 @@ Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer
 | Blender-Datei | Inhalt |
 | --- | --- |
 | [Showroom.blend](blender/Showroom.blend) | Händlerstudio mit Drehteller, Lichtfeldern, Wandlamellen und Apex-Logo |
-| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend) | Die drei spielbaren Autos mit separaten Radgruppen und Karosserien |
+| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend), [Falken-S92.blend](blender/Falken-S92.blend) | Die vier spielbaren Autos mit separaten Radgruppen und Karosserien |
 | [Anbauteile.blend](blender/Anbauteile.blend) | Modellspezifische Frontsplitter, Heckflügel, Diffusoren und Endrohre sowie gemeinsame Schmiedefelgen, Keramikbremsen und drei Reifensätze |
 | [Tuning.blend](blender/Tuning.blend) und [Kairo-Teile.blend](blender/Kairo-Teile.blend) | Einzelmodelle für die Teilebilder der Werkstatt, einschließlich der fünf Kairo-Varianten |
 | [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
@@ -34,7 +50,7 @@ Unter **Fahrzeughändler → Kairo R34-X** kannst du das Coupé sofort auf der g
 
 ![Kairo R34-X mit indigoblauem Werkslack beim Fahrzeughändler](docs/screenshots/Kairo-Haendler.jpg)
 
-Der Kairo kostet **65.000 Cr.** Die beiden bisherigen Autos stehen weiterhin frei zur Verfügung. Beim Start mit 45.000 Cr. fehlen noch 20.000 Cr. Ein Sieg über drei Runden auf Costa Sol mit mittlerer KI-Stärke reicht dafür. Beim Händler bestätigst du den Kauf mit **A** oder **Enter** und anschließend im Kaufdialog. Mit **B** oder **Esc** kannst du dort noch abbrechen. Nach dem Kauf steht der Kairo dauerhaft in deiner lokalen Garage und lässt sich mit **LB / RB** auswählen.
+Der Kairo kostet **65.000 Cr.** Velora und Orsini stehen von Anfang an frei zur Verfügung. Beim Start mit 45.000 Cr. fehlen noch 20.000 Cr. Ein Sieg über drei Runden auf Costa Sol mit mittlerer KI-Stärke reicht dafür. Beim Händler bestätigst du den Kauf mit **A** oder **Enter** und anschließend im Kaufdialog. Mit **B** oder **Esc** kannst du dort noch abbrechen. Nach dem Kauf steht der Kairo dauerhaft in deiner lokalen Garage und lässt sich mit **LB / RB** auswählen.
 
 ### Fahren mit Biturbo und Allrad
 
@@ -46,7 +62,7 @@ Oberhalb des Drehzahlmessers siehst du den Ladedruck in bar und die Drehmomentve
 
 ### Fünf Teile speziell für den Kairo
 
-Der Kairo hat 30 Werkstattplätze. Die folgenden fünf Teile ersetzen die entsprechenden Teile der beiden anderen Modelle.
+Der Kairo hat 30 Werkstattplätze. Die folgenden fünf Teile ersetzen die entsprechenden Teile der anderen Modelle.
 
 | Kategorie | Teil | Preis | Wirkung |
 | --- | --- | ---: | --- |
@@ -83,7 +99,7 @@ Jedes Fahrzeug hat ein eigenes Teilelager und **drei automatisch gespeicherte Se
 
 ![Vorschau des GT-Heckflügels mit montierten Schmiedefelgen](docs/screenshots/Tuning-Aero.jpg)
 
-### Die 30 Teile von Velora und Orsini
+### Die 30 Teile von Velora, Orsini und Falken
 
 | Kategorie | Verfügbare Teile |
 | --- | --- |
@@ -156,7 +172,7 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (16,28 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (16,79 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Tuning-Werkstatt, Fahrzeuge, alle drei Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -173,6 +189,7 @@ Für eine freie Probefahrt öffnest du den **Händler** in der Garage oder in de
 | Velora GT-S | 3,5 l V6 | 319 PS | 348 Nm | 1.340 kg |
 | Orsini 500 R | 5,0 l V8 | 480 PS | 516 Nm | 1.540 kg |
 | Kairo R34-X | 2,6 l R6 Biturbo | 320 PS | 338 Nm | 1.480 kg |
+| Falken S92 | 4,0 l V8 | 425 PS | 396 Nm | 1.490 kg |
 
 ![Kostenlose Probefahrt mit dem Kairo auf Costa Sol](docs/screenshots/Kairo-Probefahrt.jpg)
 
@@ -212,7 +229,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle drei Strecken, die Menüeingaben, alle drei Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle drei Strecken, die Menüeingaben, alle vier Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.
 
@@ -229,7 +246,7 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6, V8 und R6 Biturbo |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Alle zwölf Szenen und die Python-Skripte für Blender |
+| [blender](blender/) | Alle 13 Szenen und die Python-Skripte für Blender |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
@@ -251,7 +268,21 @@ npm run build
 
 [fitments.py](blender/fitments.py) übernimmt den Velora aus Costa Sol, trennt seinen Serienflügel ab und erzeugt `Velora.glb` und `Fitments.glb`. [trackside.py](blender/trackside.py) liest die Fahrer aus [race.js](src/race.js) und verwendet den separaten Velora für die Aufstellung. Der Export `Trackside.glb` enthält nur die benötigten Vorlagen und Kennzeichen. [showroom.py](blender/showroom.py) erzeugt `Showroom.glb`.
 
-Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen drei Fahrzeugen.
+Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen vier Fahrzeugen.
+
+### Falken S92 in Blender bearbeiten
+
+[Falken-S92.blend](blender/Falken-S92.blend) enthält die separate Karosserie, vier Radgruppen, das zweifarbige Carbongewebe, Lichtgruppen, Spiegel und eine abnehmbare Hecklippe. Das Spiel nutzt [Falken.glb](assets/models/Falken.glb). Bewahre beim Export die Objekt- und Materialnamen sowie die Hierarchie unter `Falken` auf. Die vier passenden Anbauteile für die Karosserie liegen in [Anbauteile.blend](blender/Anbauteile.blend).
+
+Diese Befehle erzeugen Serienfahrzeug und Anbauteile aus den Skripten neu. Sie überschreiben manuelle Änderungen an den betroffenen Blender- und GLB-Dateien. Die Option `--kits-only` lässt den Velora unverändert.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/falken.py
+blender -b --factory-startup --python-exit-code 1 -P blender/fitments.py -- --kits-only
+python3 tools/pack_blender.py
+npm test
+npm run build
+```
 
 ### Kairo in Blender bearbeiten
 
