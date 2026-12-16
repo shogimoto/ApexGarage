@@ -303,6 +303,8 @@ output{text-align:right;font:700 16px barlow-condensed}
 /*GARAGECSS*/
 /*TUNECSS*/
 /*SCHOOLCSS*/
+/*CAREERCSS*/
+/*CAREERCOVERS*/
 #workshop .thumb.r6{background-image:url("data:image/webp;base64,/*KAIPARTS*/");background-size:500% 100%}
 #dealer nav .choice{min-width:0;width:12.1vw;gap:.32vw;padding:0 .45vw;font-size:clamp(12px,1.19vw,22px)}
 #dealer nav .choice canvas{width:6.4vw}
@@ -345,6 +347,7 @@ output{text-align:right;font:700 16px barlow-condensed}
   <div id="garageSection">Hauptmenü</div>
   <nav id="mainMenu" aria-label="Hauptmenü">
    <button id="raceMenu"><svg viewBox="0 0 24 24"><path d="M3 22V3h18v13H3"/><path fill="currentColor" stroke="none" d="M3 3h6v4.4H3zm6 4.4h6v4.3H9zM15 3h6v4.4h-6zM3 11.7h6V16H3zm12 0h6V16h-6z"/></svg>Rennen</button>
+   <button id="careerMenu"><svg viewBox="0 0 24 24"><path d="M6 3H18V9a6 6 0 0 1-12 0ZM6 5H2V7Q2 12 7 12M18 5H22V7Q22 12 17 12M12 15V20M7 21H17"/></svg>Karriere <small id="careerCount"></small></button>
    <button id="timeMenu"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.3"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 8 3-4"/></svg>Zeitfahren</button>
    <button id="routeMenu"><svg viewBox="0 0 24 24"><path d="M3 16 6 6a3 3 0 0 1 4-2l10 4a3 3 0 1 1-2 6l-4-1a2 2 0 0 0-3 2l-.4 3a4 4 0 0 1-7.6-2Z"/><path d="M11 3 9 7"/></svg>Streckenauswahl</button>
    <button id="carsMenu"><svg viewBox="0 0 24 24"><path d="M3 11l2-6h14l2 6M2 10h20v7H2zM5 13h3m8 0h3M3 17v2h3v-2m12 0v2h3v-2"/></svg>Meine Fahrzeuge</button>
@@ -373,6 +376,7 @@ output{text-align:right;font:700 16px barlow-condensed}
  <footer><div id="garageHints"></div><span id="garagePad"></span></footer>
 </section>
 /*SCHOOLPANEL*/
+/*CAREERPANEL*/
 <main id="hud" hidden>
  <section id="examGuide" hidden>
   <div id="examMeter"><div></div></div>
@@ -388,7 +392,7 @@ output{text-align:right;font:700 16px barlow-condensed}
  </div>
  <div id="lapbox"><div class="row"><span id="mode">ZEITFAHREN</span><span id="lap">RUNDE 01</span></div><div id="time">00:00.000</div><div id="pb" class="row"><span id="bestLabel">BESTZEIT</span> <span id="best">--:--.---</span></div></div>
  </section>
- <section id="chronos"><label>RUNDENZEIT</label><span id="currentLap">00:00.000</span>
+ <section id="chronos"><strong id="crRace" hidden></strong><label>RUNDENZEIT</label><span id="currentLap">00:00.000</span>
  <div>BESTZEIT <b id="raceBest">--:--.---</b></div><div>RENNZEIT <b id="raceClock">00:00.000</b></div></section>
  <div id="markers"></div>
  <div id="signals" aria-label="Startampel"><i></i><i></i><i></i><i></i><i></i><strong id="go"></strong></div>
@@ -517,6 +521,7 @@ output{text-align:right;font:700 16px barlow-condensed}
  <div class="resultLine head"><span>#</span><i></i><span>FAHRER</span><span>BESTZEIT</span><span>RENNZEIT</span></div>
  <div id="resultsList"></div>
  <p id="lapList"></p>
+ <section id="crFinish" hidden></section>
  <div class="actions"><button id="finishHome">Garage</button><button id="toGrid">Zur Startaufstellung</button><button id="again">Revanche</button></div>
 </section>
 </div>

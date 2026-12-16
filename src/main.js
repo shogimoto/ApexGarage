@@ -1,5 +1,7 @@
 import {home,finishes,colourOf} from './home'
 import {school} from './school'
+import {calendar,careerHud,careerResult} from './careerMenu'
+import {readCareer,countStars,finish} from './career'
 import {exams,classes,completed,readLicenses,createRun,assess,record} from './licenses'
 import {placeMarkers,clearMarkers,highlightGate} from './trainingTrack'
 import {loadTrackside} from './models'
@@ -10,6 +12,7 @@ import {createNavigator} from './navigation'
 import {shop} from './dealer'
 import {vehicle,vehicles,useVehicle,installBuild,course,courses} from './physics'
 import {motorChanged} from './sound'
+let career=readCareer(),entry=null,backEvent=null
 let licenses=readLicenses(),run=null,homeCourse=null
 let owned='velora',lastViewed=null,shopOrigin='',waitForRelease=false
 // A shared test-drive link only previews a car and circuit. Ownership,
@@ -42,11 +45,12 @@ let paused=false,cam=0,look=false,orbit=0,follow=0,lagPitch=0,changed=true,start
 let keys=new Set(),gamepad=null,buttons=[],padStatus='',lastRumble=0,disabled=false
 const input={lt:0,rt:0,stick:0,analog:false,hand:0}
 let laps=3,level=1,lighting=0,mirror=true,previousBest=0
-function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,tunedTimes,licenses,workshop,course:homeCourse||(previewRoute?initial:course.id),paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}))}catch{}}
+function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,tunedTimes,licenses,career,workshop,course:homeCourse||(previewRoute?initial:course.id),paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}));return true}catch{return false}}
 try{
  let rec=JSON.parse(localStorage.getItem('apex-costa-sol-v1'))
  workshop=readWorkshop(rec?.workshop)
  licenses=readLicenses(rec?.licenses)
+ career=readCareer(rec?.career,workshop,licenses)
  if([1,3,5].includes(rec?.laps))laps=rec.laps
  if([0,1,2].includes(rec?.level))level=rec.level
  if([0,1,2,3].includes(rec?.lighting))lighting=rec.lighting
@@ -114,7 +118,30 @@ function commit(id,paint){
  if(paint!==undefined){paints[id]=paint;applyColour(id)}
  useVehicle(id);selectRecords();save()
 }
+function showCalendar(event){
+ const preferred=entry?.car
+ if(entry){
+  entry=null;paused=started=false
+  careerHud(null)
+  useVehicle(owned);switchCar(owned);motorChanged()
+  applyCourse(homeCourse);homeCourse=null
+ }
+ home.close()
+ $('hud').hidden=$('overlay').hidden=$('results').hidden=$('driveBar').hidden=true
+ $('hud').inert=$('home').inert=false
+ keys.clear();changed=true;waitForRelease=true;prevTS=accum=0
+ audioFrame(true,cam)
+ calendar.show(event,preferred)
+}
 function toGarage(){
+ if(entry){showCalendar(entry.event);return}
+ if(backEvent){
+  const target=backEvent;backEvent=null
+  paused=started=race.test=false
+  useVehicle(owned);switchCar(owned);motorChanged()
+  prepare(false,laps,level)
+  showCalendar(target);return
+ }
  if(paused&&!race.trial)applyOptions()
  if(previewRoute){
    previewRoute=null
@@ -180,7 +207,29 @@ school.init({
   placeMarkers(task);resetExam(task)
  }
 })
+calendar.init({
+ book:career,licenses,workshop,save,sound,
+ get owned(){return owned},
+ leave:()=>{home.focusCareer();toGarage()},
+ school(tier,event){
+  backEvent=event
+  overview(exams.find(e=>e.tier===tier&&!licenses[e.code]))
+ },
+ dealer(event,id){
+  backEvent=event
+  openDealer(id)
+ },
+ drive(attempt,v){
+  homeCourse=course.id
+  entry=attempt
+  applyCourse(entry.leg.route.id)
+  careerHud(entry)
+  drive(v.id,false,false,v)
+ }
+})
 home.init({
+ career:()=>showCalendar(),
+ get stars(){return countStars(career)+' / 60'},
  school:()=>overview(),
  get licenses(){return classes.filter((c,i)=>completed(licenses,i)===4).map(c=>c.id).join(' · ')||'–'},
  get owned(){return owned},get records(){return Object.fromEntries(vehicles.map(v=>[v.id,recordsFor(v)[v.id]]))},paints,stats,commit,workshop,unlocked,
@@ -204,24 +253,25 @@ function connection(){
  $('padname').textContent=gamepad?'Xbox aktiv':'Xbox verbinden'
  $('connect').classList.toggle('connected',!!gamepad)
  $('connection').textContent=gamepad?'Controller aktiv · '+gamepad.id.slice(0,64)+' · LT im Stand halten zum Rückwärtsfahren.':disabled?'Gamepad-Zugriff blockiert. Datei in Chrome oder Edge öffnen und den Zugriff erlauben.':'Xbox-Controller per USB oder Bluetooth verbinden und eine Taste drücken. LT oder S im Stand halten zum Rückwärtsfahren.'
- hints(!!gamepad);shop.controls(!!gamepad);home.controls(!!gamepad);school.controls(!!gamepad)
+ hints(!!gamepad);shop.controls(!!gamepad);home.controls(!!gamepad);school.controls(!!gamepad);calendar.controls(!!gamepad)
 }
 connection()
 function pause(on,title='PAUSE'){
- if(school.open||school.result||shop.open||race.phase==='finish')return
+ if(calendar.open||school.open||school.result||shop.open||race.phase==='finish')return
  if(on){
   $('small').textContent=course.name+'  /  '+vehicle.name+' '+vehicle.model+' · '+vehicle.litres
   $('shopPause').firstChild.textContent=race.test?'Testfahrt beenden ':race.phase==='grid'?'Fahrzeughändler ':'Fahrt beenden und zum Händler '
   $('otherMode').hidden=!!race.test||home.open
   for(const id of ['toHome','shopPause','restart'])$(id).hidden=home.open
-  $('toHome').textContent=run?'Zur Fahrschule':'Zur Garage'
-  if(run)$('shopPause').hidden=$('otherMode').hidden=true
+  lightChoice.parentElement.hidden=!!entry
+  $('toHome').textContent=entry||backEvent?'Zur Karriere':run?'Zur Fahrschule':'Zur Garage'
+  if(run||entry)$('shopPause').hidden=$('otherMode').hidden=true
   $('otherMode').textContent=race.trial?'Rennen':'Zeitfahren'
-  $('setupFields').hidden=race.trial||home.open
+  $('setupFields').hidden=race.trial||home.open||!!entry
   $('lapChoice').value=String(laps);$('aiChoice').value=String(level)
   $('restart').textContent='Neustart'
   $('continue').textContent=race.phase==='grid'?'Zurück':'Weiterfahren'
- }else if(!home.open&&paused&&!race.trial&&race.phase==='grid'){
+ }else if(!entry&&!home.open&&paused&&!race.trial&&race.phase==='grid'){
   applyOptions()
   if(race.laps!==laps||race.level!==level)prepare(false,laps,level)
  }
@@ -236,18 +286,19 @@ function pause(on,title='PAUSE'){
  else {document.activeElement?.blur();waitForRelease=true}
 }
 function applyOptions(){
+ if(entry)return
  laps=Number($('lapChoice').value);level=Number($('aiChoice').value)
  save()
 }
 // Preview is independent of the saved vehicle. Only an explicit selection
 // commits it. A test has its own lap timing and never updates either record.
 function openDealer(preview){
- if(run||school.open)return
+ if(entry||calendar.open||run||school.open)return
  if(tuneTest){toGarage();return}
  if(!ready||shop.open||race.phase==='finish')return
  if(paused&&!race.trial)applyOptions()
  const fromTest=race.test
- if(!fromTest)shopOrigin=home.open?'home':paused?'pause':'grid'
+ if(!fromTest)shopOrigin=home.open||backEvent?'home':paused?'pause':'grid'
  if(home.open)home.close()
  if(fromTest)preview=vehicle.id
  if(!paused&&race.phase!=='grid'&&!fromTest)return
@@ -298,7 +349,7 @@ function restart(trial=race.trial,test=race.test&&trial){
  $('hud').inert=false
  if(paused&&!race.trial)applyOptions()
  $('results').hidden=true
- prepare(trial,laps,level)
+ prepare(trial,entry?.leg.laps??laps,entry?.leg.level??level)
  race.test=!!test
  $('driveBar').hidden=!race.test
  $('driveBar').firstChild.textContent=tuneTest?'Zur Werkstatt ':'Zum Händler '
@@ -314,7 +365,7 @@ function recover(){
  recoverCar();follow=car.yaw;lagPitch=car.grade;changed=true;toast('Zurück auf der Strecke',1050)
 }
 function startRace(){
- if(!ready||home.open||shop.open||paused||race.phase!=='grid')return
+ if(!ready||calendar.open||home.open||shop.open||paused||race.phase!=='grid')return
  document.activeElement?.blur()
  sound();launch();started=true;prevTS=0;accum=0;changed=true
 }
@@ -328,7 +379,12 @@ $('start').onclick=startRace
 $('setup').onclick=()=>pause(true,'RENNOPTIONEN')
 $('otherMode').onclick=()=>restart(!race.trial)
 $('toGrid').onclick=()=>restart(false)
-$('again').onclick=()=>{restart(false);startRace()}
+$('again').onclick=()=>{
+ if(!entry){restart(false);startRace();return}
+ const next=entry.index+1<entry.event.legs.length
+ showCalendar(next?entry.event:undefined)
+ if(next)calendar.start()
+}
 function pendingOptions(){
  const pending=Number($('lapChoice').value)!==race.laps||Number($('aiChoice').value)!==race.level
  $('restart').textContent=pending?'Übernehmen':'Neustart'
@@ -337,6 +393,7 @@ $('lapChoice').onchange=$('aiChoice').onchange=pendingOptions
 addEventListener('pointerdown',e=>{if(e.target.closest('#audio')===null)sound()})
 addEventListener('keydown',e=>{
  if(!ready)return
+ if(calendar.open){calendar.keyboard(e);return}
  if(school.open||school.result){school.keyboard(e);return}
  if(shop.open){
    if(e.code==='Tab')return
@@ -377,13 +434,13 @@ addEventListener('keydown',e=>{
  if(e.code==='Escape'&&!paused&&race.phase==='grid'){e.preventDefault();toGarage();return}
  if(e.code==='Escape'||e.code==='KeyP'){
   e.preventDefault()
-  pause(!paused,home.open?'EINSTELLUNGEN':race.phase==='grid'?'RENNOPTIONEN':'PAUSE')
+  pause(!paused,entry?'KARRIERE':home.open?'EINSTELLUNGEN':race.phase==='grid'?'RENNOPTIONEN':'PAUSE')
   return
  }
  if(e.code==='KeyM'){sound('toggle');return}
  if(paused)return
  if(run&&e.code==='KeyQ'){overview(run.task);return}
- if(e.code==='KeyL'){nextLight();return}
+ if(e.code==='KeyL'){if(!entry)nextLight();return}
  if(e.code==='Space'&&document.activeElement?.tagName==='BUTTON')return
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
  keys.add(e.code);sound()
@@ -438,7 +495,7 @@ function poll(dt){
   if(pad&&!home.open&&!shop.open){toast('Controller verbunden');if(paused)$('dialogtitle').textContent='PAUSE'}
  }else gamepad=pad
  const val=i=>pad?.buttons[i]?.value||0,down=i=>!!pad?.buttons[i]?.pressed
- const screen=school.open?'school':school.result?'score':shop.confirming?'purchase':shop.open?'shop':paused?'pause':home.open?home.section:race.phase
+ const screen=calendar.open?'career':school.open?'school':school.result?'score':shop.confirming?'purchase':shop.open?'shop':paused?'pause':home.open?home.section:race.phase
  const direction=navigate(pad,dt,screen)
  const previous=buttons
  buttons=pad?pad.buttons.map(b=>b.pressed):[]
@@ -451,6 +508,7 @@ function poll(dt){
  input.hand=Number(down(0)||keys.has('Space'))
  input.rt=key('KeyW','ArrowUp')?1:val(7)
  input.lt=key('KeyS','ArrowDown')?1:val(6)
+ if(calendar.open){calendar.controller(edge);return}
  if(school.open||school.result){school.controller(edge);return}
  if(shop.open){
   if(shop.confirming){
@@ -474,7 +532,7 @@ function poll(dt){
   return
  }
  if(race.phase==='finish'){
-  const choices=[$('finishHome'),$('toGrid'),$('again')]
+  const choices=[$('finishHome'),$('toGrid'),$('again')].filter(el=>!el.hidden)
   const active=choices.indexOf(document.activeElement)
   if(edge(1))toGarage()
   else if(direction)choices[wrap(active+([12,14].includes(direction)?-1:1),choices.length)].focus()
@@ -502,7 +560,7 @@ function poll(dt){
  if(input.rt<.023)input.rt=0;if(input.lt<.023)input.lt=0
  if(race.phase==='grid'){
   if(edge(1)){toGarage();return}
-  if(edge(2)){pause(true,'RENNOPTIONEN');return}
+  if(edge(2)){pause(true,entry?'KARRIERE':'RENNOPTIONEN');return}
   if(edge(0)){waitForRelease=true;startRace();return}
  }
  if(edge(3))changeCam()
@@ -557,12 +615,18 @@ function simulate(h){
     if(race.phase!=='finish')toast((pb?'Neue Bestzeit':'Runde '+event.lap)+' · '+clock(event.time)+bonus,2500)
   }
   if(event.kind==='finish'){
-    $('payout').textContent='+'+credits(award(workshop,prize(race,length)))
+    // Settle all seven rivals before persisting a championship classification.
+    // The limit also bounds work if a driver gets stuck on the circuit.
+    if(entry?.event.cup)for(let i=0;i<200*race.laps&&!race.complete;i++)postRace(.1)
+    const report=entry&&finish(career,workshop,entry,{order:race.order.map(d=>d.id),ms:Math.round(race.me.finished*1000)})
+    const pay=award(workshop,prize(race,length))
+    $('payout').textContent='+'+credits(pay+(report?.bonus||0)+(report?.extra||0))
     stats.races++
     if(race.me.rank<=3)stats.podium++
     if(race.me.rank===1)stats.wins++
-    save()
+    const saved=save()
     started=false;changed=true;keys.clear();$('hud').inert=true;results()
+    if(report)careerResult(entry,report,saved)
   }
  }
  race.events.length=0
@@ -590,7 +654,7 @@ function draw(dt){
  let pitch=lagPitch*cos(yaw-c.a)*(chase?.88:.94)
  camera.rotation.set(pitch-(chase?(near?.193:.151):cam===2?.093:.047),-yaw,-c.roll*.26,'YXZ')
  camera.fov=(chase?51:66)+sp*8+max(0,1-camera.aspect)*35;camera.updateProjectionMatrix()
- light(c,race,lighting,pixelBudget)
+ light(c,race,entry?.leg.light??lighting,pixelBudget)
  const rear=mirror&&!look&&!race.signal&&race.wrong<.9&&race.phase!=='finish'
  $('hud').classList.toggle('rearView',rear)
  renderViews(race.time,pixelBudget,rear,chase&&!look&&abs(orbit)<1.55,changed)
@@ -599,6 +663,7 @@ function frame(now){
  requestAnimationFrame(frame)
  let dt=prevTS?clamp((now-prevTS)/1000,0,.1):0;prevTS=now
  poll(dt)
+ if(calendar.open){audioFrame(true,cam);return}
  if(school.open){school.paint(changed);changed=false;audioFrame(true,cam);return}
  if(school.result){audioFrame(true,cam);return}
  if(shop.open){shop.paint(changed);changed=false;audioFrame(true,cam);return}
@@ -633,7 +698,8 @@ loadTrackside().then(()=>Promise.all([loadGarage(),loadStudio(),loadBlender(),en
  for(const v of vehicles)if(paints[v.id])applyColour(v.id)
  home.show()
  ready=true;follow=car.yaw;lagPitch=car.grade
- if(!previewCar&&query.has('lizenz')){
+ if(!previewCar&&query.has('karriere'))showCalendar()
+ else if(!previewCar&&query.has('lizenz')){
    overview(exams.find(e=>e.code===query.get('lizenz')?.toUpperCase()))
  }
  if(previewCar){

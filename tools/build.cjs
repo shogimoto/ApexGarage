@@ -47,6 +47,10 @@ function build() {
     TUNEATLAS: texture('tuning.webp'),
     TUNECSS: read('src/workshop.css').toString(),
     TUNEPANEL: read('src/workshop.html').toString(),
+    CAREERCSS: read('src/career.css').toString(),
+    CAREERPANEL: read('src/career.html').toString(),
+    CAREERCOVERS: ['coast','sunset','alpine','summit','bridge','valley','neon','city'].map(name =>
+      '.photo-'+name+'{background-image:url(data:image/webp;base64,'+texture('career-'+name+'.webp')+')}').join('\n'),
     SCHOOLCSS: read('src/school.css').toString(),
     SCHOOLPANEL: read('src/school.html').toString(),
     GARAGECSS: read('src/garage.css').toString(),

@@ -99,6 +99,7 @@ function refresh(){
  garage.classList.toggle('tuning',tuning)
  $('workshop').hidden=!tuning
  $('wallet').textContent=credits(api.workshop.balance)
+ $('careerCount').textContent='★ '+api.stars
  garage.classList.toggle('routes',routes)
  $('routeShortcut').textContent=course.name
  $('routeShortcut').disabled=routes
@@ -128,7 +129,7 @@ function refresh(){
   stats([['Motor',v.litres],['Begrenzer',v.engine.limit.toLocaleString('de-DE')+' U/min'],['Leistung',v.ps+' PS'],['Drehmoment',v.nm+' Nm'],['Gewicht',v.mass.toLocaleString('de-DE')+' kg'],['Antrieb',v.awd?'Variabler Allrad':'Heckantrieb']])
  }else if(profile){
   $('garageTitle').textContent=course.name
-  stats([['Rennen gesamt',api.stats.races],['Siege',api.stats.wins],['Podestplätze',api.stats.podium],['Lizenzen',api.licenses],
+  stats([['Rennen gesamt',api.stats.races],['Siege',api.stats.wins],['Podestplätze',api.stats.podium],['Lizenzen',api.licenses],['Karrieresterne',api.stars],
     ...vehicles.filter(api.unlocked).map(v=>[v.name+' '+v.model+(v.parts.length?' · Tuning':' · Serie'),api.records[v.id]?clock(api.records[v.id]):'–'])])
  }
  dirty=true;hints()
@@ -164,6 +165,7 @@ function activate(){
  if(section!=='menu'){confirm();return}
  document.activeElement?.blur()
  switch(entries[cursor].id){
+  case 'careerMenu':api.career();break
   case 'raceMenu':api.race(false);break
   case 'timeMenu':api.race(true);break
   case 'routeMenu':show('routes');break
@@ -214,6 +216,7 @@ function command(key){
 export const home={
  get open(){return !garage.hidden},
  get section(){return section},
+ focusCareer(){select(entries.indexOf($('careerMenu')))},
  focusSchool(){select(entries.indexOf($('licenseMenu')))},
  init(callbacks){
   api=callbacks

@@ -94,10 +94,13 @@ export function readWorkshop(raw){
  }
  return state
 }
+export function grantCar(state,id){
+ if(purchaseFlags.has(id))state[purchaseFlags.get(id)]=true
+}
 export function purchase(state,car){
  if(ownsCar(state,car.id)||!Number.isSafeInteger(car.price)||car.price<=0||state.balance<car.price)return false
  state.balance-=car.price
- state[purchaseFlags.get(car.id)]=true
+ grantCar(state,car.id)
  return true
 }
 export function changeSetup(state,id,action,key){

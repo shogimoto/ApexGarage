@@ -1,0 +1,153 @@
+#mainMenu button{height:5.45vh}
+#careerMenu:not([aria-current]) svg,#careerMenu:not([aria-current]) small{color:var(--accent)}
+#careerCount{font:700 .65em barlow-condensed;letter-spacing:.03em}
+#calendar{
+ --pad:4.7vw;--paper:#c4d2e3;--line:#c5dfff38;--cond:barlow-condensed,sans-serif;
+ position:fixed;inset:0;font-size:min(1.33vw,2.38vh);font-variant-numeric:tabular-nums;background:#07101b
+}
+#crPhoto,#crDashboard,#crDialog{position:absolute;inset:0}
+#crPhoto{background-size:cover;background-position:68% 40%}
+#crDashboard{background:linear-gradient(90deg,#050c18 0%,#07111efc 30%,#061221bd 39%,transparent 55%),
+ linear-gradient(180deg,#040a16f7,transparent 23%,transparent 39%,#050d1bec 57%,#050e1b 95%)}
+#calendar :is(h2,h3,button,small,.crLabel){text-transform:uppercase}
+#calendar header,#calendar footer,#crTotals,#crTabs,#crActions,#crMetrics,#crDialogActions,#crStars,
+#calendar footer span,#calendar button,#crList small,.crMarks,.crMarks i,.crResultLine,.crSchedule{display:flex;align-items:center}
+#calendar header,#calendar footer{position:absolute;left:var(--pad);right:var(--pad);justify-content:space-between}
+#calendar header{height:12%;gap:2.1em}
+#calendar footer{bottom:0;height:9%;border-top:1px solid var(--line);font-size:.96em;color:var(--paper)}
+#calendar footer b{color:white;font:700 1.18em var(--cond)}
+#calendar footer span,#calendar button{gap:.65em}
+#calendar button{padding:0;background:none;border-radius:3px;justify-content:center}
+#calendar button:enabled:hover{filter:brightness(1.18);background-color:#314055}
+#calendar #crDetails{font:inherit;text-transform:none;padding:.46em .7em}
+#calendar kbd{font-size:.85em;color:white;margin:0;font-style:normal}
+#crTotals,#crStars{font:700 1.2em var(--cond);gap:.45em}
+#calendar svg:not(.schoolBrand svg){width:1.04em;height:1.04em;flex:none}
+.crStar{width:1em;height:1em;stroke:none;fill:currentColor}
+.crMarks,.crMarks i{gap:.08em}
+.crMarks,#crStars svg,#crTotals svg{color:var(--accent)}
+.crMarks i{color:#acbfd655}
+.crMarks i:empty{display:none}
+#crTotals svg+svg{margin-left:1.15em}
+#crRail{position:absolute;left:var(--pad);width:35%;top:16.5%}
+.crLabel,#crList small,#crMetrics small,#crCar b,.crTable>div:first-child,#calendar h3{
+ font:700 .93em/1.1 var(--cond);letter-spacing:.13em;color:var(--accent);text-transform:uppercase
+}
+#crTabs{gap:.55em;margin:1.45vh 0 3vh}
+#crTabs button{flex:1;background:#0f1b2ce6;box-shadow:inset 0 0 0 1px var(--line);transform:skewX(-9deg);
+ gap:.28em;height:5.8vh;color:var(--paper);font:italic 800 1.45em var(--cond)}
+#crTabs button:first-child{flex:1.32}
+#calendar #crTabs svg{width:.68em;height:.68em;opacity:.67}
+#calendar #crTabs [aria-pressed=true],#calendar #crStart,#calendar #crClose{
+ color:#0a1322;background:var(--accent);box-shadow:none
+}
+#crRail .classHeading{justify-content:space-between;margin-bottom:1.65vh}
+#calendar h2{margin:0;font:italic 800 2.45em/1 var(--cond);letter-spacing:.006em}
+#calendar #crClass{font-size:1.92em}
+#crStars{font-size:1.02em;color:var(--paper)}
+#crList{display:grid;gap:.83vh}
+#crList button{width:100%;height:9.55vh;background:linear-gradient(108deg,#25354aeb,#112033db);
+ border:1px solid var(--line);border-left:3px solid transparent;text-align:left;overflow:hidden;padding-right:.8em;gap:.94em}
+#calendar #crList [aria-current]{background:linear-gradient(107deg,#ffda2450,#172334eb);border-color:#ffda24bb;border-left-color:var(--accent)}
+#crList .locked:not([aria-current]){color:#9eafc3}
+#crList .locked:not([aria-current]) .crThumb{opacity:.5}
+#crList button>svg,#crList button>.crMarks{margin-left:auto;font-size:.91em}
+.crThumb{height:100%;width:26%;background-position:78% 45%;background-size:cover;clip-path:polygon(0 0,100% 0,89% 100%,0 100%)}
+#crList b{white-space:nowrap;font:italic 700 1.21em/1.2 var(--cond)}
+#crList small{margin-top:.34em;color:var(--paper);gap:.32em;font-size:.85em;letter-spacing:.055em}
+#crList small svg{color:var(--accent)}
+#crRule{margin-top:1.65vh;font-size:.91em;color:var(--paper)}
+#crCard{position:absolute;left:44.2%;right:var(--pad);bottom:13.6%;text-shadow:0 2px 6px #05112080}
+#crTitle{padding:.17em 0}
+#crLeg{font-size:1.08em;color:#e3ebf7}
+#crMetrics{border-block:1px solid var(--line);padding:1.65vh 0;margin:2.15vh 0;gap:2.4em}
+#crMetrics>div{flex:1}
+#crMetrics small,#crCar b{display:block;color:var(--paper);font-size:.85em;letter-spacing:.07em}
+#crMetrics b{display:block;font:italic 700 1.46em/1.1 var(--cond);margin-top:.12em}
+#crMetrics div:first-child b{color:var(--accent)}
+#crActions{justify-content:space-between;gap:1em}
+#calendar #crCar{flex:1;text-align:left;font:italic 700 1.14em/1.12 var(--cond);justify-content:space-between}
+#calendar #crCar:enabled{padding:0 .7em;background:#1a293c;height:6.7vh;border:1px solid #ffffff24}
+#calendar #crCar:enabled:hover{background:#32465f}
+#crCar b{margin-top:.23em;font-size:.75em}
+#calendar #leaveCareer,#crDialogActions button,#crActions #crStart{
+ height:6.7vh;font:italic 700 1.16em/1 var(--cond);letter-spacing:.02em;transform:skewX(-9deg);padding:0 1.1em
+}
+#crActions #crStart{width:42%}
+#calendar #leaveCareer,#crDialogActions #crReset{height:5.8vh;background:#25364a;font-size:1em}
+#crStart kbd,#crClose kbd{color:inherit;border-color:#0a1322aa}
+#crDialog{display:grid;place-items:center;background:#030914bc;backdrop-filter:blur(8px)}
+#crDialog>section{width:min(52em,94%);max-height:94%;overflow:auto;background:linear-gradient(135deg,#192b40,#0a1422);
+ border-top:.2em solid var(--accent);padding:1.8em 2.2em 1.3em;border-radius:5px}
+#calendar #crDialogTitle{margin:.16em 0 .58em}
+#crBriefing p{color:var(--paper);font-size:.97em;margin:.68em 0}
+#crBriefing b{color:white}
+#crBriefing p.crGift{color:var(--accent)}
+.crColumns{display:grid;grid-template-columns:1.4fr 1fr;gap:2.2em}
+#crMini{width:100%;align-self:center}
+#calendar h3{margin:0 0 .68em}
+.crSchedule{background:#ffffff09;margin:.22em 0;padding:.45em .7em;gap:1.3em}
+.crSchedule b{font:italic 700 1.1em var(--cond)}
+.crSchedule small{display:block;color:var(--paper);font:700 .82em var(--cond);letter-spacing:.05em}
+.crSchedule b:last-child{margin-left:auto}
+#crDialogActions{position:sticky;bottom:-1.3em;background:#0b1524ee;gap:1em;justify-content:flex-end;border-top:1px solid var(--line);padding:1em 0;margin-bottom:-.8em}
+#crDialogActions button{height:5.8vh;min-width:9em}
+.crTable>div{display:grid;grid-template-columns:1.3em 1fr auto;gap:.6em;background:#ffffff0b;
+ padding:.28em .56em;margin-bottom:2px;font:700 1em/1.08 barlow-condensed}
+.crTable>div:first-child{background:none;letter-spacing:.06em}
+.crTable .mine{background:var(--accent);color:#061427}
+.crTable .mine b{color:inherit!important}
+#crRace{display:block;color:white;text-transform:uppercase;font:italic 700 1.23em barlow-condensed;
+ padding-bottom:.33em;margin-bottom:.33em;border-bottom:1px solid #fff4}
+#crFinish{background:#040d1b73;padding:.8em 1em;margin-bottom:1.1em;color:#c2d1e2;line-height:1.46;border-left:3px solid var(--accent)}
+#crFinish strong{color:white;text-transform:uppercase;font:italic 700 1.3em barlow-condensed}
+#crFinish>b{color:var(--accent)}
+#crFinish .crTable{margin-top:1.1em}
+.crResultLine{gap:.6em}
+@media(min-width:890px){
+ #finishPanel.championship{width:min(94vw,930px);display:grid;column-gap:1.4em;grid-template-columns:1.6fr 1fr}
+ #finishPanel.championship>:where(:not(#crFinish)){grid-column:1}
+ #finishPanel.championship #crFinish{grid-column:2;grid-row:1/7;align-self:start;margin:0}
+ #finishPanel.championship .actions{grid-column:1/3}
+}
+@media(max-aspect-ratio:10999/10000){
+ #mainMenu button{height:3.23vh;font-size:min(4.5vw,2.25vh)}
+ #garageStats div{padding:.32em 0}
+ #calendar{font-size:min(3.55vw,1.81vh);--pad:5vw}
+ #crPhoto{bottom:auto;height:31%;background-position:76% 44%}
+ #crDashboard{background:linear-gradient(180deg,#040a16f7,transparent 11%,transparent 15%,#07111ef7 29%,#050e1b 95%)}
+ #calendar header{height:7.7%;gap:.9em}
+ #calendar .schoolBrand{font-size:1.55em}
+ #calendar .schoolBrand small,#calendar #leaveCareer kbd,#calendar footer span,#crRail>.crLabel{display:none}
+ #calendar #leaveCareer{height:3.55vh;padding:0 .77em}
+ #crTotals{gap:.15em;font-size:1em}
+ #crTotals svg+svg{margin-left:.5em}
+ #crRail{top:23.4%;width:auto;right:var(--pad)}
+ #crTabs{margin:0 0 1.15vh}
+ #crTabs button{height:4vh;background:#0a1322ec}
+ #crRail .classHeading{margin-bottom:.83vh}
+ #calendar #crClass{font-size:1.61em}
+ #crList{gap:.47vh}
+ #crList button{height:6.25vh}
+ #crList small{margin-top:.1em}
+ #crRule{margin-top:.75vh}
+ #crCard{left:var(--pad);bottom:8.45%}
+ #calendar #crTitle{font-size:2em}
+ #crMetrics{gap:.22em;padding:1vh 0;margin:1.3vh 0}
+ #crMetrics small{font-size:.77em}
+ #crActions{gap:.55em}
+ #calendar #crActions button{height:5.5vh;font-size:1.04em;padding:0 .5em}
+ #calendar footer{height:6%}
+ #calendar #crDetails{padding-left:0}
+ #crDialog>section{padding:1.4em}
+ .crColumns{display:block}
+ #crMini{display:none}
+ #crDialogActions button{height:5.8vh}
+ #crDialogActions #crReset{padding:0 .65em;min-width:0}
+ #calendar #crDialogTitle{font-size:1.88em}
+}
+@media(max-width:889px),(max-height:610px){
+ #finishPanel:has(#crFinish:not([hidden])) .actions{position:sticky;bottom:-16px;background:#0a1422;z-index:2;padding:6px 0}
+ #finishPanel #crFinish{font-size:14px}
+ #crRace{font-size:1.04em}
+}

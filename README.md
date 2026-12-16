@@ -4,6 +4,48 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Karriere mit 20 Veranstaltungen
+
+[**Rennkalender öffnen**](https://shogimoto.github.io/ApexGarage/?karriere)
+
+Wähle in der Garage **Karriere**. Beim **Küstendebüt** fährst du eine Runde auf Costa Sol gegen sieben KI-Fahrer. Dein Velora GT-S und dein Orsini 500 R sind in Serie zugelassen. Wähle **Zum Start** mit **A** oder **Enter** und gib in der Startaufstellung mit **RT** oder **W** Gas.
+
+![Rennkalender mit Clubrennen, Startbedingungen und Prämien](docs/screenshots/Karriere-Kalender.jpg)
+
+Die fünf Stufen umfassen **15 Einzelrennen und 5 Meisterschaften** mit insgesamt 29 Läufen. Für den Zieleinlauf gibt es einen Stern, fürs Podium zwei und für den Sieg drei. In Meisterschaften zählt dafür die Gesamtplatzierung. Du kannst Rennen beliebig oft wiederholen. Die reguläre Prämie gibt es für jeden Lauf, den Sternbonus nur bei einer Verbesserung. Insgesamt sind **60 Sterne und 5 Pokale** möglich.
+
+| Stufe | Lizenz | Meisterschaft | Läufe | Je neuem Stern |
+| --- | --- | --- | ---: | ---: |
+| Clubrennen | frei | Clubpokal | 2 | 500 Cr. |
+| Regionalserie | B | Alpenpokal | 2 | 800 Cr. |
+| Sportwagen | A | Pazifikpokal | 3 | 1.200 Cr. |
+| International | I | Kontinentalpokal | 3 | 1.500 Cr. |
+| Elite | S | Apex-Weltfinale | 4 | 2.000 Cr. |
+
+Mit **4 Sternen derselben Stufe** öffnest du die Meisterschaft. Für die nächste Stufe brauchst du **6 Sterne** in der aktuellen Stufe, ihre abgeschlossene Meisterschaft und die passende [Lizenz](https://shogimoto.github.io/ApexGarage/?lizenz). Bereits bestandene Prüfungen zählen. Bei gesperrten Veranstaltungen führt dich die gelbe Schaltfläche zur fehlenden Aufgabe.
+
+Beim ersten Gesamtpodium im **Alpenpokal** gewinnst du den **Falken S92**, im **Pazifikpokal** den **Kairo R34-X**. Besitzt du das jeweilige Auto bereits, erhältst du einmalig seinen Kaufpreis von 42.000 bzw. 65.000 Cr.
+
+![Rennplan, Preisauto und Punkte im Alpenpokal](docs/screenshots/Karriere-Alpenpokal.jpg)
+
+### Rennkalender bedienen
+
+| Aktion | Xbox-Controller | Tastatur |
+| --- | --- | --- |
+| Stufe wechseln | LB / RB | ← / → |
+| Veranstaltung wählen | Linker Stick oder Steuerkreuz ↑ ↓ | ↑ / ↓ |
+| Zugelassenes Auto oder Setup wechseln | X | F |
+| Regeln, Rennplan und Punktestand anzeigen | Y | I |
+| Bestätigen und zum Start wechseln | A | Enter |
+| Zurück | B | Esc |
+| Laufende Serie unter „Regeln & Wertung“ zurücksetzen | X, dann A | R, dann Enter |
+
+Die Fahrzeugvorgaben gelten für dein Auto. Der Kalender bietet dir die zugelassenen Wagen aus deiner Garage mit aktivem Setup oder in Serie an. So kannst du trotz montierter Tuningteile an einem Serienrennen teilnehmen. Deine Werkstatt, deine Fahrzeugwahl und die Einstellungen für freie Rennen bleiben erhalten.
+
+Die Plätze 1 bis 8 erhalten pro Lauf **10, 8, 6, 5, 4, 3, 2 und 1 Punkt**. Bei gleicher Summe zählen zuerst die Siege, danach die zweiten Plätze und so weiter. Bleibt es beim Gleichstand, entscheidet der letzte Lauf. Nach jedem Lauf speichert das Spiel den Zwischenstand, das Auto und die montierten Teile im Browser. Über **Fortsetzen** kehrst du zum nächsten Lauf zurück. Ein Neustart der Serie löscht den Zwischenstand und erhält deine Bestleistung und Prämien.
+
+![Endstand des Clubpokals mit Einzelrennen und Gesamtwertung](docs/screenshots/Karriere-Clubpokal.jpg)
+
 ## Fahrschule mit 16 Lizenzprüfungen
 
 [**Erste Prüfung starten**](https://shogimoto.github.io/ApexGarage/?lizenz=B1) · [**Mit der nächsten offenen Aufgabe weitermachen**](https://shogimoto.github.io/ApexGarage/?lizenz)
@@ -19,7 +61,7 @@ Wähle in der Garage **Lizenzprüfungen**. Die Fahrschule stellt dir für jede A
 | I · International | Nachtslalom, Bremsen im Gefälle, Bergpassage, Stadtsektor | 5.000 Cr. |
 | S · Superlizenz | Je eine ganze Runde auf Costa Sol, Passo Nero, Neo Tokyo und Silver Valley | 10.000 Cr. |
 
-Innerhalb einer Klasse ist die Reihenfolge frei. Wenn du in allen vier Aufgaben mindestens Bronze holst, erhältst du die Lizenz und schaltest die nächste Klasse frei. Alle bisherigen Spielmodi bleiben von Anfang an verfügbar. Erworbene Lizenzen findest du auch im Fahrerprofil.
+Innerhalb einer Klasse ist die Reihenfolge frei. Wenn du in allen vier Aufgaben mindestens Bronze holst, erhältst du die Lizenz und schaltest die nächste Klasse frei. Freie Rennen und Zeitfahren bleiben von Anfang an verfügbar. Erworbene Lizenzen findest du auch im Fahrerprofil.
 
 | Aktion | Xbox-Controller | Tastatur |
 | --- | --- | --- |
@@ -237,15 +279,15 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (20,95 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (22,34 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
-Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
+Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
 ![Probefahrt im Orsini 500 R auf der Startgeraden von Costa Sol](docs/screenshots/CostaSol-Testfahrt.jpg)
 
 ## Die erste Runde
 
-Du startest gegen sieben KI-Fahrer. In den Rennoptionen kannst du eine, drei oder fünf Runden und die KI-Stärke wählen. Über das Pausenmenü erreichst du das Zeitfahren, die Lenkempfindlichkeit und die Einstellungen für Licht und Rückspiegel.
+Im freien Rennen startest du gegen sieben KI-Fahrer. In den Rennoptionen kannst du eine, drei oder fünf Runden und die KI-Stärke wählen. Über das Pausenmenü erreichst du das Zeitfahren, die Lenkempfindlichkeit und die Einstellungen für Licht und Rückspiegel.
 
 Für eine freie Probefahrt öffnest du den **Händler** in der Garage oder in der Startaufstellung. Die Probefahrt verändert weder deine Auswahl noch deine Bestzeit. Mit **Auswählen** übernimmst du das Auto für Rennen und Zeitfahren.
 
@@ -281,7 +323,7 @@ In der Startaufstellung kommst du mit **B** oder **Esc** zurück in die Garage. 
 | Pause und Optionen | Esc oder P | Menü |
 | Ton umschalten | M | View |
 
-Gekaufte Fahrzeuge, Guthaben, Teilelager, Setups, Fahrzeugwahl, Lack, Optionen, Rennstatistik, Lizenzfortschritt und Bestzeiten liegen im lokalen Browserspeicher. Online- und Offline-Version speichern diese Daten getrennt. Wenn du bereits gespielt hast, behalte das Browserprofil und möglichst den Dateipfad bei. Je nach Browser kann ein neuer Speicherort einen eigenen Spielstand bekommen.
+Gekaufte Fahrzeuge, Guthaben, Teilelager, Setups, Fahrzeugwahl, Lack, Optionen, Rennstatistik, Karrieresterne, Zwischenstände, Lizenzfortschritt und Bestzeiten liegen im lokalen Browserspeicher. Online- und Offline-Version speichern diese Daten getrennt. Wenn du bereits gespielt hast, behalte das Browserprofil und möglichst den Dateipfad bei. Je nach Browser kann ein neuer Speicherort einen eigenen Spielstand bekommen.
 
 ## Aus dem Quellcode bauen
 
@@ -295,6 +337,7 @@ npm run verify
 ```
 
 - `npm test` prüft alle vier Strecken, die Menüeingaben, alle vier Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, die Pokalwertung, die Wiederaufnahme einer Serie, Preisautos und Sternboni.
 - [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.
@@ -309,6 +352,7 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | --- | --- |
 | [src](src/) | Spiellogik, Benutzeroberfläche, Händler, Fahrphysik und WebGL-Darstellung |
 | [src/tuning.js](src/tuning.js) und [src/buildCar.js](src/buildCar.js) | Teilekatalog, Käufe, Setups, Prämien und Berechnung der Fahrzeugdaten |
+| [src/career.js](src/career.js) und [src/careerMenu.js](src/careerMenu.js) | Rennkalender, Zulassung, Meisterschaften, Sterne und Preisautos |
 | [src/licenses.js](src/licenses.js), [src/school.js](src/school.js) und [src/trainingTrack.js](src/trainingTrack.js) | Prüfungen, Bewertung, Fahrschule und temporäre 3D-Markierungen |
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6, V8 und R6 Biturbo |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
