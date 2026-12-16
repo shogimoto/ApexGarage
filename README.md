@@ -2,6 +2,8 @@
 
 **[Jetzt im Browser spielen →](https://shogimoto.github.io/ApexGarage/)**
 
+**Für die Entwicklung** · [Im Repository starten](AGENTS.md) · [Architektur](ARCHITECTURE.md) · [Strecken bauen](TRACK_GUIDE.md) · [Fahrzeuge bauen](VEHICLE_GUIDE.md) · [Stand und Planung](ROADMAP.md)
+
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
 ## Detroit Venom · Kompressor-V8 auf Silver Valley
