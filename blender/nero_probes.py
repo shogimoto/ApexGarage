@@ -5,7 +5,7 @@ from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 base=Path(__file__).resolve().parents[1]
-route={'CostaSol-Vmax':'vmax','PassoNero':'nero','NeoTokyo':'tokyo','SilverValley':'silver','RedCanyon':'canyon'}[Path(bpy.data.filepath).stem]
+route={'CostaSol-Vmax':'vmax','PassoNero':'nero','NeoTokyo':'tokyo','SilverValley':'silver','RedCanyon':'canyon','Schwarzwaldring':'wald'}[Path(bpy.data.filepath).stem]
 city=route=='tokyo'
 if route=='vmax':
     data=dict(step=4,track=[dict(x=0,y=0,z=192-j*4,a=0) for j in range(96)])

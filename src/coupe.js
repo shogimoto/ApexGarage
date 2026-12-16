@@ -68,10 +68,12 @@ export function setBodyColour(id,colour){
 import {unpack,loadModel,asset} from './models'
 import {dressAlps} from './alpine'
 import {dressSilver} from './silver'
+import {dressForest} from './forest'
 import {dressCanyon} from './canyon'
 import {dressTokyo} from './tokyo'
 let coast
 const worlds={
+ wald:{model:'schwarzwaldring',dress:dressForest},
  silver:{model:'silver-valley',dress:dressSilver},
  canyon:{model:'red-canyon',dress:dressCanyon},
  nero:{model:'passo-nero',dress:dressAlps},

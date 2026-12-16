@@ -2,19 +2,25 @@
 
 [Spiel starten](https://shogimoto.github.io/ApexGarage/) · [Projektregeln](AGENTS.md) · [Architektur](ARCHITECTURE.md) · [Strecken](TRACK_GUIDE.md) · [Fahrzeuge](VEHICLE_GUIDE.md)
 
-Red Canyon ist als fünfter Rundkurs in die Streckenauswahl integriert. Die [Offline-Fassung](dist/ApexGarage-CostaSol.zip) enthält den Kurs für freie Rennen, Zeitfahren und Probefahrten. Karriere und Fahrschule behalten ihre bisherigen Strecken.
+Der Schwarzwaldring ist als sechster Rundkurs in die Streckenauswahl integriert. Die [Offline-Fassung](dist/ApexGarage-CostaSol.zip) enthält den Kurs für freie Rennen, Zeitfahren und Probefahrten. Karriere und Fahrschule behalten ihre bisherigen Strecken.
 
 ## Bereits spielbar
 
 | Bereich | Bestand | Quelle |
 | --- | --- | --- |
-| Strecken | Costa Sol, Passo Nero, Neo Tokyo, Silver Valley und Red Canyon mit Höhenprofil und je drei Vorschaukameras. Die Vmax-Gerade ist eine eigene Händlerfahrt für den Veloce. | [Routen](src/physics.js) · [Kameras](src/courseView.js) |
+| Strecken | Costa Sol, Passo Nero, Neo Tokyo, Silver Valley, Red Canyon und Schwarzwaldring mit Höhenprofil und je drei Vorschaukameras. Die Vmax-Gerade ist eine eigene Händlerfahrt für den Veloce. | [Routen](src/physics.js) · [Kameras](src/courseView.js) |
 | Fuhrpark | Acht Fahrzeuge. Velora GT-S und Orsini 500 R gehören zur Startgarage. Sechs weitere Modelle sind über den Händler erhältlich. | [Fahrzeugübersicht](VEHICLE_GUIDE.md) · [Händler](src/dealer.js) |
 | Werkstatt | 45.000 Cr. Startguthaben, 30 Teile je Fahrzeug, drei Setups, Lackwahl und Probefahrten | [Katalog und Besitz](src/tuning.js) · [Garage](src/home.js) |
 | Fahren | Zeitfahren mit getrennten Bestzeiten für Serie und Tuning, Rennen gegen sieben KI-Fahrer, drei Schwierigkeitsgrade, Startampel und Rundenauswertung | [Rennen](src/race.js) · [Spielablauf](src/main.js) |
 | Fahrschule | 16 Prüfungen in B, A, I und S. Bronze, Silber und Gold, gestaffelte Prämien und orange-weiße Hütchen | [Prüfungen](src/licenses.js) · [Markierungen](src/trainingTrack.js) |
 | Karriere | Fünf Stufen, 20 Veranstaltungen, 29 Läufe, fünf Pokale und maximal 60 Sterne. Preisautos sind Falken S92 und Kairo R34-X. | [Kalender und Regeln](src/career.js) |
 | Auslieferung | Einzelne Offline-HTML, Spiel-ZIP, 22 bearbeitbare Blender-Szenen im Modellarchiv und eine Browserfassung über GitHub Pages | [Downloads](dist/) · [Veröffentlichung](ARCHITECTURE.md#spielversion-veröffentlichen) |
+
+## Schwarzwaldring · Erprobung
+
+- [Fahrlinie](src/physics.js) · `wald` umfasst 6.800 m, 32 Kurven und 185 m Höhenunterschied. Die kurzen Bodenwellen ändern die Radlast auch auf Rampen mit gleichmäßigem Gefälle.
+- [Szene](blender/Schwarzwaldring.blend) · Der [Generator](blender/schwarzwaldring.py) setzt die Tannen, drei Tribünen, das Fachwerkhaus der Rennleitung, die Leitplanken und die Abschnittstafeln. [forest.js](src/forest.js) und [lighting.js](src/lighting.js) zeichnen die Waldoberfläche und den Bodennebel.
+- **Nächste Fahrtests** · Mit einem physischen Controller das Einlenken hinter der Tannenhöhe und das Anbremsen der Zielkehre im Frühnebel prüfen. Auf schwächeren Grafikkarten die Bildrate mit Rückspiegel und Kantenglättung vergleichen.
 
 ## Red Canyon · Erprobung
 

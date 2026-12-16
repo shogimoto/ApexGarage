@@ -17,7 +17,7 @@ import {showFirs} from './alpine'
 import {showScrub} from './canyon'
 export function light(c,race,choice,pixelBudget){
  illuminate(scene,c,race,choice,pixelBudget)
- if(course.id==='nero'||course.id==='silver')showFirs(c,pixelBudget)
+ if(course.id==='nero'||course.id==='silver'||course.id==='wald')showFirs(c,pixelBudget)
  else if(course.id==='costa')showTufts(c,pixelBudget)
  else if(course.id==='canyon')showScrub(c,pixelBudget)
 }

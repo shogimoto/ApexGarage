@@ -5,6 +5,7 @@ import {at,course,length,step,clamp,sin,cos,mix,wrap} from './physics'
 export const weather={
   daySun:{value:new T.Vector3()},skyTop:{value:new T.Color()},horizon:{value:new T.Color()},
   sunlight:{value:new T.Color()},dusk:{value:0},elapsed:{value:0},skyNoise:{value:null},
+  forest:{value:0},mist:{value:new T.Vector3()},
   city:{value:0},canyon:{value:0},silver:{value:0},alpine:{value:0},fullLap:{value:length},pitchM:{value:step},
   probes:{value:null},lamp:{value:new T.Vector4()},forward:{value:new T.Vector4()}
 }
@@ -39,11 +40,16 @@ export function illuminate(scene,c,race,choice,pixelBudget=2211840){
   shadowBudget(pixelBudget)
   // Race time advances only when driving. A time trial has a repeating daylight cycle.
   const phase=race.trial?.5-.5*cos(race.time*Math.PI/210):clamp(race.time/(race.laps*87),0,1)
+  // The valley fills with cold air overnight. On dynamic laps, fog
+  // burns off during the first quarter of the daylight cycle.
+  const dawn=weather.forest.value*(choice===3?1:choice===0?1-ease(phase*4):0)
+  weather.mist.value.set(dawn,c.y,race.time)
   const t=choice===0?phase:choice===1?-.53:choice===2?.76:1
   const warm=ease((t+.04)/1.04),late=ease((t-.53)/.47)
   const desert=weather.canyon.value
   const elev=mix(.684,desert ? .118 : .176,t),az=mix(1.038,desert ? .053 : .386,t),dir=weather.daySun.value
-  dir.set(-sin(az)*cos(elev),sin(elev),-cos(az)*cos(elev))
+  const angle=mix(az,1.96,dawn),altitude=mix(elev,.24,dawn)
+  dir.set(-sin(angle)*cos(altitude),sin(altitude),-cos(angle)*cos(altitude))
   // Snap the shadow projection in light space to keep long straight edges stable.
   const focus=sun.target.position.set(c.x+sin(c.yaw)*12,c.y,c.z-cos(c.yaw)*12)
   right.crossVectors(up,dir).normalize();vertical.crossVectors(dir,right)
@@ -66,6 +72,19 @@ export function illuminate(scene,c,race,choice,pixelBudget=2211840){
   weather.elapsed.value=race.time
   weather.sunlight.value.copy(sun.color)
   weather.dusk.value=warm
+  if(weather.forest.value){
+    scene.fog.density=.00144+.00186*dawn
+    tint(hemi.groundColor,0x829771,0x81706b,warm)
+    hemi.intensity=1.64-.48*late
+    if(dawn>0){
+      scene.fog.color.lerp(sunset.setHex(0xc8d7dc),dawn)
+      weather.horizon.value.lerp(sunset.setHex(0xffdfae).convertLinearToSRGB(),dawn)
+      weather.skyTop.value.lerp(sunset.setHex(0x447897).convertLinearToSRGB(),dawn)
+      sun.color.lerp(sunset.setHex(0xffd69a),dawn)
+      weather.sunlight.value.copy(sun.color)
+      hemi.color.lerp(sunset.setHex(0xb7d2ef),dawn)
+    }
+  }
   if(desert){
     tint(weather.horizon.value,0xffedcf,0xff9154,warm).convertLinearToSRGB()
     tint(weather.skyTop.value,0x155097,0x46377d,warm).convertLinearToSRGB()
@@ -156,6 +175,7 @@ export function selectLighting(){
   const capture=captures.get(course.id)
   weather.probes.value=capture.env
   weather.silver.value=+(course.id==='silver')
+  weather.forest.value=+(course.id==='wald')
   weather.canyon.value=+(course.id==='canyon')
   weather.alpine.value=+(course.id==='nero'||course.id==='silver')
   weather.city.value=+(course.id==='tokyo')
@@ -229,9 +249,9 @@ const minato=courses.find(c=>c.id==='tokyo')
 const bore=minato.tunnels[0]
 const limits=[bore.start,bore.end].map(s=>minato.track[Math.round(s/minato.step)].z.toFixed(3))
 const galleryCode=`
-uniform float alpine,silver;
+uniform float alpine,silver,forest;
 vec3 gallery(vec3 p){
-  if(canyon>.5)return vec3(0.);
+  if(canyon+forest>.5)return vec3(0.);
   if(city>.5){
     float s=p.z-${limits[1]};
     float inside=smoothstep(-2.,5.,min(s,${limits[0]}-p.z))*(1.-smoothstep(10.3,14.,abs(p.x-486.)));
@@ -272,6 +292,23 @@ vec3 beams(vec3 p){
   return vec3(.205,.245,.31)*beam*lamp.w;
 }
 `
+// Integrate a shallow layer of mist between the camera and a surface.
+// It collects in the valleys and thins above the road and in the treetops.
+export function groundMist(shader){
+  shader.uniforms.mist=weather.mist
+  shader.fragmentShader='uniform vec3 mist;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  if(mist.x>0.){
+    vec3 p=scenePoint;
+    float veil=.5+.24*sin(.041*p.x+.021*p.z+.19*mist.z)+.21*cos(.065*p.z-.12*mist.z);
+    float height=mix(cameraPosition.y,p.y,.71)-mist.y;
+    float bank=(1.-smoothstep(.6,6.+4.*veil,height))*(.45+.55*veil);
+    float depth=max(0.,distance(cameraPosition,p)-9.);
+    float valley=1.-.8*smoothstep(35.,160.,p.y);
+    float amount=.86*mist.x*valley*bank*(1.-exp(-depth*.013));
+    outgoingLight=mix(outgoingLight,vec3(.58,.68,.73),amount);
+  }
+  #include <opaque_fragment>`)
+}
 function inject(shader,code,finish){
   Object.assign(shader.uniforms,weather)
   shader.vertexShader='varying vec3 scenePoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
@@ -282,6 +319,7 @@ function inject(shader,code,finish){
   ${galleryCode}`).replace('#include <opaque_fragment>',`
   ${finish}
   #include <opaque_fragment>`)
+  groundMist(shader)
 }
 export function finishMaterial(color,gloss,ref,stripe=0,band=0x141820){
   const mat=new T.MeshLambertMaterial({color,side:T.DoubleSide})

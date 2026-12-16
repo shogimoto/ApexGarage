@@ -1,4 +1,4 @@
-# APEX GARAGE · Costa Sol, Passo Nero, Neo Tokyo, Silver Valley & Red Canyon
+# APEX GARAGE · Costa Sol, Passo Nero, Neo Tokyo, Silver Valley, Red Canyon & Schwarzwaldring
 
 **[Jetzt im Browser spielen →](https://shogimoto.github.io/ApexGarage/)**
 
@@ -6,11 +6,23 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Schwarzwaldring · Deutschland
+
+**6,80 km · 32 Kurven · 185 m Höhenunterschied · ★★★★★**
+
+Gehe in der **Streckenauswahl** von Costa Sol mit **LB** oder **←** einmal nach links. **Y** oder **F** wechselt zwischen Startgerade, Tannenhöhe und Hochwald. Mit **A** oder **Enter** übernimmst du den Kurs für freie Rennen, Zeitfahren und Probefahrten.
+
+![Die Straße verschwindet hinter der Kuppe im Frühnebel.](docs/screenshots/Schwarzwaldring-Nebel.jpg)
+
+Wähle unter **Lichtstimmung** den **Frühmorgen** für tief stehende Sonne und Bodennebel. Bei **Dynamisch** lichtet sich der Nebel mit der Zeit. Mit **L** wechselst du während der Fahrt das Licht.
+
+[Spiel herunterladen](dist/ApexGarage-CostaSol.zip?raw=true) · [Eine Runde auf dem Schwarzwaldring](#eine-runde-auf-dem-schwarzwaldring) · [Blender-Szene](blender/Schwarzwaldring.blend?raw=true)
+
 ## Red Canyon · Utah, USA
 
 **4,80 km · 16 Kurven · 95 m Höhenunterschied · ★★★☆☆**
 
-Öffne die **Streckenauswahl** und gehe von Costa Sol mit **LB** oder **←** einmal nach links. Mit **Y** oder **F** siehst du die drei Ansichten. Bestätige mit **A** oder **Enter**. Du kannst direkt ein freies Rennen, ein Zeitfahren oder eine Probefahrt beim Händler starten.
+Öffne die **Streckenauswahl** und gehe von Costa Sol mit **LB** oder **←** zweimal nach links. Mit **Y** oder **F** siehst du die drei Ansichten. Bestätige mit **A** oder **Enter**. Du kannst direkt ein freies Rennen, ein Zeitfahren oder eine Probefahrt beim Händler starten.
 
 ![Die Sonne steht im ersten Felstor von Red Canyon. Die Karte links zeigt den Rundkurs.](docs/screenshots/RedCanyon-Auswahl.jpg)
 
@@ -244,7 +256,7 @@ Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.00
 
 ## Modelle in Blender öffnen
 
-[**Alle 22 Blender-Szenen herunterladen · ZIP (40,08 MiB)**](dist/ApexGarage-Blender.zip?raw=true)
+[**Alle 23 Blender-Szenen herunterladen · ZIP (47,52 MiB)**](dist/ApexGarage-Blender.zip?raw=true)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -260,7 +272,7 @@ Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer
 | [Venom-Teile.blend](blender/Venom-Teile.blend) | Steuergerät, Kompressor-Riemenscheibe, Ladeluftkühler, Langrohrkrümmer und Lamellensperre |
 | [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, orange-weißes Verkehrshütchen, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
 | [Garage.blend](blender/Garage.blend) | Box 01 mit Werkstatteinrichtung |
-| [CostaSol.blend](blender/CostaSol.blend), [PassoNero.blend](blender/PassoNero.blend), [NeoTokyo.blend](blender/NeoTokyo.blend), [SilverValley.blend](blender/SilverValley.blend), [RedCanyon.blend](blender/RedCanyon.blend) | Die fünf Strecken mit ihren Gebäuden und Landschaften |
+| [CostaSol.blend](blender/CostaSol.blend), [PassoNero.blend](blender/PassoNero.blend), [NeoTokyo.blend](blender/NeoTokyo.blend), [SilverValley.blend](blender/SilverValley.blend), [RedCanyon.blend](blender/RedCanyon.blend), [Schwarzwaldring.blend](blender/Schwarzwaldring.blend) | Die sechs Strecken mit ihren Gebäuden und Landschaften |
 
 ![Velora GT-S mit Anbauteilen und Schmiedefelgen](docs/screenshots/Velora-Anbauteile.jpg)
 
@@ -349,10 +361,20 @@ Abgeschlossene Rennen bringen je nach Strecke, Rundenanzahl, KI-Stärke und Plat
 | Neo Tokyo | 3,79 km | 28 m | Nachtkurs mit Neonreklamen, Shiosai-Brücke und 220 m langem Minato-Tunnel |
 | Silver Valley | 5,77 km | 94 m | Lange Startgerade, 200 m langer Echo-Rock-Tunnel und 456 m lange Hängebrücke |
 | Red Canyon | 4,80 km | 95 m | Drei Felstore, schnelle Gefällestrecke und eine enge doppelte Linkskurve |
+| Schwarzwaldring | 6,80 km | 185 m | 32 Kurven, Blindkuppen, Bodenwellen und Kompressionen im Tannenwald |
 
 ![Neo Tokyo in der Streckenauswahl](docs/screenshots/NeoTokyo-Auswahl.jpg)
 
-Das Spiel speichert die letzte Streckenwahl. Zeitfahrbestzeiten aus älteren Spielständen bleiben als Serienzeiten auf dem jeweiligen Kurs erhalten. Siege und Podestplätze zählen über alle fünf Kurse hinweg.
+Das Spiel speichert die letzte Streckenwahl. Zeitfahrbestzeiten aus älteren Spielständen bleiben als Serienzeiten auf dem jeweiligen Kurs erhalten. Siege und Podestplätze zählen über alle sechs Kurse hinweg.
+
+### Eine Runde auf dem Schwarzwaldring
+
+1. **Start bis Sägewerk** · Hinter dem Zielbogen geht es bergauf. Die dritte Kurve zieht auf der Kuppe nach links. Bremse vor der Kuppe, solange die Reifen noch voll belastet sind. Nach dem schnellen Rechtsbogen am Hang wird Kurve 7 deutlich enger.
+2. **Mühlbach bis Hochwald** · Nimm Schwung aus den vier Linkskurven mit. Hinter Mühlbach geht es in drei Rechtsbögen zum höchsten Abschnitt auf 185 m. An der Tribüne beginnt die blinde Abfahrt.
+3. **Höllenstich und Kessel** · Im Gefälle vor Kurve 19 verlängert sich der Bremsweg. Die nächste lange Linkskombination führt in die Kompression am Kessel. Lass Platz für den schnellen Wechsel nach rechts und zurück nach links.
+4. **Hofsteige und Zielkehre** · Bleib im letzten Gefälle rechts für die Linkskurven 30 und 31. Vor der engen Zielkehre wechselst du nach links. Wenn du die Uhr der Rennleitung siehst, kannst du die Lenkung zur Zielgeraden öffnen.
+
+![Tribünen und Rennleitung an der Startgeraden des Schwarzwaldrings](docs/screenshots/Schwarzwaldring-Start.jpg)
 
 ### Eine Runde in Red Canyon
 
@@ -435,9 +457,9 @@ Das Spiel wählt zunächst **MSAA**, bei fehlender Unterstützung **FXAA**. Mit 
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (28,53 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (33,79 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
 
-Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle fünf Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
+Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle sechs Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
 ![Probefahrt im Orsini 500 R auf der Startgeraden von Costa Sol](docs/screenshots/CostaSol-Testfahrt.jpg)
 
@@ -497,7 +519,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle fünf Strecken, die Menüeingaben, alle acht Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle sechs Strecken, die Menüeingaben, alle acht Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, die Pokalwertung, die Wiederaufnahme einer Serie, Preisautos und Sternboni.
 - [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
@@ -631,6 +653,15 @@ Mit `blender -b --factory-startup --python-exit-code 1 -P blender/tuning.py` erz
 [garage.py](blender/garage.py) erzeugt die ursprüngliche Szene mit Blender 4.3.2 neu. Der Befehl `blender -b --factory-startup --python-exit-code 1 -P blender/garage.py` überschreibt die beiden Garagendateien. Sichere eigene Änderungen vorher. Für die Beschriftung nutzt das Skript unter Linux DejaVu Sans Bold, sofern installiert.
 
 Die Fahrzeugkamera lässt sich um 360 Grad drehen. Der Boden spiegelt die aktuelle Szene über eine zweite Kamera. Für Lack und Glas erzeugt das Spiel beim Laden ein Umgebungspanorama aus der Garage. Bei ruhender Kamera muss die Ansicht nur nach Änderungen neu gezeichnet werden.
+
+### Schwarzwaldring in Blender bearbeiten
+
+[schwarzwaldring.py](blender/schwarzwaldring.py) liest die Fahrlinie mit `node tools/route.cjs wald`. Die Bodenwellen sind bereits in den Höhenwerten enthalten. Die verknüpften Tannen in der [Szene](blender/Schwarzwaldring.blend) liefern Position, Höhe und Ausrichtung für die Baumkronen im Spiel. Sichere manuelle Änderungen vor dem Neuerzeugen.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/schwarzwaldring.py
+blender -b blender/Schwarzwaldring.blend --python-exit-code 1 -P blender/nero_probes.py
+```
 
 ### Red Canyon in Blender bearbeiten
 

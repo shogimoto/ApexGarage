@@ -23,8 +23,9 @@ test('Portale blenden kontinuierlich ein und aus, offene Strecken bleiben trocke
   }
   assert.equal(acoustics(coast,1450,0),null)
   assert.equal(acoustics(alps,720,0),null)
-  const canyon=data.exports.courses.find(c=>c.id==='canyon')
-  for(let s=0;s<canyon.length;s+=canyon.step)assert.equal(acoustics(canyon,s,0),null)
+  for(const route of data.exports.courses.filter(c=>!c.tunnels.length)){
+    for(let s=0;s<route.length;s+=route.step)assert.equal(acoustics(route,s,0),null)
+  }
 })
 
 test('Seitlicher Versatz ändert Laufzeit und Pegel der Wandreflexionen', () => {

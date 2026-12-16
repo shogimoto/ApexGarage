@@ -251,7 +251,27 @@ test('Red Canyon · Fahrbahnbreite, Lap-UVs, Felstore, Boxenschild und Panoramen
   }
   for(let i=0;i<route.N;i+=100)geometry(world,'Rail_'+String(i).padStart(4,'0'))
   geometry(await load('Garage','Garage'),'Canyon_sign_Ink')
-  const {position,uv}=geometry(world,'Canyon_Asphalt').attributes
+  checkRoad(world,'Canyon_Asphalt',route)
+})
+
+test('Schwarzwaldring · Fahrbahn, Leitplanken, Tribünen, Wald und Boxenschild',async()=>{
+  const {execFileSync}=require('node:child_process')
+  const route=JSON.parse(execFileSync(process.execPath,['tools/route.cjs','wald']))
+  const world=await load('Schwarzwaldring','Schwarzwaldring')
+  checkRoad(world,'Wald_Asphalt',route)
+  for(const name of ['Wald_Kerbs','Schwarzwaldring','Zeitnahme','Uhrenhaus','Streckenabschnitte','Bremsmarken','Waldgrund']){
+    assert.ok(geometry(world,name).attributes.color)
+  }
+  geometry(await load('Garage','Garage'),'Wald_sign_Ink')
+  for(let i=0;i<route.N;i+=96)geometry(world,'Armco_'+String(i).padStart(4,'0'))
+  assert.equal(world.children.filter(o=>o.name.startsWith('Tribüne_')).length,3)
+  const trees=world.children.filter(o=>o.material.name==='Firs')
+  assert.ok(trees.length>12000)
+  assert.equal(new Set(trees.map(o=>o.geometry)).size,3)
+})
+
+function checkRoad(world,name,route){
+  const {position,uv}=geometry(world,name).attributes
   const samples=new Set()
   for(let i=0;i<position.count;i++){
     const u=uv.getX(i),v=uv.getY(i),j=Math.round(v*route.N)
@@ -262,8 +282,8 @@ test('Red Canyon · Fahrbahnbreite, Lap-UVs, Felstore, Boxenschild und Panoramen
     samples.add(3*j+2*u)
   }
   assert.equal(samples.size,3*(route.N+1))
-  assert.equal(fs.statSync('assets/canyon-probes.bin').size,192*96*48*4)
-})
+  assert.equal(fs.statSync('assets/'+route.id+'-probes.bin').size,192*96*48*4)
+}
 
 test('Red Canyon · geschlossene Felsen, korrekte Flächenrichtung und Bodenkontakt der Fundamente',async()=>{
   const {Vector3,Ray,Triangle}=await import('three')

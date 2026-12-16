@@ -104,7 +104,8 @@ test('Zurücksetzen und Rückwärtsfahrt zählen keine zusätzliche Runde', () =
 
 for (const [id,name,metres,height,tunnels] of [
   ['nero','Passo Nero',4234,145,2], ['tokyo','Neo Tokyo',3793,28,1],
-  ['silver','Silver Valley',5774,94,1], ['canyon','Red Canyon',4800,95,0]
+  ['silver','Silver Valley',5774,94,1], ['canyon','Red Canyon',4800,95,0],
+  ['wald','Schwarzwaldring',6800,185,0]
 ]) test(name+' · Höhenprofil, acht Fahrzeuge, Tunnel und Wechsel zurück', () => {
   const coast=sim.length
   sim.useCourse(id)
@@ -343,7 +344,7 @@ test('Veloce · V10, Sprintzeiten, siebter Gang und Luftbremse auf der Küstenbr
  }finally{
   sim.useCourse('costa');sim.prepare(true)
   assert.equal(sim.race.sprint,null)
-  assert.equal(sim.courses.length,5)
+  assert.equal(sim.courses.length,6)
  }
 })
 
@@ -417,10 +418,12 @@ test('Venom · abruptes Lupfen in der Kurve verstärkt die Gierbewegung',()=>{
  }finally{Object.assign(cfg,previous);sim.useCourse('costa')}
 })
 
-test('Red Canyon · 16 Kurven, zwei Vollgaspassagen und eine ebene Startaufstellung',()=>{
-  const route=sim.courses.find(c=>c.id==='canyon')
-  assert.equal(route.difficulty,3)
-  assert.equal(route.turns,16)
+for(const [id,count,stars] of [['canyon',16,3],['wald',32,5]]){
+ const routeName=id==='wald'?'Schwarzwaldring':'Red Canyon'
+ test(routeName+' · '+count+' Kurven, Schwierigkeit und ebene Startaufstellung',()=>{
+  const route=sim.courses.find(c=>c.id===id)
+  assert.equal(route.difficulty,stars)
+  assert.equal(route.turns,count)
   const {track,step,N}=route
   let turns=0,previous=0
   for(let i=0;i<N;i++){
@@ -430,10 +433,23 @@ test('Red Canyon · 16 Kurven, zwei Vollgaspassagen und eine ebene Startaufstell
     const direction=Math.abs(delta)>.06?Math.sign(delta):0
     if(direction&&direction!==previous)turns++
     previous=direction
-    if(s<440||s>4620||(s>2500&&s<2970))assert.ok(Math.abs(delta)<.001)
+    if(s<50||s>route.length-50||id==='canyon'&&(s<440||s>4620||s>2500&&s<2970))assert.ok(Math.abs(delta)<.001)
     if(s<50||s>route.length-50)assert.equal(track[i].y,0)
   }
   assert.equal(turns,route.turns)
+ })
+}
+
+test('Schwarzwaldring · Blindkuppe, Kompression, Bodenwellen und Gefälle',()=>{
+  const {track,step}=sim.courses.find(c=>c.id==='wald')
+  const segment=(a,b)=>track.slice(Math.round(a/step),Math.round(b/step))
+  assert.equal(Math.min(...track.map(p=>p.y)),0)
+  assert.ok(segment(540,665).some(p=>p.bend<-.0017))
+  assert.ok(segment(4830,5000).some(p=>p.bend>.0017))
+  assert.ok(segment(3450,4000).some(p=>p.grade<-.13))
+  // Auf der gleichmäßig ansteigenden Rampe verändert die Oberfläche die Radlast.
+  const ramp=segment(1040,1370)
+  assert.ok(ramp.some(p=>p.bend>.001)&&ramp.some(p=>p.bend<-.001))
 })
 
 test('Red Canyon · Sand nur an fahrenden Rädern auf dem Seitenstreifen',()=>{

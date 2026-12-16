@@ -25,7 +25,7 @@ const laneExpression=greenSectors.map(([a,b])=>'band(sLap-'+(a+b)/2+'.,'+(b-a)/2
 export const shoulderPlanting=`
  float sLap=r.y;
  float edgeWidth=max(.016,fw.y);
- float openSection=alpine+city+canyon>.5 ? 0. : clamp(${laneExpression},0.,1.);
+ float openSection=forest>.5 ? 1. : alpine+city+canyon>.5 ? 0. : clamp(${laneExpression},0.,1.);
  float ragged=.041*mottle+.026*chips.r;
  float grassStrip=smoothstep(8.156-fw.x,8.178+fw.x,d+ragged)*openSection;
  float bare=max(1.-smoothstep(8.15,8.38,d+ragged),smoothstep(10.13,10.43,d+ragged));

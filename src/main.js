@@ -205,6 +205,7 @@ function toGarage(){
 function applyCourse(id){
  selectWorld(id)
  const labels=id==='tokyo'?['Dynamisch','Blaue Stunde','Violette Nacht','Mitternacht']:['Dynamisch','Mittag','Abendsonne','Dämmerung']
+ if(id==='wald')labels[3]='Frühmorgen'
  if(id==='canyon')labels[3]='Sonnenuntergang'
  labels.forEach((s,i)=>lightChoice.options[i].textContent=s)
  selectRecords()

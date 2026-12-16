@@ -73,14 +73,15 @@ export const {sin,cos,abs,min,max,sign,PI,sqrt,exp,atan2}=Math, clamp=(x,a,b)=>m
 // Coordinates in metres, road tangent faces -Z at the start
 // Horizontal centreline. Use plan metres to design the climbs independently
 // of the bend radii, then resample by true 3D travel distance.
-function layout(info,plan,hills){
+function layout(info,plan,hills,surface){
   const curve=new T.CatmullRomCurve3(plan.map(([x,z])=>new T.Vector3(x,0,z)),true)
   curve.arcLengthDivisions=6000
   const planLength=curve.getLength()
   // Plan metres, height above the grid and length of the vertical easements.
   // Integrate a smoothstep gradient at each end. Grade and curvature are
   // continuous even where the car reaches a crest or the bottom of a dip.
-  function elevation(x){
+  function elevation(x){return profile(x)+(surface?surface(x):0)}
+  function profile(x){
    if(x<=hills[0][0])return 0
    for(let i=1;i<hills.length;i++){
      const [end,y,ramp]=hills[i]
@@ -123,6 +124,22 @@ const canyonCorners=[
  [1170,-142,91],[1170,665,105],[880,665,126],[680,155,69],
  [530,155,75],[414,460,142],[176,460,181],[0,318,156]
 ]
+const forestCorners=[
+ [0,-395,115],[230,-550,132],[230,-773,116],[64,-890,128],
+ [64,-1150,169],[290,-1360,156],[549,-1360,62],[549,-1180,54],
+ [363,-1030,77],[460,-800,127],[697,-800,128],[802,-980,180],
+ [802,-1280,87],[1040,-1450,82],[1180,-1310,55],[1020,-990,193],
+ [1070,-725,174],[1260,-530,80],[1260,-252,54],[1080,-252,71],
+ [928,-469,162],[670,-544,131],[530,-376,108],[640,-148,127],
+ [944,-98,117],[892,176,132],[1110,445,70],[870,630,74],
+ [645,508,165],[506,230,78],[283,230,61],[0,430,68]]
+
+// Shallow frost heaves form part of the actual road profile. Keep the
+// grid and the measured summit level and fade the undulations in smoothly.
+function forestSurface(x){
+ const t=clamp(min(x-165,6530-x,abs(x-3310)-82)/110,0,1)
+ return t*t*(3-2*t)*(.024*sin(x*.203)+.011*sin(x*.347))*(.63+.37*sin(x*.017))
+}
 function roundedPlan(corners,scale){
  const points=[[0,0]]
  for(const [i,[x,z,r]] of corners.entries()){
@@ -180,7 +197,14 @@ export const courses=[
   turns:canyonCorners.length,difficulty:3,tunnels:[]},
  roundedPlan(canyonCorners,.866708),
  [[260,0,0],[810,32,115],[1150,18,98],[2050,95,170],[2230,95,70],
-  [2910,39,156],[3310,54,102],[3870,12,126],[4160,23,97],[4570,0,136]])
+  [2910,39,156],[3310,54,102],[3870,12,126],[4160,23,97],[4570,0,136]]),
+ layout({id:'wald',name:'Schwarzwaldring',region:'Schwarzwald · Deutschland',rise:185,straightSpeed:61,
+  turns:forestCorners.length,difficulty:5,tunnels:[]},
+ roundedPlan(forestCorners,.796469),
+ [[145,0,0],[650,40,93],[904,26,74],[1500,91,116],[1780,74,73],
+  [2350,131,102],[2580,115,74],[3240,185,118],[3380,185,62],
+  [4010,112,113],[4270,128,71],[4900,59,101],[5180,82,84],
+  [5670,25,109],[6030,48,93],[6570,0,120]],forestSurface)
 ]
 // The dealer's straight has no lap, unlock or best-time record. Only
 // regular circuits belong to the garage selector and the save format.

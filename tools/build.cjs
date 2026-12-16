@@ -41,6 +41,8 @@ function build() {
     TOKYOPROBES: compressed(read('assets/tokyo-probes.bin')),
     SILVER: model(pack(read('assets/models/SilverValley.glb'))),
     SILVERPROBES: compressed(read('assets/silver-probes.bin')),
+    WALD: model(pack(read('assets/models/Schwarzwaldring.glb'))),
+    WALDPROBES: compressed(read('assets/wald-probes.bin')),
     CANYON: model(pack(read('assets/models/RedCanyon.glb'))),
     CANYONPROBES: compressed(read('assets/canyon-probes.bin')),
     NERO: model(pack(read('assets/models/PassoNero.glb'))),

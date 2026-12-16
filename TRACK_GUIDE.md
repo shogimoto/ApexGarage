@@ -15,12 +15,13 @@ Als durchgängiges Beispiel dient **Silver Valley**. Für eine weitere Strecke w
 | Neo Tokyo · `tokyo` | 3.793 m | 28 m | [Blender](blender/neo_tokyo.py) und [Stadtdarstellung](src/tokyo.js) für Nacht, nasse Straße, Schilder und Minato-Tunnel |
 | Silver Valley · `silver` | 5.774 m | 94 m | [Blender](blender/silver_valley.py) und [Landschaft](src/silver.js) für eine nachgeladene Tagesstrecke mit Brücke und Tunnel |
 | Red Canyon · `canyon` | 4.800 m | 95 m | [Blender](blender/red_canyon.py) und [Wüstenmaterialien](src/canyon.js) für offene Felstore, Hitzeflimmern und Sand am Straßenrand |
+| Schwarzwaldring · `wald` | 6.800 m | 185 m | [Blender](blender/schwarzwaldring.py) und [Wald](src/forest.js) für Kuppen, Bodenwellen und Frühnebel |
 
 `vmax` ist eine gesonderte, fortlaufend versetzte Gerade für den Veloce. Sie liegt als `runway` außerhalb von `courses`. Sie hat keine Rennrunden und keinen Platz in der Streckenauswahl. Costa Sol bleibt am Anfang von `courses`, da `loadBlender()` seine Panoramen an `courses[0]` bindet.
 
 ## 2. Layout, Höhe und Startbereich
 
-Ergänze in `courses` einen Aufruf von `layout(info, plan, hills)`. Verwende eine dauerhafte, eindeutige ID. Sie wird auch Teil der gespeicherten Bestzeiten.
+Ergänze in `courses` einen Aufruf von `layout(info, plan, hills, surface)`. Verwende eine dauerhafte, eindeutige ID. Sie wird auch Teil der gespeicherten Bestzeiten.
 
 - **`info`** enthält `id`, `name`, `region`, `rise` und `tunnels`. Verwende für einen offenen Kurs `tunnels: []`. Optional steuern `grip` und `wet` die Fahrbedingungen. `straightSpeed` ist die Grundgeschwindigkeit der KI auf Geraden in m/s vor Anwendung der Fahrerstärke.
 - **`plan`** enthält in Fahrtrichtung geordnete Paare `[x, z]` in Metern. Die geschlossene Catmull-Rom-Kurve verbindet letzten und ersten Punkt selbst. Die bisherigen Kurse starten bei `[0, 0]` und führen zunächst in Richtung −Z. Positive Querabstände `d` liegen rechts.
@@ -29,6 +30,8 @@ Ergänze in `courses` einen Aufruf von `layout(info, plan, hills)`. Verwende ein
 - **`at(s, d, h)`** liefert die Straßenposition mit seitlichem und vertikalem Versatz. `locate(x, z, near)` ermittelt die Lage zur Straße in der XZ-Ebene. Bei Überführungen mit zwei Fahrbahnen übereinander ist die Höhe kein Auswahlkriterium. Prüfe dort besonders Rücksetzung, Kamera und Wechsel zwischen benachbarten Abschnitten.
 
 **Red Canyon** verwendet `roundedPlan(canyonCorners, scale)`. Jedes Tripel beschreibt mit X, Z und Radius eine Kurve am Schnittpunkt zweier Geraden. Die Skalierung gilt sowohl für die Koordinaten als auch für die Radien. Nach einer Änderung die räumliche Länge messen und die Positionen von Felstoren, Gebäuden und Kameras abgleichen. Der Generator erkennt die 16 Kurven aus der gemittelten Richtungsänderung. Seine Markierungen und die Tests hängen von dieser Linienführung ab.
+
+**Schwarzwaldring** verwendet ebenfalls `roundedPlan`. Die optionale vierte Eingabe von `layout` ist eine Funktion der horizontalen Planstrecke. `forestSurface` addiert kurze Bodenwellen vor der Berechnung von Bogenlänge, Steigung und Krümmung. Sie klingt an Start, Ziel und Hochfläche aus. Nach Änderungen Höhenextrema und räumliche Länge erneut messen und die Standorte der Tribünen prüfen.
 
 Halte die Startgerade auch **vor** `s = 0` frei. [race.js](src/race.js) setzt acht Startplätze bei `s = 22,45 − 10 × Fahrer-ID` und abwechselnd `d = ±3,12 m`. Der letzte Platz liegt bei −47,55 m. Die Zeitmesslinie liegt bei **31 m**. Der Asphalt-Shader in [pavement.js](src/pavement.js), die Markierung in [courseView.js](src/courseView.js) und der Startbogen in Blender verwenden diesen Wert ebenfalls.
 

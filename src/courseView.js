@@ -8,6 +8,7 @@ import {selectWorld,gridVisible,garage} from './coupe'
 const eye=new T.PerspectiveCamera(54,1,.2,3500)
 // Static camera tour. Draw the actual Blender landscape, with no simulation or AI ticks.
 const vistas={
+ wald:[[-99,-2.2,4.2,13,9,5.1],[598,-5,2.4,672,0,3.6],[3348,-8,36,3470,4,0]],
  canyon:[[250,-4,3.8,346,0,10],[60,-3,3,111,18,5],[2450,9,38,2690,-15,4]],
  costa:[[8,-4,4,86,0,1],[564,8,9,637,1,1],[1410,-10,11,1480,4,1]],
  tokyo:[[-16,-3.3,2.4,86,0,4.7],[1455,-3,4,1622,0,12],[2430,1,1.8,2491,0,3.8]],
@@ -39,7 +40,8 @@ export function previewCourse(route,index){
   eye.projectionMatrix.elements[8]=portrait?0:-.29
   eye.projectionMatrix.elements[9]=portrait?-.46:-.05
   eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
-  light({...p,s,yaw:p.a,steer:0,brake:0},{time:0,laps:1},route.id==='canyon'&&index===0?3:0,2211840)
+  const preset=route.id==='wald'?[1,3,2][index]:route.id==='canyon'&&index===0?3:0
+  light({...p,s,yaw:p.a,steer:0,brake:0},{time:0,laps:1},preset,2211840)
   if(route.id==='tokyo')paintCity(eye,s,2211840)
   else {moveSky(eye);renderMain(scene,eye)}
  }finally{
