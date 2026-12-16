@@ -156,11 +156,17 @@ Innerhalb einer Klasse ist die Reihenfolge frei. Wenn du in allen vier Aufgaben 
 | Pause | Menü | Esc oder P |
 | Ergebnis schließen oder Fahrschule verlassen | B | Esc |
 
-Beim **Zielbremsen** beschleunigst du bis zur roten Markierung und hältst den Wagen in der grünen Fläche an. Im **Slalom** zeigen nummerierte Tore und eine gestrichelte Linie den Weg. Der Versuch endet, wenn du ein Tor verfehlst, über die Randsteine hinausfährst oder mehr als vier Meter zurücksetzt.
+In den Lizenzprüfungen zeigen **orange-weiße Hütchen** den Weg. Die Anzeige unter dem Fahrzeug nennt die Entfernung und bei jedem Tor die nächste Seite.
 
-![Slalom mit Toren in Silver Valley](docs/screenshots/Lizenz-Slalom.jpg)
+- [**B2 · Punktlandung**](https://shogimoto.github.io/ApexGarage/?lizenz=B2) und [**A2 · Bremsen bei Nässe**](https://shogimoto.github.io/ApexGarage/?lizenz=A2) haben am Bremspunkt je drei Hütchen links und rechts. Bremse dort kräftig. Halte zwischen den beiden Hütchenreihen vor der quer stehenden Abschlussreihe an.
+- Beim [**Slalom in Silver Valley**](https://shogimoto.github.io/ApexGarage/?lizenz=B4) liegt das erste Tor links, beim [**Nachtslalom in Neo Tokyo**](https://shogimoto.github.io/ApexGarage/?lizenz=I1) rechts. Fahre jeweils durch die Öffnung zwischen den beiden Hütchenpaaren.
+- Bei Aufgaben mit fliegender Zieldurchfahrt verengen sich die seitlichen Reihen leicht. Auf Höhe der doppelten Hütchen endet die Zeitmessung.
 
-![Markierungen beim Zielbremsen in Silver Valley](docs/screenshots/Lizenz-Bremsen.jpg)
+Der Versuch endet, wenn du ein Tor verfehlst, über die Randsteine hinausfährst oder mehr als vier Meter zurücksetzt.
+
+![Drei orange-weiße Hütchen je Seite zeigen den Bremspunkt in Silver Valley](docs/screenshots/Lizenz-Bremsen.jpg)
+
+[Haltezone in Silver Valley](docs/screenshots/Lizenz-Haltezone.jpg) · [Slalom bei Tag](docs/screenshots/Lizenz-Slalom.jpg) · [Nachtslalom in Neo Tokyo](docs/screenshots/Lizenz-Nachtslalom.jpg)
 
 Bronze bringt 600 Cr., Silber 1.000 Cr. und Gold 1.600 Cr. pro Prüfung. Bei einer besseren Medaille bekommst du die Differenz. Zusammen mit den vier einmaligen Lizenzboni kannst du **45.600 Cr.** verdienen. Beim Verlassen der Prüfung erhältst du dein eigenes Fahrzeug mit deinem Setup und deine bisherige Strecke zurück. Die Fahrschule speichert ihre Zeiten getrennt von deinen Renn- und Zeitfahrdaten.
 
@@ -194,7 +200,7 @@ Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.00
 
 ## Modelle in Blender öffnen
 
-[**Alle 19 Blender-Szenen herunterladen · ZIP (34,01 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
+[**Alle 19 Blender-Szenen herunterladen · ZIP (34,03 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -207,7 +213,7 @@ Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer
 | [CostaSol-Vmax.blend](blender/CostaSol-Vmax.blend) | Küstenbrücke mit Fahrbahn, Schrägseilen, Messportal und Leuchtturminsel |
 | [Anbauteile.blend](blender/Anbauteile.blend) | Modellspezifische Frontsplitter, Heckflügel, Diffusoren und Endrohre sowie gemeinsame Schmiedefelgen, Keramikbremsen und drei Reifensätze |
 | [Tuning.blend](blender/Tuning.blend), [Kairo-Teile.blend](blender/Kairo-Teile.blend) und [Akari-Teile.blend](blender/Akari-Teile.blend) | Einzelmodelle für die Werkstatt mit je fünf zusätzlichen Teilen für Kairo und Akari |
-| [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
+| [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, orange-weißes Verkehrshütchen, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
 | [Garage.blend](blender/Garage.blend) | Box 01 mit Werkstatteinrichtung |
 | [CostaSol.blend](blender/CostaSol.blend), [PassoNero.blend](blender/PassoNero.blend), [NeoTokyo.blend](blender/NeoTokyo.blend), [SilverValley.blend](blender/SilverValley.blend) | Die vier Strecken mit ihren Gebäuden und Landschaften |
 
@@ -362,7 +368,7 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (24,18 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (24,19 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -440,7 +446,7 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src](src/) | Spiellogik, Benutzeroberfläche, Händler, Fahrphysik und WebGL-Darstellung |
 | [src/tuning.js](src/tuning.js) und [src/buildCar.js](src/buildCar.js) | Teilekatalog, Käufe, Setups, Prämien und Berechnung der Fahrzeugdaten |
 | [src/career.js](src/career.js) und [src/careerMenu.js](src/careerMenu.js) | Rennkalender, Zulassung, Meisterschaften, Sterne und Preisautos |
-| [src/licenses.js](src/licenses.js), [src/school.js](src/school.js) und [src/trainingTrack.js](src/trainingTrack.js) | Prüfungen, Bewertung, Fahrschule und temporäre 3D-Markierungen |
+| [src/licenses.js](src/licenses.js), [src/school.js](src/school.js) und [src/trainingTrack.js](src/trainingTrack.js) | Prüfungen, Bewertung, Fahrschule und Positionen der Hütchen |
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für R4, V6, V8, V10, R6 Biturbo und Zweischeiben-Wankel |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
@@ -464,7 +470,7 @@ npm test
 npm run build
 ```
 
-[fitments.py](blender/fitments.py) übernimmt den Velora aus Costa Sol, trennt seinen Serienflügel ab und erzeugt `Velora.glb` und `Fitments.glb`. [trackside.py](blender/trackside.py) liest die Fahrer aus [race.js](src/race.js) und verwendet den separaten Velora für die Aufstellung. Der Export `Trackside.glb` enthält nur die benötigten Vorlagen und Kennzeichen. [showroom.py](blender/showroom.py) erzeugt `Showroom.glb`.
+[fitments.py](blender/fitments.py) übernimmt den Velora aus Costa Sol, trennt seinen Serienflügel ab und erzeugt `Velora.glb` und `Fitments.glb`. [trackside.py](blender/trackside.py) liest die Fahrer aus [race.js](src/race.js) und verwendet den separaten Velora für die Aufstellung. In der Sammlung `05 | Driving school` teilen sich Gummifuß, orangefarbener Kegel und weiße Streifen den Ursprung am Boden. Das Spiel lädt sie aus `Trackside.glb` und richtet jedes Hütchen an der Neigung der Strecke aus. [showroom.py](blender/showroom.py) erzeugt `Showroom.glb`.
 
 Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen sieben Fahrzeugen.
 

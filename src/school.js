@@ -180,7 +180,7 @@ export const school={
   let feedback=reason
   if(reason){
    if(reason==='Zeitlimit überschritten')feedback+=' · Bronze bis '+format(task.marks[0])
-   const tip=reason==='Zu früh angehalten'?'Bremse etwas später. Nutze das ganze Gas bis zur roten Linie.':
+   const tip=reason==='Zu früh angehalten'?'Bremse etwas später. Gib bis zu den drei Hütchen je Seite Vollgas.':
     reason==='Über die Haltezone hinaus'?'Bremse früher. Lass das Gas los und halte die Bremse ganz gedrückt.':task.tip
    feedback+='\n'+tip
   }else{
@@ -219,10 +219,12 @@ export const school={
   if(e.zone){
    if(d>=e.metres){step='Haltezone · '+metres(e.metres+e.zone-d);message='Bis zum Stillstand bremsen'}
    else if(braking){step='Jetzt bremsen!';message=(pad?'LT':'S')+' halten · Haltezone in '+metres(e.metres-d)}
-   else {step='Bremspunkt in '+metres(e.brake-d);message='In der grünen Zone anhalten'}
+   else {step='Bremspunkt in '+metres(e.brake-d);message='Zwischen den Hütchenreihen anhalten'}
   }
-  if(!started){message=step;step='Start mit '+(pad?'RT':'W')+' · '+e.title}
-  $('examGuide').classList.toggle('braking',!!braking)
+  if(!started){
+   message=g?step+' · '+(g.offset<0?'links':'rechts'):step
+   step='Start mit '+(pad?'RT':'W')+' · '+e.title
+  }
   $('examStep').textContent=step
   $('examInstruction').textContent=message
  }

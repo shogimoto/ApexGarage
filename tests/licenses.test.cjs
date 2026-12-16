@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 const {buildSync}=require('esbuild')
 const js=buildSync({stdin:{
-  contents:"export * from './physics';export * from './race';export * from './licenses'",
+  contents:"export * from './physics';export * from './race';export * from './licenses';export {coneLayout} from './trainingTrack'",
   resolveDir:path.resolve(__dirname,'../src')
 },bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const data={exports:{}}
@@ -118,4 +118,41 @@ for(const t of exams)test('Lizenz '+t.code+' · Gold mit Serienauto auf '+t.rout
   assert.equal(run.passed,t.gates.length)
   assert.equal(medal(t,run.done.ms),3)
   assert.deepEqual(sim.race.events,[])
+})
+
+test('Fahrschule · Hütchen kennzeichnen die gewerteten Tore und lassen das Ziel frei',()=>{
+ for(const t of exams){
+  const cones=sim.coneLayout(t)
+  assert.ok(cones.every(c=>c.metres>0&&Math.abs(c.offset)+.27<=8.15),t.code)
+  assert.equal(new Set(cones.map(c=>[c.metres,c.offset].join())).size,cones.length)
+  const offsets=s=>cones.filter(c=>c.metres===s).map(c=>c.offset).sort((a,b)=>a-b)
+  for(const g of t.gates){
+   const sides=offsets(g.metres)
+   assert.equal(sides.length,2)
+   assert.ok(Math.abs((sides[0]+sides[1])/2-g.offset)<1e-6)
+   assert.ok(Math.abs((sides[1]-sides[0])/2-g.width-1)<1e-6)
+  }
+  const exit=offsets(t.metres)
+  assert.equal(exit.length,4)
+  assert.ok(exit[1]<-5&&exit[2]>5)
+  if(!t.zone)assert.equal(Math.max(...cones.map(c=>c.metres)),t.metres)
+ }
+})
+
+test('Fahrschule · drei Hütchen pro Seite am Bremspunkt und zwei Reihen bis zum Ende der Haltezone',()=>{
+ const stops=exams.filter(t=>t.zone)
+ assert.deepEqual(stops.map(t=>t.code),['B2','A2'])
+ for(const t of stops){
+  const cones=sim.coneLayout(t),end=t.metres+t.zone
+  for(const side of [-1,1]){
+   const edge=cones.filter(c=>c.offset*side>5)
+   assert.equal(edge.filter(c=>c.metres===t.brake).length,3)
+   const row=edge.filter(c=>c.metres>=t.metres).map(c=>c.metres).sort((a,b)=>a-b)
+   assert.equal(row[0],t.metres)
+   assert.equal(row.at(-1),end)
+   assert.ok(row.every((s,i)=>!i||s-row[i-1]<=3.01))
+  }
+  assert.ok(cones.some(c=>c.metres===end&&c.offset===0))
+  assert.ok(cones.every(c=>Math.abs(c.offset)>5||c.metres===end))
+ }
 })

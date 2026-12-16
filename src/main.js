@@ -4,7 +4,7 @@ import {driverCamera} from './roadster'
 import {calendar,careerHud,careerResult} from './careerMenu'
 import {readCareer,countStars,finish} from './career'
 import {exams,classes,completed,readLicenses,createRun,assess,record} from './licenses'
-import {placeMarkers,clearMarkers,highlightGate} from './trainingTrack'
+import {placeMarkers,clearMarkers} from './trainingTrack'
 import {loadTrackside} from './models'
 import {loadGarage} from './garage3d'
 import {readWorkshop,installed,changeSetup,purchase,ownsCar,credits,prize,award} from './tuning'
@@ -38,7 +38,7 @@ function selectRecords(){
 const paints=blankCars(),stats={races:0,wins:0,podium:0}
 const navigate=createNavigator()
 import {renderViews,sizeMirror} from './mirrors'
-import {camera,renderer,light} from './scene'
+import {camera,renderer,light,scene} from './scene'
 import {root,updateCar,loadBlender,switchCar,setBodyColour,selectWorld,ensureWorld} from './coupe'
 import {at,length,car,tick,reset,cfg,clamp,sin,cos,min,max,abs,atan2,PI,damp,wrap,locate} from './physics'
 import {$,toast,hints,hud,clock,results,standings,rebuildMap} from './hud'
@@ -199,7 +199,7 @@ function resetExam(task=run.task){
  run=createRun(task)
  $('examResult').hidden=true
  restart(true,false)
- reset(task.start);highlightGate(0)
+ reset(task.start)
  Object.assign(race.me,{s:car.s,dist:0,next:Infinity})
  follow=car.yaw;lagPitch=car.grade
  $('toast').className=''
@@ -214,7 +214,7 @@ school.init({
   applyCourse(task.route.id)
   useVehicle(task.car,loan);switchCar(task.car);motorChanged()
   $('hud').hidden=false;cam=0;orbit=0;look=false
-  placeMarkers(task);resetExam(task)
+  placeMarkers(task,scene);resetExam(task)
  }
 })
 calendar.init({
@@ -610,9 +610,7 @@ function rumble(now){
 function simulate(h){
  simulateRace(h,input)
  if(run){
-   const before=run.passed
    const outcome=assess(run,race.me.dist,race.time,car)
-   if(run.passed!==before)highlightGate(run.passed)
    if(outcome){
     started=false;changed=true;keys.clear();$('hud').inert=true
     const score=record(licenses,run.task,outcome.reason?0:outcome.ms)

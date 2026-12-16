@@ -111,6 +111,41 @@ for i,(driver,color) in enumerate(names):
     add(board.obj('Board'+str(i),c,ink,origin))
     add(stripe.obj('Band'+str(i),c,paint,origin))
     add(text_mesh('Name'+str(i),short,c,paper,(.022,-2.303,.43),min(.395,.059*len(short)),.075,origin))
+# 90 cm traffic cone for the driving school. All three meshes share one
+# origin on the road so the simulator can instance each material in a batch.
+col=collection('05 | Driving school')
+stand=(1.68,-1.69,-.94)
+rubber=mat('Cone rubber','292932',0,.82)
+orange=mat('Traffic orange','ff5809',0,.43)
+sleeve=mat('Reflective white','fffdf4',0,.32)
+foot=Mesh()
+def footprint(half,z):
+    return [(u*(half-.048)+.048*cos(a),v*(half-.048)+.048*sin(a),z)
+        for k,(u,v) in enumerate([(1,1),(-1,1),(-1,-1),(1,-1)])
+        for a in seq(k*pi/2,(k+1)*pi/2,4)]
+foot.grid([footprint(r,z) for r,z in [(.256,0),(.266,.009),(.266,.045),(.254,.061)]],True,False)
+foot.face(footprint(.254,.061))
+foot.face(footprint(.256,0)[::-1])
+add(foot.obj('ConeFoot',col,rubber,location=stand))
+shell=Mesh();bands=Mesh()
+def ring(r,z):
+    return [(r*cos(a),r*sin(a),z) for a in seq(0,tau,28)[:-1]]
+def lathe(mesh,profile):
+    mesh.grid([ring(r,z) for r,z in profile],True)
+def taper(z):return .207-.205*(z-.10)
+lathe(shell,[(.226,.06),(.232,.067),(.232,.079),(.229,.083),(.216,.084),
+             (.209,.093),(.207,.1),(taper(.25),.25)])
+for z in [.25,.57]:
+    upper=z+.16
+    lathe(bands,[(taper(z),z),(taper(z)+.0018,z+.002),
+                 (taper(upper)+.002,upper-.002),(taper(upper),upper)])
+lathe(shell,[(taper(.41),.41),(taper(.57),.57)])
+# The mouth has a rolled lip and a recessed, hollow interior.
+lathe(shell,[(taper(.73),.73),(taper(.87),.87),(.052,.879),(.052,.892),
+             (.047,.9),(.036,.9),(.031,.892),(.031,.873),(.070,.683)])
+add(shell.obj('ConeBody',col,orange,location=stand))
+add(bands.obj('ConeBands',col,sleeve,location=stand))
+
 # The signal is at the file origin, 5.092 m over the start straight.
 view((4,-9,2),(.1,0,0),7.8)
 save('Rennbetrieb')

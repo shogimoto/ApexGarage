@@ -199,3 +199,26 @@ test('Veloce · beide Flügel, Aktuatoren und Fahrbahn stammen aus den Blender-S
  assert.equal(road.boundingBox.max.y,0)
  assert.equal(fs.statSync('assets/vmax-probes.bin').size,96*96*48*4)
 })
+
+test('Fahrschule · orange-weißes Hütchen mit zwei Bändern, Gummifuß und ohne Eigenleuchten',async()=>{
+ const grid=await load('Trackside','Rennbetrieb')
+ for(const name of ['ConeFoot','ConeBody','ConeBands']){
+  const g=geometry(grid,name)
+  g.computeBoundingBox()
+  const {color,emissive}=grid.getObjectByName(name).material
+  assert.equal(emissive.getHex(),0)
+  if(name==='ConeFoot'){
+   assert.equal(g.boundingBox.min.y,0)
+   assert.ok(color.r<.05)
+  }else if(name==='ConeBody'){
+   assert.ok(color.r>.9&&color.g>.05&&color.g<.25&&color.b<.02)
+   assert.ok(Math.abs(g.boundingBox.max.y-.9)<1e-6)
+  }else{
+   assert.ok(Math.min(color.r,color.g,color.b)>.85)
+   const y=g.attributes.position
+   const heights=Array.from({length:y.count},(_,i)=>y.getY(i))
+   assert.ok(heights.some(h=>h<.42)&&heights.some(h=>h>.56))
+   assert.ok(heights.every(h=>h<.42||h>.56))
+  }
+ }
+})
