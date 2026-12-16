@@ -31,6 +31,7 @@ export const shop={
  choose(index){
   model=wrap(index,vehicles.length);angle=2.31;changed=true
   const v=vehicles[model]
+  if(!$('dealerClass').textContent.startsWith('Testfahrt'))$('dealerClass').textContent=v.id==='briston'?'Roadster':'Sportcoupé'
   const locked=!available(v),missing=v.price-wallet.balance
   $('offer').hidden=!locked
   $('offer').innerHTML=locked?'<b>'+credits(v.price)+'</b> Guthaben '+credits(wallet.balance):''

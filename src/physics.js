@@ -1,5 +1,5 @@
 import {buildCar} from './buildCar'
-import {velora,orsini,kairo,falken,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
+import {velora,orsini,kairo,falken,briston,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
 const stock=[
  {id:'velora',name:'Velora',model:'GT-S',engine:velora,litres:'3,5 l V6',mass:1340,
   color:'#ff4322',description:'Kurzer Radstand und wenig Gewicht für schnelle Richtungswechsel.',
@@ -18,7 +18,14 @@ const stock=[
   color:'#ff951a',description:'V8 bis 8.400 U/min und 50:50-Achslast für die Kehren am Passo Nero.',
   final:3.85,gears:[3.68,4.04,2.52,1.79,1.38,1.13,.934],up:8280,down:4920,
   front:1.38,rear:1.38,load:.50,inertia:1.49,resistance:.000325,traction:.658,radius:.349,launch:2310,
-  revCeiling:8400,chassis:{turnIn:1.085,steering:1.035,roll:.83,transfer:.94,steerRate:21,rearStiffness:13.7,yawDamping:.53}}
+  revCeiling:8400,chassis:{turnIn:1.085,steering:1.035,roll:.83,transfer:.94,steerRate:21,rearStiffness:13.7,yawDamping:.53}},
+ {id:'briston',name:'Briston',model:'Seven',engine:briston,litres:'2,0 l R4',mass:565,price:37500,
+  color:'#008963',description:'Offener Zweisitzer mit freistehenden Rädern. Lenk behutsam ein und dosiere ohne Fahrhilfe das Gas am Kurvenausgang.',
+  final:3.85,gears:[3.12,2.83,2.01,1.58,1.31,1.12,.96],up:8310,down:5080,
+  front:1.185,rear:1.105,load:1.105/2.29,inertia:.86,resistance:.000748,traction:.696,radius:.297,launch:2310,
+  halfWidth:.941,halfLength:1.64,rearTrack:1.596,revCeiling:8600,
+  chassis:{turnIn:1.14,steering:1.09,steerRate:29,keyRate:7.8,roll:.66,transfer:.816,rearStiffness:12.55,
+   powerSlip:.91,slipFalloff:.26,stability:1.48,aero:.00021,shiftUp:.132,shiftDown:.09}}
 ]
 export const vehicles=stock.map(v=>buildCar(v))
 export let vehicle=vehicles[0],engineProfile=vehicle.engine
@@ -175,7 +182,7 @@ export function tick(h,input){
  let rev=c.gear<0,th=rev?brake:gas,bt=rev?gas:brake
  c.gas=th;c.brake=hand?1:bt
  const wanted=input.stick
- c.turn=damp(c.turn,wanted,input.analog?(vehicle.steerRate??17):wanted===0?11:5.2,h)
+ c.turn=damp(c.turn,wanted,input.analog?(vehicle.steerRate??17):wanted===0?11:(vehicle.keyRate??5.2),h)
  // Speed-dependent lock and progressive response around stick centre
  let turn=c.turn*(input.analog?.55+.45*abs(c.turn):1),lock=.038+.54/(1+(s/9)**1.92)
  const angle=turn*lock*cfg.sensitivity*vehicle.steering
@@ -212,7 +219,16 @@ export function tick(h,input){
  const wheelTorque=ratio[max(0,c.gear)]*final*.9*crankTorque*(c.shift>0?.2:1)
  const load=clamp(vehicle.load+vehicle.balance*min(1,s*s/2200)-c.ax*.017*vehicle.transfer,.32,.72)
  const demand=max(0,wheelTorque/(radius*mass))
+ // On the lightweight roadster, regulate rear torque under lateral load
+ // only when the optional aid is on. The unassisted setup can saturate
+ // the rear tyres even in a higher gear.
  let drive=min(demand,grip*vehicle.traction)
+ if(vehicle.powerSlip){
+   const lateral=clamp(abs(c.ay)/grip,0,.98)
+   const diffGain=vehicle.traction/.696
+   const torqueLimit=diffGain*(cfg.assist&&!hand?sqrt(1-.84*lateral*lateral):1)
+   drive=min(drive,grip*(1-load)*torqueLimit)
+ }
  if(vehicle.awd){
    const centre=vehicle.awd
    const rearLimit=grip*(1-load)*vehicle.traction
@@ -235,11 +251,14 @@ export function tick(h,input){
  forward-=sign(forward)*min(abs(forward),resist*h)
  // Bicycle model. Axle loading, tyre saturation and combined grip under power.
  let front=grip*load*sqrt(max(.28,1-.55*bt*bt-.62*(c.frontDrive/(grip*load))**2)),
- rear=grip*(1-load)*sqrt(max(.28,1-.62*(c.rearDrive/(grip*(1-load)))**2-.48*bt*bt))*(hand?.3:1)
+ rear=grip*(1-load)*sqrt(max(.28,1-(vehicle.powerSlip??.62)*(c.rearDrive/(grip*(1-load)))**2-.48*bt*bt))*(hand?.3:1)
  let af=c.steer*sign(u)-atan2(v+fa*w,max(3,s)),ar=-atan2(v-ra*w,max(3,s))
  let ff=front*Math.tanh(af*12*vehicle.turnIn),fr=rear*Math.tanh(ar*(vehicle.rearStiffness??13))
+ // Progressive loss beyond peak rear slip. Yaw support and traction
+ // control remain independent of the mechanical grip curve.
+ if(vehicle.slipFalloff)fr*=1-vehicle.slipFalloff*clamp((abs(ar)-.104)/.19,0,1)
  const targetYaw=clamp(u*Math.tan(c.steer)/(fa+ra),-grip/max(s,1),grip/max(s,1))
- let assist=cfg.assist&&!hand?clamp((s-6)/9,0,1):0
+ let assist=cfg.assist&&!hand?clamp((s-6)/9,0,1)*(vehicle.stability??1):0
  let yawAcc=(ff*fa-fr*ra)/vehicle.inertia+assist*((targetYaw-w)*2.8+clamp(v*.63,-1.7,1.7))
  // Progressive rear slip damping simulates the restoring moment of
  // the rear suspension. It never steers or selects a target yaw rate.
@@ -256,7 +275,7 @@ export function tick(h,input){
  c.z+=(-cos(c.yaw)*c.u+sin(c.yaw)*c.v+cos(c.a)*loss)*h
  let road=locate(c.x,c.z,c.s)
  c.s=road.s;c.d=road.d;c.a=road.a;c.y=road.y;c.grade=road.grade;c.bend=road.bend
- let diff=c.yaw-c.a,side=sign(c.d),limit=10.4-abs(cos(diff))*1.01-abs(sin(diff))*(vehicle.id==="orsini"?2.18:2.02)
+ let diff=c.yaw-c.a,side=sign(c.d),limit=10.4-abs(cos(diff))*(vehicle.halfWidth??1.01)-abs(sin(diff))*(vehicle.halfLength??(vehicle.id==="orsini"?2.18:2.02))
  c.impact=max(0,c.impact-h*3)
  if(abs(c.d)>limit){
  let excess=c.d-limit*side

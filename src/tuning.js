@@ -63,7 +63,19 @@ const v8Parts=parts.map(p=>{
  if(p.id==='carbon')return {...p,name:'Carbon-Karosserie',description:'Ergänzt das serienmäßige Carbon-Dach um leichtere Karosserieteile. Spart 106 kg.'}
  return p
 })
-export const catalogue=id=>id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
+const lightweight=parts.map(p=>{
+ if(p.id==='ecu')return {...p,name:'Seven Sportsteuergerät',description:'Frühere Zündung und bessere Füllung. Der Begrenzer bleibt bei 8.600 U/min.'}
+ if(p.id==='headers')return {...p,name:'4-2-1-Fächerkrümmer',description:'Vier gleich lange 540-mm-Primärrohre verbessern den Gaswechsel.'}
+ if(p.id==='intake')return {...p,name:'R4 Einzeldrosselklappen',description:'Vier kurze Ansaugtrichter bringen mehr Leistung im oberen Drehzahlbereich.'}
+ if(p.id==='exhaust')return {...p,name:'Titan-Seitenauspuff',description:'Kurzer, leichter Schalldämpfer mit weniger Gegendruck. Spart 5 kg.'}
+ if(p.id==='carbon')return {...p,name:'Carbon-Panelkit',description:'Ersetzt Motorhaube, Seitenverkleidungen und Heckbleche. Spart 22 kg.'}
+ if(p.id==='rims')return {...p,description:'Vier leichte Bronzefelgen für die freistehenden Räder. Sparen zusammen 6 kg.'}
+ if(p.id==='ceramic')return {...p,description:'Leichte Scheiben und stärkere Sättel. Spart 4 kg an den vier Radträgern.'}
+ if(p.id==='clutch')return {...p,description:'Verkürzt die Zugkraftunterbrechung beim Hochschalten von 132 auf 85 ms.'}
+ if(p.id==='rack')return {...p,description:'Noch kürzere Lenkübersetzung für schnelle Richtungswechsel. Kleine Stickbewegungen genügen.'}
+ return p
+})
+export const catalogue=id=>id==='briston'?lightweight:id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
 const byId=new Map(parts.map(p=>[p.id,p]))
 export const part=id=>byId.get(id)
 export const credits=n=>n.toLocaleString('de-DE')+' Cr.'
@@ -77,7 +89,7 @@ export function fitted(ids,id){
 function valid(value,max){
  return Number.isSafeInteger(value)&&value>=0&&value<=max
 }
-const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased']])
+const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased'],['briston','bristonPurchased']])
 export const ownsCar=(state,id)=>!purchaseFlags.has(id)||state[purchaseFlags.get(id)]===true
 export function readWorkshop(raw){
  const state={balance:valid(raw?.balance,999999999)?raw.balance:45000}

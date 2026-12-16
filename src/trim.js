@@ -1,6 +1,7 @@
+import {poseRoadster} from './roadster'
 import * as T from 'three'
 
-// Fitments.glb contains three coordinated aero sets and a common wheel
+// Fitments.glb contains model-specific aero sets and a common wheel
 // library. Collection offsets in the .blend are for inspection only.
 export function makeTrim(model,id,materials,library){
  const {body,wheels}=model
@@ -13,17 +14,19 @@ export function makeTrim(model,id,materials,library){
    mesh.castShadow=mesh.receiveShadow=true
    mesh.visible=false
    mesh.scale.x=side
-   if(kit==='sport'||kit==='rain'||kit==='slick'){
+   const exposed=id==='briston'&&source.userData.vehicle==='hub'
+   if(exposed)mesh.scale.x*=(parent.position.z<0?.103:.12)/.141
+   if(exposed||kit==='sport'||kit==='rain'||kit==='slick'){
      const radius=parent.position.y/.352
      mesh.scale.y=mesh.scale.z=radius
      if(id==='velora')mesh.scale.x*=1.067
    }
    parent.add(mesh)
  }
- body.traverse(o=>{
+ model.root.traverse(o=>{
    if(/^(Bremse|Caliper)/.test(o.name))o.userData.stockBrake=true
  })
- model.calipers=wheels.map(hub=>{
+ model.calipers=wheels.map((hub,i)=>{
    hub.traverse(o=>{
      if(!o.isMesh)return
      const m=o.userData.finish
@@ -33,6 +36,8 @@ export function makeTrim(model,id,materials,library){
    })
    // The caliper follows steering, but does not spin with the disc or
    // move with the sprung body when a lower suspension is installed.
+   const carrier=model.root.getObjectByName('Upright'+['FL','FR','RL','RR'][i])
+   if(carrier)return carrier
    const upright=new T.Group()
    upright.name='WheelCarrier';upright.position.copy(hub.position)
    model.root.add(upright)
@@ -52,7 +57,10 @@ export function fitTrim(model,build){
  const tyres=parts.some(key=>['sport','rain','slick'].includes(key))
  model.traverse(o=>{
   if(o.name==='DeckSpoiler')o.visible=!parts.includes('wing')
-  if(o.name==='Coachwork')o.position.y=-build.drop
+  if(o.name==='Coachwork'){
+   o.position.y=-build.drop
+   if(build.id==='briston')poseRoadster(o)
+  }
   if(o.userData.kit)o.visible=parts.includes(o.userData.kit)
   if(o.userData.stockRim)o.visible=!parts.includes('rims')
   if(o.userData.stockBrake)o.visible=!parts.includes('ceramic')

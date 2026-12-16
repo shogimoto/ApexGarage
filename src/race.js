@@ -185,7 +185,7 @@ function push(b,ds,dd,du,dv){
    b.u=max(0,b.u+du);b.v=clamp(b.v+dv,-4.6,4.6)
  }else{
    const theta=car.yaw-car.a
-   const limit=10.4-abs(cos(theta))*1.01-abs(sin(theta))*2.02
+   const limit=10.4-abs(cos(theta))*(vehicle.halfWidth??1.01)-abs(sin(theta))*(vehicle.halfLength??2.02)
    b.d=clamp(b.d+dd,-limit,limit)
    car.s=wrap(b.dist+line,L)
    const p=at(car.s,b.d)
@@ -201,18 +201,22 @@ function resolve(a,b){
  const ds=delta(b.dist,a.dist),dd=b.d-a.d
  if(abs(ds)>6.3||abs(dd)>4.4)return
  const ang=abs(sin(a.yaw-a.a))+abs(sin(b.yaw-b.a))
- const depth=4.57-.56*ang-abs(ds),overlap=2.06+1.6*ang-abs(dd)
+ const compact=vehicle.halfLength&&(!a.ai||!b.ai)
+ const depth=(compact?2.285+vehicle.halfLength:4.57)-.56*ang-abs(ds)
+ const overlap=(compact?1.03+vehicle.halfWidth:2.06)+1.6*ang-abs(dd)
  if(depth<=0||overlap<=0)return
- // Equal-mass inelastic impacts in local track coordinates.
+ // Distribute inelastic impulses in inverse proportion to mass when
+ // the player drives the lightweight against the GT-S field.
+ const fraction=compact?(a.ai?vehicle.mass:1340)/(1340+vehicle.mass):.5
  const side=overlap<depth
  const dir=sign((side?dd:ds))||1
  const closing=max(0,dir*(side?a.v-b.v:a.u-b.u))
  const shift=dir*(side?overlap:depth)*.502
  const impulse=dir*min(side?4.7:23,closing*.54)
  if(side){
-   push(a,0,-shift,0,-impulse);push(b,0,shift,0,impulse)
+   push(a,0,-shift,0,-2*fraction*impulse);push(b,0,shift,0,2*(1-fraction)*impulse)
  }else{
-   push(a,-shift,0,-impulse,0);push(b,shift,0,impulse,0)
+   push(a,-shift,0,-2*fraction*impulse,0);push(b,shift,0,2*(1-fraction)*impulse,0)
  }
 }
 export function classify(){

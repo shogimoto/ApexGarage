@@ -59,7 +59,7 @@ const room=common+`
 const epoxy=common+`
  uniform sampler2D image;
  uniform vec2 size;
- uniform float yaw;
+ uniform float yaw,compact;
  void main(){
    vec2 pos=p.xz;
    vec2 uv=gl_FragCoord.xy/size;
@@ -80,8 +80,8 @@ const epoxy=common+`
    float facing=abs(normalize(cameraPosition-p).y);
    c=mix(c,refl,.57-.33*facing);
    vec2 q=abs(mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw))*pos);
-   vec2 d=max(q-vec2(.78,1.79),0.);
-   vec2 w=(q-vec2(.86,1.37))*vec2(5.,3.);
+   vec2 d=max(q-mix(vec2(.78,1.79),vec2(.53,1.38),compact),0.);
+   vec2 w=(q-mix(vec2(.86,1.37),vec2(.8,1.14),compact))*vec2(5.,3.);
    c*=max(.045,1.-.56*exp(-3.1*dot(d,d))-.32*exp(-18.*dot(d,d))-.57*exp(-dot(w,w)));
    c+=(hash(gl_FragCoord.xy)-.5)*.024;
    gl_FragColor=vec4(c,1.);
@@ -111,7 +111,7 @@ export async function loadGarage(){
   if(name==='Epoxy'){
    floor=o
    o.material=new T.ShaderMaterial({vertexShader,fragmentShader:epoxy,
-    uniforms:{image:{value:reflection.texture},size:{value:size},yaw:{value:yaw}}})
+    uniforms:{image:{value:reflection.texture},size:{value:size},yaw:{value:yaw},compact:{value:0}}})
    return
   }
   if(!finishes.has(name)){
@@ -147,12 +147,14 @@ export function renderGarage(id,colour,angle,height,zoom,free,preview=null,route
  renderer.getDrawingBufferSize(size)
  const ratio=size.x/size.y,portrait=ratio<1.1
  const x=(free||portrait) ? .5 : preview?.687:.663, y=preview?(portrait?.244:.337):free?.5:portrait?.299:.49
+ floor.material.uniforms.compact.value=+(id==='briston')
+ const sizeFactor=id==='briston'?1.14:1
  const scale=preview?Math.min(size.x*(portrait?.15:.102),size.y*(portrait?.096:.151)):free?Math.min(size.x*.16,size.y*.258):Math.min(size.x*(portrait?.166:.113),size.y*(portrait?.139:.209))
- eye.aspect=ratio;eye.fov=Math.atan(size.y/(2*6.6*scale*Math.min(zoom,1)))*360/Math.PI
+ eye.aspect=ratio;eye.fov=Math.atan(size.y/(2*6.6*scale*sizeFactor*Math.min(zoom,1)))*360/Math.PI
  const distance=6.6/Math.max(1,zoom)
  function aim(sign){
   eye.position.set(Math.sin(angle)*distance,height*sign,Math.cos(angle)*distance)
-  eye.lookAt(0,.74*sign,0)
+  eye.lookAt(0,(id==='briston'?.61:.74)*sign,0)
   eye.updateProjectionMatrix()
   eye.projectionMatrix.elements[8]=1-2*x;eye.projectionMatrix.elements[9]=sign*(2*y-1)
   eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()

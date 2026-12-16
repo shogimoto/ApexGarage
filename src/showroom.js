@@ -9,7 +9,7 @@ import {garage,bodyFinish} from './coupe'
 // match the camera, including its off-axis framing on portrait screens.
 const stage=new T.Scene(),eye=new T.PerspectiveCamera(26,1,.05,60)
 const uniforms={size:{value:new T.Vector2()},centre:{value:new T.Vector2()},
- scale:{value:1},azimuth:{value:0}}
+ scale:{value:1},azimuth:{value:0},compact:{value:0}}
 const models=new Map()
 const vertex=`
  varying vec3 world,norm;
@@ -20,7 +20,7 @@ const vertex=`
  }`
 const studio=`
  uniform vec2 size,centre;
- uniform float scale,azimuth;
+ uniform float scale,azimuth,compact;
  float hash21(vec2 px){
    return fract(52.982*fract(dot(px,vec2(.06711056,.00583715))))-.5;
  }
@@ -34,8 +34,8 @@ const studio=`
    col+=vec3(.112,.13,.138)*pow(abs(cos(angle*5.)),4.)*smoothstep(1.7,3.04,r);
    col+=.043*exp(-abs(r-2.95)*15.);
    vec2 p=abs(mat2(cos(azimuth),sin(azimuth),-sin(azimuth),cos(azimuth))*hit);
-   vec2 d=max(p-vec2(.73,1.76),0.);
-   vec2 a=(p-vec2(.858,1.38))*vec2(5.1,2.8);
+   vec2 d=max(p-mix(vec2(.73,1.76),vec2(.49,1.32),compact),0.);
+   vec2 a=(p-mix(vec2(.858,1.38),vec2(.8,1.14),compact))*vec2(5.1,2.8);
    col*=max(.047,1.-.78*exp(-4.9*dot(d,d))-.45*exp(-dot(a,a)));
    return col+hash21(px)*.019;
  }
@@ -161,9 +161,15 @@ const fragment=studio+`
   c=mix(c,tint,glow);
   c=pow(max(c,vec3(0.)),vec3(.4545));
   if(copySign<0.)c=mix(floorReflection(),c, .25*(1.-smoothstep(.025,.92,p.y)));
-  gl_FragColor=vec4(c,1.);
+   #ifdef AEROSCREEN
+   gl_FragColor=vec4(c,.21+.51*fres);
+   #else
+   gl_FragColor=vec4(c,1.);
+   #endif
  }`
 const finishes={
+ Jade:[0x008963,1.15,.76],RacingGold:[0xffba16,.81,.43],Saddle:[0xad5026,.28,.05],Piping:[0xf5bc70,.31,.05],
+ Brightwork:[0xd4d8d5,1.52,1],SpeedGlass:[0x99cadf,1.8,.73],
  Ceramic:[0xfb4021,.76,.58],Oxide:[0x506fd6,1.52,1],GoldStripe:[0xffbf3d,.09,.19],WhiteStripe:[0xe6e9f4,.09,.19],AquaStripe:[0x57dbd5,.09,.19],
  Solar:[0xff951a,1.05,.73],Weave:[0x292f39,.57,.36],S92Red:[0xff4017,.42,.33],
  Indigo:[0x3a50ed,1.22,.84],Titanium:[0x738399,1.32,.93],Crystal:[0x9acaee,1.37,.7],Amber:[0xff9f22,.2,.1,.76],
@@ -180,20 +186,22 @@ function makeModel(id){
    const holder=new T.Group()
    holder.scale.y=side;group.add(holder)
    function copy(o,parent){
+    if(o.name==='Driver')return
     let part
     if(o.isMesh){
      const key=o.userData.finish
      if(!key)return
      if(!mats[key+side]){
       const [color,shine,metal,glow=0]=finishes[key]||[o.material.color||0x222222,.52,.36]
-      mats[key+side]=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:vertex,fragmentShader:fragment,
+      const transparent=key==='SpeedGlass'
+      mats[key+side]=new T.ShaderMaterial({transparent,depthWrite:!transparent,defines:transparent?{AEROSCREEN:1}:{},side:T.DoubleSide,vertexShader:vertex,fragmentShader:fragment,
        uniforms:{...uniforms,tint:{value:new T.Color(color)},shine:{value:shine},metal:{value:metal},glow:{value:glow},copySign:{value:side}}})
      }
      part=new T.Mesh(o.geometry,mats[key+side])
      part.userData.finish=key
     }else part=new T.Group()
     if(o.name!=='Coachwork')part.position.copy(o.position)
-    if(!/^Wheel/.test(o.name)&&o.name!=='Coachwork')part.quaternion.copy(o.quaternion)
+    if(!/^(Wheel|Upright|Steering)/.test(o.name)&&o.name!=='Coachwork')part.quaternion.copy(o.quaternion)
     part.name=o.name
     part.userData={...o.userData}
     part.scale.copy(o.scale)
@@ -241,11 +249,12 @@ export function displayCar(id,angle){
  let size=renderer.getDrawingBufferSize(uniforms.size.value)
  const ratio=size.x/size.y,portrait=ratio<.94
  const x=portrait?.5:.66,y=portrait?.47:.455
- const scale=Math.min(size.x*(portrait?.179:.121),size.y*(portrait?.155:.214))
+ const scale=(id==='briston'?1.16:1)*Math.min(size.x*(portrait?.179:.121),size.y*(portrait?.155:.214))
  uniforms.scale.value=scale
  uniforms.azimuth.value=angle
+ uniforms.compact.value=+(id==='briston')
  uniforms.centre.value.set(x,1-y)
- eye.position.set(0,1.65,7.943);eye.lookAt(0,.697,0)
+ eye.position.set(0,1.65,7.943);eye.lookAt(0,id==='briston'?.59:.697,0)
  eye.fov=Math.atan(size.y/(16*scale))*360/Math.PI
  eye.aspect=ratio;eye.updateProjectionMatrix()
  eye.projectionMatrix.elements[8]=1-2*x;eye.projectionMatrix.elements[9]=2*y-1
@@ -268,6 +277,7 @@ export function thumbnails(){
   if(!models.has(id))makeModel(id)
   for(const [name,model] of models)model.visible=name===id
   const obj=models.get(id)
+  cam.fov=id==='briston'?10.1:12.6;cam.updateProjectionMatrix()
   obj.rotation.y=1.99;obj.children[1].visible=false
   renderer.render(stage,cam)
   renderer.readRenderTargetPixels(rt,0,0,320,144,buf)

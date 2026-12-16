@@ -11,7 +11,7 @@ export const finishes=[
  ['Sonnengelb','#ffb911'],['Smaragd','#008566'],['Bordeaux','#b91c3e']
 ]
 export function colourOf(id,index){
- return finishes[index][1]||(id==='velora'?'#ff3606':id==='kairo'?'#3a50ed':id==='falken'?'#ff951a':'#008de2')
+ return finishes[index][1]||(id==='velora'?'#ff3606':id==='kairo'?'#3a50ed':id==='briston'?'#008963':id==='falken'?'#ff951a':'#008de2')
 }
 const entries=Array.from($('mainMenu').children)
 const garage=$('home'),view=$('garageView')

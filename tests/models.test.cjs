@@ -32,7 +32,7 @@ test('Blender-Exporte enthalten Händlerstudio, Startampel, sieben Fahrer und R�
     for(let i=0;i<position.count;i++)assert.equal(uv.getY(i),position.getY(i),name)
   }
 })
-for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X'],['Falken','Falken-S92']]){
+for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X'],['Falken','Falken-S92'],['Briston','Briston-Seven']]){
   test(name+' wechselt zwischen Serie und Blender-Anbauteilen an Karosserie und allen vier Rädern',async()=>{
     const [scene,kit]=await Promise.all([load(name,source),load('Fitments','Anbauteile')])
     const root=scene.getObjectByName(name),body=root.getObjectByName('Coachwork')
@@ -114,4 +114,54 @@ test('Silver Valley · Fahrbahn, Brücke und Tunnel stimmen mit den Streckendate
     assert.ok(far.index.count<near.index.count/4)
     assert.ok(far.attributes.color)
   }
+})
+
+test('Briston · offene Radträger, Gelenke und Arme folgen Lenkung und Federweg',async()=>{
+ const {Vector3,PerspectiveCamera}=await import('three')
+ const code=buildSync({entryPoints:['src/roadster.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+ const road={exports:{}}
+ new Function('module','exports',code)(road,road.exports)
+ const root=(await load('Briston','Briston-Seven')).getObjectByName('Briston')
+ const get=name=>root.getObjectByName(name)
+ const body=get('Coachwork'),names=['FL','FR','RL','RR']
+ const wheels=names.map(id=>get('Wheel'+id)),calipers=names.map(id=>get('Upright'+id))
+ for(const [i,id] of names.entries()){
+  assert.ok(get('CycleWing'+id).parent===calipers[i])
+  assert.equal(get('Caliper'+id).parent,calipers[i])
+  assert.equal(wheels[i].parent,root)
+  assert.ok(Math.abs(wheels[i].position.y-.297)<.00001)
+ }
+ assert.ok(get('Aeroscreen').material.transparent)
+ assert.ok(Math.abs(wheels[2].position.z-wheels[0].position.z-2.29)<1e-5)
+ const links=root.children.filter(o=>o.userData.axle)
+ assert.equal(links.length,22)
+ const v={front:1.185,rear:1.105}
+ for(const turn of [-.5,0,.21,.53]){
+  body.position.y=-.035
+  body.rotation.set(.019,0,.037)
+  road.exports.steerRoadster({body,wheels,calipers},{steer:turn,ay:6,rpm:6000,u:33,v:1},v)
+  root.updateMatrixWorld(true)
+  for(const o of links){
+   const {mount,joint,rest,axle}=o.userData
+   const begin=new Vector3(...mount).applyMatrix4(body.matrix)
+   const end=new Vector3(...joint).applyMatrix4(get('Upright'+axle).matrix)
+   assert.ok(begin.distanceTo(o.position)<1e-6,o.name)
+   assert.ok(end.distanceTo(new Vector3(0,0,-rest).applyMatrix4(o.matrix))<1e-6,o.name)
+  }
+  for(const i of [0,1])assert.equal(wheels[i].rotation.y,calipers[i].rotation.y)
+  assert.equal(wheels[2].rotation.y,0)
+  if(turn)assert.ok(Math.abs(wheels[turn>0?1:0].rotation.y)>Math.abs(wheels[turn>0?0:1].rotation.y))
+  for(const side of ['L','R']){
+   const glove=get('Glove'+side)
+   assert.ok(Math.abs(glove.position.distanceTo(get('Steering').position)-.146)<1e-6)
+   for(const name of ['Sleeve','Forearm'])assert.ok(Math.abs(get(name+side).scale.z-1)<.01)
+  }
+ }
+ assert.ok(Math.abs(get('TachNeedle').rotation.z+.454)<1e-5)
+ assert.ok(Math.abs(get('SpeedNeedle').rotation.z-(2.27-4.54*Math.hypot(33,1)*3.6/250))<1e-5)
+ const camera=new PerspectiveCamera()
+ assert.ok(get('Helmet').visible)
+ road.exports.driverCamera(root,camera)
+ assert.ok(!get('Helmet').visible)
+ assert.ok(camera.position.toArray().every(Number.isFinite))
 })

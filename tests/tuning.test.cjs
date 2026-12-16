@@ -12,7 +12,7 @@ new Function('module','exports',js)(data,data.exports)
 const sim=data.exports
 const {parts,part,readWorkshop,changeSetup,installed,prize,award,previewBuild,installBuild}=sim
 
-test('30 verschiedene Teile passen auf alle vier Fahrzeuge und ändern Fahrwerte',()=>{
+test('30 verschiedene Teile passen auf alle fünf Fahrzeuge und ändern Fahrwerte',()=>{
  assert.equal(parts.length,30)
  assert.equal(new Set(parts.map(p=>p.id)).size,30)
  for(const stock of sim.vehicles){
@@ -239,4 +239,34 @@ test('S92 · Kauf neben Kairo, bestehende Garage, Setups und 8.400-U/min-Limit',
  const newbie=readWorkshop()
  assert.ok(sim.purchase(newbie,stock))
  assert.ok(!sim.ownsCar(newbie,'kairo'))
+})
+
+test('Seven · alter Spielstand, eigener R4, unabhängige Teile und drei Setups',()=>{
+ const v=previewBuild('briston',[])
+ const w=readWorkshop({kairoPurchased:true,falkenPurchased:true,velora:{owned:['turbo'],setups:[['turbo']]}})
+ assert.equal(sim.ownsCar(w,v.id),false)
+ assert.ok(!changeSetup(w,v.id,'fit','ecu'))
+ const lowered=previewBuild('briston',['springs']),adjustable=previewBuild('briston',['coilovers'])
+ assert.ok(adjustable.roll<lowered.roll&&lowered.roll<v.roll)
+ assert.ok(adjustable.transfer<lowered.transfer&&lowered.transfer<v.transfer)
+ assert.equal(v.mass,565)
+ assert.equal(v.ps,221)
+ assert.equal(v.nm,202)
+ assert.deepEqual(v.engine.order,[1,3,4,2])
+ assert.equal(v.engine.limit,8600)
+ assert.ok(sim.purchase(w,v))
+ assert.ok(!sim.purchase(w,v))
+ assert.equal(w.balance,7500)
+ assert.ok(changeSetup(w,v.id,'select',2))
+ assert.ok(changeSetup(w,v.id,'fit','headers'))
+ const loaded=readWorkshop(JSON.parse(JSON.stringify(w)))
+ assert.deepEqual(installed(loaded.briston),['headers'])
+ assert.deepEqual(installed(loaded.velora),['turbo'])
+ assert.equal(loaded.briston.setups[0].length,0)
+ assert.ok(loaded.falkenPurchased&&loaded.kairoPurchased&&loaded.bristonPurchased)
+ const tuned=previewBuild(v.id,['headers','ecu','carbon'])
+ assert.equal(tuned.mass,543)
+ assert.equal(tuned.engine.limit,8600)
+ assert.deepEqual(tuned.engine.headersMM,[540,540,540,540])
+ assert.ok(tuned.ps>v.ps)
 })

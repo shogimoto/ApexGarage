@@ -4,6 +4,24 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Briston Seven · 565 kg mit Heckantrieb
+
+[**Kostenlose Probefahrt auf Passo Nero öffnen**](https://shogimoto.github.io/ApexGarage/?probe=briston&strecke=nero) · [Blender-Modell herunterladen](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/blender/Briston-Seven.blend)
+
+![Briston Seven auf Costa Sol mit freistehenden Rädern, Doppelquerlenkern und Seitenauspuff](docs/screenshots/Briston-Seven.jpg)
+
+Starte beim Händler mit **X** am Xbox-Controller oder **T** auf der Tastatur. **B** oder **H** bringt dich zum Händler zurück. Der offene Zweisitzer kostet **37.500 Cr.** und ist mit dem Startguthaben erhältlich.
+
+Der Seven hat 2,29 m Radstand und reagiert schon auf kleine Bewegungen des linken Sticks. Probiere eine Kehre zuerst mit **Stabilitätshilfe**. Öffne dann die Pause mit der Menütaste oder **Esc** und schalte die Hilfe aus. Wenn du bei stark eingeschlagenen Rädern zu früh Vollgas gibst, verliert die Hinterachse Seitenführung. Öffne die Lenkung und erhöhe den Druck auf **RT** allmählich.
+
+Aus der Verfolgeransicht gelangst du mit **viermal Y** oder **viermal C** ins Cockpit. Lenkrad, Hände, Drehzahlmesser und Tacho folgen der Simulation. Der 2,0-Liter-Vierzylinder dreht bis 8.600 U/min. Die Abgaspulse laufen in der Motorsimulation durch einen 4-2-1-Krümmer zum kurzen Seitenauspuff rechts vom Fahrer.
+
+![Cockpit des Seven mit analogen Instrumenten und Spiegeln auf Passo Nero](docs/screenshots/Briston-Cockpit.jpg)
+
+Probiere in der Karriere **I2 · Leichtfüßig am Pass**. Der Seven liegt deutlich unter der Grenze von 1.400 kg. In der Werkstatt stehen pro Wagen 30 Teile und drei Setups zur Verfügung. Beim Seven kannst du unter anderem Einzeldrosselklappen, einen Titan-Seitenauspuff und leichtere Karosserieteile montieren.
+
+[Seven beim Händler](docs/screenshots/Briston-Haendler.jpg) · [Verfolgeransicht im Bergdorf](docs/screenshots/Briston-Fahrt.jpg)
+
 ## Karriere mit 20 Veranstaltungen
 
 [**Rennkalender öffnen**](https://shogimoto.github.io/ApexGarage/?karriere)
@@ -112,7 +130,7 @@ Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.00
 
 ## Modelle in Blender öffnen
 
-[**Alle 14 Blender-Szenen herunterladen · ZIP (30,49 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
+[**Alle 15 Blender-Szenen herunterladen · ZIP (31,74 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -121,7 +139,7 @@ Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer
 | Blender-Datei | Inhalt |
 | --- | --- |
 | [Showroom.blend](blender/Showroom.blend) | Händlerstudio mit Drehteller, Lichtfeldern, Wandlamellen und Apex-Logo |
-| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend), [Falken-S92.blend](blender/Falken-S92.blend) | Die vier spielbaren Autos mit separaten Radgruppen und Karosserien |
+| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend), [Falken-S92.blend](blender/Falken-S92.blend), [Briston-Seven.blend](blender/Briston-Seven.blend) | Die fünf spielbaren Autos mit separaten Radgruppen und Karosserien |
 | [Anbauteile.blend](blender/Anbauteile.blend) | Modellspezifische Frontsplitter, Heckflügel, Diffusoren und Endrohre sowie gemeinsame Schmiedefelgen, Keramikbremsen und drei Reifensätze |
 | [Tuning.blend](blender/Tuning.blend) und [Kairo-Teile.blend](blender/Kairo-Teile.blend) | Einzelmodelle für die Teilebilder der Werkstatt, einschließlich der fünf Kairo-Varianten |
 | [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
@@ -279,7 +297,7 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (22,34 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (22,93 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -297,6 +315,7 @@ Für eine freie Probefahrt öffnest du den **Händler** in der Garage oder in de
 | Orsini 500 R | 5,0 l V8 | 480 PS | 516 Nm | 1.540 kg |
 | Kairo R34-X | 2,6 l R6 Biturbo | 320 PS | 338 Nm | 1.480 kg |
 | Falken S92 | 4,0 l V8 | 425 PS | 396 Nm | 1.490 kg |
+| Briston Seven | 2,0 l R4 | 221 PS | 202 Nm | 565 kg |
 
 ![Kostenlose Probefahrt mit dem Kairo auf Costa Sol](docs/screenshots/Kairo-Probefahrt.jpg)
 
@@ -336,7 +355,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle vier Strecken, die Menüeingaben, alle vier Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle vier Strecken, die Menüeingaben, alle fünf Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, die Pokalwertung, die Wiederaufnahme einer Serie, Preisautos und Sternboni.
 - [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
@@ -354,10 +373,10 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src/tuning.js](src/tuning.js) und [src/buildCar.js](src/buildCar.js) | Teilekatalog, Käufe, Setups, Prämien und Berechnung der Fahrzeugdaten |
 | [src/career.js](src/career.js) und [src/careerMenu.js](src/careerMenu.js) | Rennkalender, Zulassung, Meisterschaften, Sterne und Preisautos |
 | [src/licenses.js](src/licenses.js), [src/school.js](src/school.js) und [src/trainingTrack.js](src/trainingTrack.js) | Prüfungen, Bewertung, Fahrschule und temporäre 3D-Markierungen |
-| [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6, V8 und R6 Biturbo |
+| [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für R4, V6, V8 und R6 Biturbo |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Alle 14 Szenen und die Python-Skripte für Blender |
+| [blender](blender/) | Alle 15 Szenen und die Python-Skripte für Blender |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
@@ -379,7 +398,13 @@ npm run build
 
 [fitments.py](blender/fitments.py) übernimmt den Velora aus Costa Sol, trennt seinen Serienflügel ab und erzeugt `Velora.glb` und `Fitments.glb`. [trackside.py](blender/trackside.py) liest die Fahrer aus [race.js](src/race.js) und verwendet den separaten Velora für die Aufstellung. Der Export `Trackside.glb` enthält nur die benötigten Vorlagen und Kennzeichen. [showroom.py](blender/showroom.py) erzeugt `Showroom.glb`.
 
-Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen vier Fahrzeugen.
+Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen fünf Fahrzeugen.
+
+### Briston Seven in Blender bearbeiten
+
+[Briston-Seven.blend](blender/Briston-Seven.blend) enthält den Zweisitzer samt Fahrer, Instrumenten und Aufhängung. Das Spiel lädt [Briston.glb](assets/models/Briston.glb). Bewahre die Hierarchie unter `Briston`, die Objektnamen und die benutzerdefinierten Eigenschaften `axle`, `mount`, `joint` und `rest` der Fahrwerksteile. [roadster.js](src/roadster.js) verwendet diese Daten, um die 22 Verbindungen zwischen der gefederten Karosserie und den vier Radträgern zu bewegen. Die vorderen Schutzbleche folgen dem Lenkeinschlag. Die Räder drehen sich separat.
+
+Mit `blender -b --factory-startup --python-exit-code 1 -P blender/briston.py` erzeugst du die Szene und die GLB-Datei neu. Sichere manuelle Änderungen vorher. Die passenden Tuningteile sind in [Anbauteile.blend](blender/Anbauteile.blend) enthalten. Nach dem Export aktualisiert `npm run build` die spielbare HTML-Datei.
 
 ### Falken S92 in Blender bearbeiten
 
@@ -435,7 +460,7 @@ blender -b blender/SilverValley.blend --python-exit-code 1 -P blender/nero_probe
 npm run build
 ```
 
-Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 14 Szenen.
+Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 15 Szenen.
 
 ### Neo Tokyo in Blender bearbeiten
 

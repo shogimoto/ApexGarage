@@ -38,7 +38,7 @@ function steer() {
   }
 }
 
-for (const [id, cylinders] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken', 8]]) {
+for (const [id, cylinders] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken', 8], ['briston', 4]]) {
   test(id + ' · Motorprofil, Beschleunigung und Audio', () => {
     sim.useVehicle(id)
     sim.prepare(true)
@@ -106,7 +106,7 @@ for (const [id,name,metres,height,tunnels] of [
   assert.ok(Math.abs(Math.max(...sim.track.map(p=>p.y))-height)<.001)
   assert.equal(sim.track.length,sim.N)
   assert.equal(sim.at(0).z,sim.at(sim.length).z)
-  for(const carId of ['velora','orsini','kairo','falken']){
+  for(const carId of ['velora','orsini','kairo','falken','briston']){
     sim.useVehicle(carId)
     sim.prepare(false,1,1)
     sim.launch()
@@ -189,4 +189,32 @@ test('Silver Valley · KI nutzt die lange Gerade und bremst vor der Bergkehre',(
     sim.useCourse(saved)
     sim.prepare(false,3,1)
   }
+})
+
+test('Seven · schnelle Lenkung, kontrollierter Kraftschluss und Leistungsübersteuern ohne Hilfe',()=>{
+ const {cfg,car}=sim
+ const previous={car:sim.vehicle.id,course:sim.course.id,assist:cfg.assist}
+ function corner(id,assist,gas){
+  sim.useVehicle(id);sim.reset(0);cfg.assist=assist
+  Object.assign(car,{u:18,gear:2,rpm:4800})
+  for(let i=0;i<18;i++)sim.tick(dt,{...fullThrottle,stick:.65,rt:.19})
+  const entry=car.w
+  for(let i=0;i<67;i++)sim.tick(dt,{...fullThrottle,stick:.46,rt:gas})
+  return {entry,yaw:car.w,slip:Math.abs(car.v),skid:car.skid}
+ }
+ try{
+  sim.useCourse('costa')
+  const s92=corner('falken',false,1)
+  const aided=corner('briston',true,1)
+  const gentle=corner('briston',false,.19)
+  const power=corner('briston',false,1)
+  assert.ok(power.entry>s92.entry*1.25)
+  assert.ok(power.yaw>aided.yaw*1.6&&power.slip>aided.slip*1.75)
+  assert.ok(power.skid>gentle.skid+.35)
+  assert.equal(car.frontDrive,0)
+  assert.ok(!sim.vehicle.awd)
+ }finally{
+  cfg.assist=previous.assist
+  sim.useCourse(previous.course);sim.useVehicle(previous.car);sim.prepare(false,3,1)
+ }
 })

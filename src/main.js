@@ -1,5 +1,6 @@
 import {home,finishes,colourOf} from './home'
 import {school} from './school'
+import {driverCamera} from './roadster'
 import {calendar,careerHud,careerResult} from './careerMenu'
 import {readCareer,countStars,finish} from './career'
 import {exams,classes,completed,readLicenses,createRun,assess,record} from './licenses'
@@ -278,7 +279,7 @@ function pause(on,title='PAUSE'){
  changed=true
  $('hud').inert=on; $('home').inert=on
  paused=on;$('overlay').hidden=!on;$('dialogtitle').textContent=title
- keys.clear();prevTS=0;accum=0;audioFrame(paused||home.open,look?4:cam)
+ keys.clear();prevTS=0;accum=0;audioFrame(paused||home.open,listener())
  if(on){
   const el=$(title==='RENNOPTIONEN'?'lapChoice':'continue')
   $('panel').scrollTop=0;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})
@@ -369,7 +370,11 @@ function startRace(){
  document.activeElement?.blur()
  sound();launch();started=true;prevTS=0;accum=0;changed=true
 }
-function changeCam(){cam=(cam+1)%4;changed=true;toast(['Verfolger','Verfolger · Nah','Motorhaube','Frontkamera'][cam],850)}
+function changeCam(){
+ cam=(cam+1)%(vehicle.id==='briston'?5:4)
+ changed=true;toast(['Verfolger','Verfolger · Nah','Motorhaube','Frontkamera','Cockpit'][cam],850)
+}
+const listener=()=>look?4:cam===4?5:cam
 $('pause').onclick=()=>pause(true)
 $('connect').onclick=()=>pause(true,'STEUERUNG')
 $('audio').onclick=()=>{sound('toggle');$('audio').blur()}
@@ -640,24 +645,29 @@ function draw(dt){
  lagPitch=damp(lagPitch,c.grade*.76+ahead.grade*.24,11,dt)
  let chase=cam<2||look||abs(orbit)>.01,near=cam===1
  let yaw=(chase?follow:c.yaw)+(look?PI:orbit)
- root.visible=chase||cam===2
- let dist=chase?(near?5.12:6.52)+sp*.53:cam===2?(vehicle.id==='velora'?-.7:-.97):vehicle.id==='velora'?-2.28:-2.44
- let elev=chase?(near?1.87:2.27):cam===2?(vehicle.id==='velora'?1.16:1.26):.71
- let x=c.x-sin(yaw)*dist,z=c.z+cos(yaw)*dist
- let ground=locate(x,z,c.s)
- if(chase&&abs(ground.d)>10.05){
- let diff=ground.d-Math.sign(ground.d)*10.05
- x-=cos(ground.a)*diff;z-=sin(ground.a)*diff
- yaw=atan2(c.x-x,z-c.z)
+ const open=vehicle.id==='briston',cockpit=open&&cam===4&&!chase
+ root.visible=chase||cam===2||cockpit
+ if(cockpit)driverCamera(root,camera)
+ else{
+  let dist=chase?(open?(near?4.28:5.55):near?5.12:6.52)+sp*.53:cam===2?(open?-.19:vehicle.id==='velora'?-.7:-.97):open?-1.77:vehicle.id==='velora'?-2.28:-2.44
+  let elev=chase?(open?(near?1.59:1.99):near?1.87:2.27):cam===2?(open?.965:vehicle.id==='velora'?1.16:1.26):open?.54:.71
+  let x=c.x-sin(yaw)*dist,z=c.z+cos(yaw)*dist
+  let ground=locate(x,z,c.s)
+  if(chase&&abs(ground.d)>10.05){
+    let diff=ground.d-Math.sign(ground.d)*10.05
+    x-=cos(ground.a)*diff;z-=sin(ground.a)*diff
+    yaw=atan2(c.x-x,z-c.z)
+  }
+  camera.position.set(x,ground.y+elev+c.bump*.34,z)
+  let pitch=lagPitch*cos(yaw-c.a)*(chase?.88:.94)
+  camera.rotation.set(pitch-(chase?(near?.193:.151):cam===2?.093:.047),-yaw,-c.roll*.26,'YXZ')
+  camera.fov=(chase?51:66)+sp*8+max(0,1-camera.aspect)*35
  }
- camera.position.set(x,ground.y+elev+c.bump*.34,z)
- let pitch=lagPitch*cos(yaw-c.a)*(chase?.88:.94)
- camera.rotation.set(pitch-(chase?(near?.193:.151):cam===2?.093:.047),-yaw,-c.roll*.26,'YXZ')
- camera.fov=(chase?51:66)+sp*8+max(0,1-camera.aspect)*35;camera.updateProjectionMatrix()
+ camera.updateProjectionMatrix()
  light(c,race,entry?.leg.light??lighting,pixelBudget)
  const rear=mirror&&!look&&!race.signal&&race.wrong<.9&&race.phase!=='finish'
  $('hud').classList.toggle('rearView',rear)
- renderViews(race.time,pixelBudget,rear,chase&&!look&&abs(orbit)<1.55,changed)
+ renderViews(race.time,pixelBudget,rear,cockpit||chase&&!look&&abs(orbit)<1.55,changed)
 }
 function frame(now){
  requestAnimationFrame(frame)
@@ -690,7 +700,7 @@ function frame(now){
  if(run)school.hud(run,started)
  changed=false
  }
- audioFrame(paused||school.result||race.phase==='finish',look?4:cam)
+ audioFrame(paused||school.result||race.phase==='finish',listener())
 }
 loadTrackside().then(()=>Promise.all([loadGarage(),loadStudio(),loadBlender(),ensureWorld(initial),
  previewRoute&&ensureWorld(previewRoute.id)])).then(()=>{

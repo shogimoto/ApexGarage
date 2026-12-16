@@ -25,6 +25,9 @@ let body,glass,vehicle,turn=0,slot=0,mirrorMaterial
 const distant=[],culled=[]
 export function installMirrors(root){
  vehicle=root
+ const open=root.name==='Briston'
+ wings.forEach((v,i)=>v.offset.set((i?1:-1)*(open?.745:1.077),open?.899:.952,open?.094:-.51))
+ centre.offset.set(0,open?1.054:1.23,open?.105:.32)
  body=root.getObjectByName('Coachwork')
  // Only the two silver lenses in the Canopy assembly. Do this after building
  // the grid so that the AI retains its original, shared metal fittings.
@@ -33,16 +36,21 @@ export function installMirrors(root){
  })
  glass.castShadow=false
  for(const lens of [...wings,centre])lens.stamp=-Infinity
- if(mirrorMaterial){glass.material=mirrorMaterial;return}
+ const lensBox=open?[.745,.899,.184,.092]:[1.077,.952,.218,.078]
+ if(mirrorMaterial){
+   mirrorMaterial.uniforms.box.value.set(...lensBox)
+   glass.material=mirrorMaterial;return
+ }
  glass.material=mirrorMaterial=new T.ShaderMaterial({
    side:T.DoubleSide,
-   uniforms:{leftRear:{value:wings[0].target.texture},rightRear:{value:wings[1].target.texture}},
+   uniforms:{box:{value:new T.Vector4(...lensBox)},leftRear:{value:wings[0].target.texture},rightRear:{value:wings[1].target.texture}},
    vertexShader:`
     varying vec2 coord;
     varying float side;
+    uniform vec4 box;
     void main(){
       side=sign(position.x);
-      coord=vec2(.5)-vec2((position.x-side*1.077)/.218,(.952-position.y)/.078);
+      coord=vec2(.5)-vec2((position.x-side*box.x)/box.z,(box.y-position.y)/box.w);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
    fragmentShader:`

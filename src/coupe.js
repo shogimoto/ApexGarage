@@ -1,3 +1,4 @@
+import {steerRoadster} from './roadster'
 import {makeTrim,fitTrim} from './trim'
 import {architecture} from './architecture'
 import {recordTraces} from './traces'
@@ -13,6 +14,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {roadMaterial,oceanMaterial,mountains,grove,paving} from './scene'
 import {localStone,softenStone} from './ranges'
 const materials={
+ Jade:metal(0x008963,-1),RacingGold:metal(0xffba16,.116),Saddle:lit(0xad5026,{side:T.DoubleSide}),
+ Piping:lit(0xf5bc70),Brightwork:metal(0xd4d8d5,.55),Rubber:lit(0x191b21,{side:T.DoubleSide}),
+ SpeedGlass:lit(0x9ac9df,{transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}),
  Ceramic:metal(0xe53b15,.22),Oxide:metal(0x5469ce,.32),GoldStripe:lit(0xeab646),
  WhiteStripe:lit(0xf6f1dc),AquaStripe:lit(0x43cacc),
  Solar:metal(0xff951a,-1),S92Red:metal(0xff4017,.19),Weave:metal(0x282e37,.085),
@@ -53,7 +57,7 @@ function register(root,id){
  root.traverse(o=>{if(o.isMesh)o.userData.finish=o.material.name})
  garage[id]={root,body,wheels}
 }
-export const bodyFinish={velora:'Vermilion',orsini:'Azzurro',kairo:'Indigo',falken:'Solar'}
+export const bodyFinish={velora:'Vermilion',orsini:'Azzurro',kairo:'Indigo',falken:'Solar',briston:'Jade'}
 export function setBodyColour(id,colour){
  materials[bodyFinish[id]].color.set(colour)
 }
@@ -94,19 +98,20 @@ export function gridVisible(visible){
 }
 export async function loadBlender(){
  initSky();initBezel()
- const [world,panoramas,velora,orsini,kairo,falken,kit]=await Promise.all([
-   loadModel('costa-sol'),unpack('panoramas'),loadModel('velora'),loadModel('orsini'),loadModel('kairo'),loadModel('falken'),loadModel('fitments')])
+ const [world,panoramas,velora,orsini,kairo,falken,briston,kit]=await Promise.all([
+   loadModel('costa-sol'),unpack('panoramas'),loadModel('velora'),loadModel('orsini'),loadModel('kairo'),loadModel('falken'),loadModel('briston'),loadModel('fitments')])
  loadProbes(panoramas,courses[0]);selectLighting()
  // The original, untuned Velora in Costa Sol supplies the shared race grid.
  // The player version has a removable wing and a separate Blender source.
  const template=world.getObjectByName('Velora')
  const gridBody=template.getObjectByName('Coachwork')
  const gridHubs=['FL','FR','RL','RR'].map(s=>template.getObjectByName('Wheel'+s))
- world.add(velora,orsini,kairo,falken)
+ world.add(velora,orsini,kairo,falken,briston)
  register(velora.getObjectByName('Velora'),'velora')
  register(world.getObjectByName('Orsini'),'orsini')
  register(world.getObjectByName('Kairo'),'kairo')
  register(falken.getObjectByName('Falken'),'falken')
+ register(briston.getObjectByName('Briston'),'briston')
  ;({root,body,wheels}=garage.velora)
  world.traverse(o=>{
    if(!o.isMesh)return
@@ -123,7 +128,7 @@ export async function loadBlender(){
    }else o.material=o.name.startsWith("Range_")?mountains:materials[tag]
    if(o.isInstancedMesh)o.computeBoundingSphere()
    o.receiveShadow=!/Range|Mediterranean|Meadow/.test(o.name)
-   o.castShadow=!/Range|Meadow|Coast_water|Shoulder|CostaSol_Road|Starting_grid|Riviera|Casa|Limestone/.test(o.name)
+   o.castShadow=tag!=='SpeedGlass'&&!/Range|Meadow|Coast_water|Shoulder|CostaSol_Road|Starting_grid|Riviera|Casa|Limestone/.test(o.name)
  })
  const shadow=tex(192,336,(g,w,h)=>{
     // Soft chassis occlusion with a tighter contact patch beneath each tyre.
@@ -140,7 +145,11 @@ export async function loadBlender(){
  })
  const blobShadow=new T.Mesh(asset('Contact').geometry,basic(0x000000,{map:shadow,transparent:true,opacity:1,depthWrite:false}))
  blobShadow.position.y=.045;root.add(blobShadow)
- for(const car of Object.values(garage))if(car.root!==root)car.root.add(blobShadow.clone())
+ for(const model of Object.values(garage))if(model.root!==root){
+  const contact=blobShadow.clone()
+  if(model===garage.briston)contact.scale.set(.868,1,.787)
+  model.root.add(contact)
+ }
  shadeRoots(world)
  coast=world
  scene.add(world,...Object.values(garage).map(model=>model.root))
@@ -170,6 +179,7 @@ export function updateCar(dt){
    wheels[i].rotation.x-=c.u*dt/wheels[i].position.y
    if(i<2)calipers[i].rotation.y=wheels[i].rotation.y=-c.steer
  }
+ if(vehicle.id==='briston')steerRoadster(garage.briston,c,vehicle)
  materials.Brake.color.set(c.brake>.09?0xffefe0:0xff6047)
  materials.Ruby.color.set(c.brake>.09?0xff2911:0xb6060b)
 }

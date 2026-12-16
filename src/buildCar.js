@@ -36,7 +36,7 @@ function measure(base,fit){
  }
  if(fit.has('headers')){
   p.headerDiameterMM+=4
-  if(!t)p.headersMM.fill(base.id==='velora'?525:base.id==='falken'?580:780)
+  if(!t)p.headersMM.fill(base.id==='velora'?525:base.id==='falken'?580:base.id==='briston'?540:780)
   p.outlet.areaMM2*=1.1;p.filling+=.011
  }
  if(fit.has('cat')){p.exhaust[0][3]*=.55;p.exhaust[0][1]*=1.12;p.filling+=.012}
@@ -58,7 +58,7 @@ function measure(base,fit){
  return result
 }
 export function buildCar(base,ids=[]){
- const fit=new Set(ids)
+ const fit=new Set(ids),light=base.id==='briston'
  const v={...base,...measure(base,fit),parts:[...fit],
   shiftUp:.17,shiftDown:.12,flywheel:1,braking:1,dry:1,wet:1,
   turnIn:1,steering:1,roll:1,transfer:1,drop:0,ride:1,
@@ -66,7 +66,7 @@ export function buildCar(base,ids=[]){
  if(fit.has('ecu'))v.up+=v.engine.limit-base.engine.limit
  if(fit.has('turbo'))v.mass+=v.awd?7:24
  if(fit.has('intake'))v.mass+=v.awd?4:-3
- if(fit.has('exhaust'))v.mass-=12
+ if(fit.has('exhaust'))v.mass-=light?5:12
  if(fit.has('diff')){
   v.traction+=.072
   if(v.awd)v.awd={maxFront:.5,response:23,preload:.18}
@@ -78,21 +78,21 @@ export function buildCar(base,ids=[]){
   v.flywheel=.7;v.mass-=4;v.launch+=210
   v.engine={...v.engine,flywheelKgM2:v.engine.flywheelKgM2*v.flywheel}
  }
- if(fit.has('springs')){v.drop=.020;v.roll=.8;v.transfer=.92;v.inertia*=.976}
+ if(fit.has('springs')){v.drop=.020;v.roll=light?v.roll*.8:.8;v.transfer=light?v.transfer*.92:.92;v.inertia*=.976}
  if(fit.has('coilovers')){
-  v.drop=.035;v.roll=.62;v.transfer=.84;v.inertia*=.956
+  v.drop=.035;v.roll=light?v.roll*.62:.62;v.transfer=light?v.transfer*.84:.84;v.inertia*=.956
   v.turnIn*=1.07;v.ride=1.18;v.dry*=1.025;v.wet*=1.014
  }
  if(fit.has('frontbar')){v.turnIn*=1.13;v.roll*=.86}
  if(fit.has('rearbar')){v.inertia*=.91;v.roll*=.85}
  if(fit.has('rack'))v.steering*=1.16
  if(fit.has('pads'))v.braking*=1.065
- if(fit.has('ceramic')){v.braking*=1.092;v.mass-=9}
+ if(fit.has('ceramic')){v.braking*=1.092;v.mass-=light?4:9}
  if(fit.has('sport')){v.dry*=1.075;v.wet*=1.045}
  if(fit.has('slick')){v.dry*=1.16;v.wet*=.78}
  if(fit.has('rain')){v.dry*=.955;v.wet*=1.155}
- if(fit.has('carbon')){v.mass-=base.id==='velora'?84:106;v.inertia*=.945}
- if(fit.has('rims')){v.mass-=14;v.inertia*=.976}
+ if(fit.has('carbon')){v.mass-=light?22:base.id==='velora'?84:106;v.inertia*=.945}
+ if(fit.has('rims')){v.mass-=light?6:14;v.inertia*=.976}
  if(fit.has('splitter')){v.aero+=.000205;v.balance+=.018;v.resistance*=1.023;v.mass+=3}
  if(fit.has('floor')){v.aero+=.000185;v.resistance*=.969;v.mass+=4}
  if(fit.has('wing')){v.aero+=.00039;v.balance-=.024;v.resistance*=1.094;v.mass+=6}

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {length,locate,clamp,sin,cos,wrap} from './physics'
+import {vehicle,length,locate,clamp,sin,cos,wrap} from './physics'
 
 // Two guard rows make bilinear filtering continuous between adjacent tiles,
 // including between the last bend and the next lap. Only upload changed tiles.
@@ -69,8 +69,9 @@ export function recordTraces(c,session){
  const strength=clamp((Math.abs(c.u)-5)/11,0,1)*Math.max(hardBrake*.42,clamp((c.skid-.13)*1.43,0,1))
  if(!(strength>.016)||Math.abs(c.d)>8.95){last=null;return}
  const f=sin(c.yaw),r=cos(c.yaw)
- const pair=[-.865,.865].map(x=>{
-   const p=locate(c.x-f*1.36+r*x,c.z+r*1.36+f*x,c.s)
+ const half=(vehicle.rearTrack??1.73)/2
+ const pair=[-half,half].map(x=>{
+   const p=locate(c.x-f*vehicle.rear+r*x,c.z+r*vehicle.rear+f*x,c.s)
    return {d:p.d,s:p.s,strength}
  })
  if(last){

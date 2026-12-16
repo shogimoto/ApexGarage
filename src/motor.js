@@ -50,6 +50,21 @@ export const falken={
   intake:[[.206,.143,319,.135],[.324,.084,299,.11]]
 }
 
+// 1,998 cm³ naturally aspirated inline four. The two pairs of cylinders
+// in the 4-2-1 manifold fire 360 degrees apart before the side silencer.
+export const briston={
+  name:'Briston Seven 2.0 R4',boreMM:86,strokeMM:86,rodMM:146,compression:12.4,
+  idle:1080,limit:8600,flywheelKgM2:.108,
+  order:[1,3,4,2],firingDegrees:[0,180,360,540],
+  inlet:{open:340,close:598,areaMM2:1510},outlet:{open:125,close:374,areaMM2:1220},
+  sparkAdvance:21,burnDegrees:58,fuelJkg:43.5e6,airFuel:13.3,heatFraction:.81,
+  headersMM:[515,477,493,526],headerDiameterMM:42,
+  banks:[[1,4],[2,3]],bankPipes:[[.413,.052,845,.05],[.427,.052,830,.05]],
+  exhaust:[[.44,.064,761,.068],[.56,.126,665,.22],[.245,.065,555,.068]],
+  inletRunnerMM:[224,223,223,224],inletDiameterMM:45,
+  intake:[[.161,.118,316,.12],[.256,.08,299,.082]]
+}
+
 // 2,568 cm³ inline six. A parallel turbocharger on each three-cylinder
 // exhaust collector, with alternating pulses every 120 crank degrees.
 export const kairo={
@@ -403,8 +418,15 @@ export class Engine{
       const x=[4.4,3.0,2.95,4.6,8.6][cam]??4.4
       const y=[1.91,1.52,.8,.42,1.91][cam]??1.91
       const h=[7.8,6.4,1.05,1.3,4.7][cam]??7.8
-      this.rear.place(x,y,.014)
-      this.front.place(h,.59,-.045)
+      // The open cockpit is left of the side exhaust and just aft of
+      // the four intake runners. A right-side source reaches the right ear first.
+      if(cam===5){
+        this.rear.place(1.08,.788,-.073)
+        this.front.place(1.12,.425,-.019)
+      }else{
+        this.rear.place(x,y,.014)
+        this.front.place(h,.59,-.045)
+      }
     }
   }
   render(left,right){
