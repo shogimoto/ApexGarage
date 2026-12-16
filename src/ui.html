@@ -302,6 +302,7 @@ output{text-align:right;font:700 16px barlow-condensed}
 
 /*GARAGECSS*/
 /*TUNECSS*/
+/*SCHOOLCSS*/
 #workshop .thumb.r6{background-image:url("data:image/webp;base64,/*KAIPARTS*/");background-size:500% 100%}
 #dealer nav .choice{min-width:0;width:12.1vw;gap:.32vw;padding:0 .45vw;font-size:clamp(12px,1.19vw,22px)}
 #dealer nav .choice canvas{width:6.4vw}
@@ -351,6 +352,7 @@ output{text-align:right;font:700 16px barlow-condensed}
    <button id="tuneMenu"><svg viewBox="0 0 24 24"><path d="M20 3a6 6 0 01-6.75 8.7l-8.5 8.5a2.1 2.1 0 01-3-3l8.5-8.5A6 6 0 0118 2l-4 4 2.5 2.5L21 4Z"/></svg>Tuning-Werkstatt</button>
    <button id="paintMenu"><svg viewBox="0 0 24 24"><path d="m4 10 5-5 9 9-7 7-9-9 2-2Zm7-3L5 1M2 12h15M21 13c-1 2-4 5-2 7a2.3 2.3 0 0 0 4-2Z"/></svg>Lackierung</button>
    <button id="statsMenu"><svg viewBox="0 0 24 24"><path d="M3 14c0-7 4-11 10-11s9 5 9 10v6L9 21l-6-4zM3 11h11l-2 5H3m14-4h1"/></svg>Fahrerprofil</button>
+   <button id="licenseMenu"><svg viewBox="0 0 24 24"><path d="M5 2h14l-4.1 8.3M9 10.3 5 2m4.7 0 2.8 5.7L15.3 2"/><circle cx="12" cy="15.3" r="6.3"/><path d="m9.3 15.1 2 2 3.8-4"/></svg>Lizenzprüfungen</button>
    <button id="settingsMenu"><svg viewBox="0 0 24 24"><path d="M3 5h4m5 0h9M3 12h10m5 0h3M3 19h2m5 0h11"/><circle cx="9.5" cy="5" r="2.3"/><circle cx="15.5" cy="12" r="2.3"/><circle cx="7.5" cy="19" r="2.3"/></svg>Einstellungen</button>
   </nav>
   <section id="garageDetails" hidden>
@@ -370,7 +372,14 @@ output{text-align:right;font:700 16px barlow-condensed}
  </aside>
  <footer><div id="garageHints"></div><span id="garagePad"></span></footer>
 </section>
+/*SCHOOLPANEL*/
 <main id="hud" hidden>
+ <section id="examGuide" hidden>
+  <div id="examMeter"><div></div></div>
+  <div id="examStep"></div>
+  <div id="examInstruction"></div>
+  <button id="resetExam"></button><button id="leaveExam"></button>
+ </section>
  <section id="laps">
  <div id="brand"><svg viewBox="0 0 48 32"><path d="M0 30 24 2H36L46 30H34L28 12 13 30Z"/><path d="M19 30 28 20 31 30Z"/></svg>APEX<span>GARAGE</span></div>
  <div id="classify">

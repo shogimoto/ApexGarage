@@ -47,6 +47,8 @@ function build() {
     TUNEATLAS: texture('tuning.webp'),
     TUNECSS: read('src/workshop.css').toString(),
     TUNEPANEL: read('src/workshop.html').toString(),
+    SCHOOLCSS: read('src/school.css').toString(),
+    SCHOOLPANEL: read('src/school.html').toString(),
     GARAGECSS: read('src/garage.css').toString(),
     FITMENTS: model(read('assets/models/Fitments.glb')),
     SHOWROOM: model(read('assets/models/Showroom.glb')),

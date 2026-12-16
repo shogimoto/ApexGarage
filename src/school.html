@@ -1,0 +1,41 @@
+<section id="school" hidden aria-label="Lizenzprüfungen">
+ <header>
+  <div class="schoolBrand"><svg viewBox="0 0 48 32"><path d="M0 30 24 2H36L46 30H34L28 12 13 30Z"/><path d="M19 30 28 20 31 30Z"/></svg>APEX GARAGE <small>Fahrschule</small></div>
+  <div id="bookSummary"></div>
+  <button id="leaveSchool">Zurück <kbd>Esc</kbd></button>
+ </header>
+ <aside>
+  <div class="schoolLabel">Lizenzklasse</div>
+  <div id="classTabs" role="group" aria-label="Lizenzklasse"></div>
+  <div class="classHeading"><h2 id="className"></h2><b id="classProgress"></b></div>
+  <div id="examList" role="group" aria-label="Prüfungen"></div>
+  <div id="classRule"></div>
+ </aside>
+ <section id="briefing" aria-live="polite">
+  <div class="schoolLabel" id="loanCar"></div>
+  <h2 id="examTitle"></h2>
+  <p id="examTip"></p>
+  <div class="medalMarks" id="examMarks"></div>
+  <div class="schoolPlay"><div><small>Bestzeit</small><b id="examBest"></b></div>
+   <button id="examStart" class="schoolGo"></button>
+  </div>
+ </section>
+ <footer id="schoolKeys"></footer>
+</section>
+<section id="examResult" role="dialog" aria-modal="true" hidden aria-labelledby="awardTitle">
+ <article>
+  <div class="schoolLabel" id="awardTask"></div>
+  <div id="awardHeader">
+   <div id="awardIcon"></div>
+   <div><h2 id="awardTitle"></h2><b id="awardTime"></b></div>
+  </div>
+  <div id="examFeedback"></div>
+  <div id="awardMarks" class="medalMarks"></div>
+  <div id="awardStats"></div>
+  <div id="awardActions">
+   <button id="examBack">Übersicht</button>
+   <button id="examAgain">Wiederholen</button>
+   <button id="examNext">Weiter</button>
+  </div>
+ </article>
+</section>

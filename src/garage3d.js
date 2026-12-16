@@ -131,11 +131,11 @@ export async function loadGarage(){
  probe.update(renderer,hall)
  floor.material=mirror
 }
-export function renderGarage(id,colour,angle,height,zoom,free,preview=null){
- coastSign.visible=course.id==='costa'
- mountainSign.visible=course.id==='nero'
- tokyoSign.visible=course.id==='tokyo'
- silverSign.visible=course.id==='silver'
+export function renderGarage(id,colour,angle,height,zoom,free,preview=null,route=course){
+ coastSign.visible=route.id==='costa'
+ mountainSign.visible=route.id==='nero'
+ tokyoSign.visible=route.id==='tokyo'
+ silverSign.visible=route.id==='silver'
  if(!cars.has(id)){
   const car=displayModel(id,environment.texture)
   car.model.rotation.y=yaw

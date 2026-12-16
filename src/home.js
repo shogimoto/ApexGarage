@@ -128,7 +128,7 @@ function refresh(){
   stats([['Motor',v.litres],['Begrenzer',v.engine.limit.toLocaleString('de-DE')+' U/min'],['Leistung',v.ps+' PS'],['Drehmoment',v.nm+' Nm'],['Gewicht',v.mass.toLocaleString('de-DE')+' kg'],['Antrieb',v.awd?'Variabler Allrad':'Heckantrieb']])
  }else if(profile){
   $('garageTitle').textContent=course.name
-  stats([['Rennen gesamt',api.stats.races],['Siege',api.stats.wins],['Podestplätze',api.stats.podium],
+  stats([['Rennen gesamt',api.stats.races],['Siege',api.stats.wins],['Podestplätze',api.stats.podium],['Lizenzen',api.licenses],
     ...vehicles.filter(api.unlocked).map(v=>[v.name+' '+v.model+(v.parts.length?' · Tuning':' · Serie'),api.records[v.id]?clock(api.records[v.id]):'–'])])
  }
  dirty=true;hints()
@@ -172,6 +172,7 @@ function activate(){
   case 'tuneMenu':resetCamera();show('tuning');break
   case 'paintMenu':show('paint');break
   case 'statsMenu':show('stats');break
+  case 'licenseMenu':api.school();break
   case 'settingsMenu':api.settings();break
  }
 }
@@ -213,6 +214,7 @@ function command(key){
 export const home={
  get open(){return !garage.hidden},
  get section(){return section},
+ focusSchool(){select(entries.indexOf($('licenseMenu')))},
  init(callbacks){
   api=callbacks
   bench.init(api,()=>{resetCamera();show()},rear=>{

@@ -4,6 +4,44 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Fahrschule mit 16 Lizenzprüfungen
+
+[**Erste Prüfung starten**](https://shogimoto.github.io/ApexGarage/?lizenz=B1) · [**Mit der nächsten offenen Aufgabe weitermachen**](https://shogimoto.github.io/ApexGarage/?lizenz)
+
+Wähle in der Garage **Lizenzprüfungen**. Die Fahrschule stellt dir für jede Aufgabe ein Serienauto bereit, auch wenn du es noch nicht besitzt. Bei **B1** fährst du den Velora GT-S aus dem Stand über 150 Meter. Bestätige mit **A** oder **Enter** und gib mit **RT** oder **W** Gas. Erst dann startet die Uhr.
+
+![Prüfungsübersicht mit Lizenzfortschritt und Medaillenzeiten](docs/screenshots/Lizenz-Fahrschule.jpg)
+
+| Lizenz | Aufgaben | Bonus |
+| --- | --- | ---: |
+| B · Grundlagen | Beschleunigen, Zielbremsen, Scheitelpunkt, Slalom | 2.000 Cr. |
+| A · Fahrtechnik | Kehre am Passo Nero, Bremsen bei Nässe, Brückensprint, Küstenpassage | 3.000 Cr. |
+| I · International | Nachtslalom, Bremsen im Gefälle, Bergpassage, Stadtsektor | 5.000 Cr. |
+| S · Superlizenz | Je eine ganze Runde auf Costa Sol, Passo Nero, Neo Tokyo und Silver Valley | 10.000 Cr. |
+
+Innerhalb einer Klasse ist die Reihenfolge frei. Wenn du in allen vier Aufgaben mindestens Bronze holst, erhältst du die Lizenz und schaltest die nächste Klasse frei. Alle bisherigen Spielmodi bleiben von Anfang an verfügbar. Erworbene Lizenzen findest du auch im Fahrerprofil.
+
+| Aktion | Xbox-Controller | Tastatur |
+| --- | --- | --- |
+| Klasse wechseln | LB / RB | ← / → |
+| Aufgabe wählen | Steuerkreuz ↑ ↓ oder linker Stick | ↑ / ↓ |
+| Bestätigen | A | Enter |
+| Gas / Bremse | RT / LT | W / S |
+| Prüfung wiederholen | X | R |
+| Lauf abbrechen und zur Übersicht | B | Q |
+| Pause | Menü | Esc oder P |
+| Ergebnis schließen oder Fahrschule verlassen | B | Esc |
+
+Beim **Zielbremsen** beschleunigst du bis zur roten Markierung und hältst den Wagen in der grünen Fläche an. Im **Slalom** zeigen nummerierte Tore und eine gestrichelte Linie den Weg. Der Versuch endet, wenn du ein Tor verfehlst, über die Randsteine hinausfährst oder mehr als vier Meter zurücksetzt.
+
+![Slalom mit Toren in Silver Valley](docs/screenshots/Lizenz-Slalom.jpg)
+
+![Markierungen beim Zielbremsen in Silver Valley](docs/screenshots/Lizenz-Bremsen.jpg)
+
+Bronze bringt 600 Cr., Silber 1.000 Cr. und Gold 1.600 Cr. pro Prüfung. Bei einer besseren Medaille bekommst du die Differenz. Zusammen mit den vier einmaligen Lizenzboni kannst du **45.600 Cr.** verdienen. Beim Verlassen der Prüfung erhältst du dein eigenes Fahrzeug mit deinem Setup und deine bisherige Strecke zurück. Die Fahrschule speichert ihre Zeiten getrennt von deinen Renn- und Zeitfahrdaten.
+
+![Gold und Freischaltung der nächsten Lizenzklasse](docs/screenshots/Lizenz-Ergebnis.jpg)
+
 ## Silver Valley in der Sierra Nevada
 
 [**Silver Valley kostenlos im Falken S92 testen**](https://shogimoto.github.io/ApexGarage/?probe=falken&strecke=silver) · [Blender-Szene herunterladen](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/blender/SilverValley.blend)
@@ -199,9 +237,9 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (20,94 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (20,95 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
-Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
+Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
 ![Probefahrt im Orsini 500 R auf der Startgeraden von Costa Sol](docs/screenshots/CostaSol-Testfahrt.jpg)
 
@@ -243,7 +281,7 @@ In der Startaufstellung kommst du mit **B** oder **Esc** zurück in die Garage. 
 | Pause und Optionen | Esc oder P | Menü |
 | Ton umschalten | M | View |
 
-Gekaufte Fahrzeuge, Guthaben, Teilelager, Setups, Fahrzeugwahl, Lack, Optionen, Rennstatistik und Bestzeiten liegen im lokalen Browserspeicher. Online- und Offline-Version speichern diese Daten getrennt. Wenn du bereits gespielt hast, behalte das Browserprofil und möglichst den Dateipfad bei. Je nach Browser kann ein neuer Speicherort einen eigenen Spielstand bekommen.
+Gekaufte Fahrzeuge, Guthaben, Teilelager, Setups, Fahrzeugwahl, Lack, Optionen, Rennstatistik, Lizenzfortschritt und Bestzeiten liegen im lokalen Browserspeicher. Online- und Offline-Version speichern diese Daten getrennt. Wenn du bereits gespielt hast, behalte das Browserprofil und möglichst den Dateipfad bei. Je nach Browser kann ein neuer Speicherort einen eigenen Spielstand bekommen.
 
 ## Aus dem Quellcode bauen
 
@@ -257,6 +295,7 @@ npm run verify
 ```
 
 - `npm test` prüft alle vier Strecken, die Menüeingaben, alle vier Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.
 
@@ -270,6 +309,7 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | --- | --- |
 | [src](src/) | Spiellogik, Benutzeroberfläche, Händler, Fahrphysik und WebGL-Darstellung |
 | [src/tuning.js](src/tuning.js) und [src/buildCar.js](src/buildCar.js) | Teilekatalog, Käufe, Setups, Prämien und Berechnung der Fahrzeugdaten |
+| [src/licenses.js](src/licenses.js), [src/school.js](src/school.js) und [src/trainingTrack.js](src/trainingTrack.js) | Prüfungen, Bewertung, Fahrschule und temporäre 3D-Markierungen |
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6, V8 und R6 Biturbo |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
