@@ -168,7 +168,7 @@ const fragment=studio+`
    #endif
  }`
 const finishes={
- Giallo:[0xffce08,1.1,.71],Verde:[0x03915f,.46,.17],Rosso:[0xf01f0b,.68,.45],
+ Plum:[0x9244ee,1.04,.71],Giallo:[0xffce08,1.1,.71],Verde:[0x03915f,.46,.17],Rosso:[0xf01f0b,.68,.45],
  Kurenai:[0xe50d48,1.16,.76],Jade:[0x008963,1.15,.76],RacingGold:[0xffba16,.81,.43],Saddle:[0xad5026,.28,.05],Piping:[0xf5bc70,.31,.05],
  Brightwork:[0xd4d8d5,1.52,1],SpeedGlass:[0x99cadf,1.8,.73],
  Ceramic:[0xfb4021,.76,.58],Oxide:[0x506fd6,1.52,1],GoldStripe:[0xffbf3d,.09,.19],WhiteStripe:[0xe6e9f4,.09,.19],AquaStripe:[0x57dbd5,.09,.19],
@@ -250,7 +250,7 @@ export function displayCar(id,angle){
  let size=renderer.getDrawingBufferSize(uniforms.size.value)
  const ratio=size.x/size.y,portrait=ratio<.94
  const x=portrait?.5:.66,y=portrait?.47:.455
- const scale=(id==='briston'?1.16:1)*Math.min(size.x*(portrait?.179:.121),size.y*(portrait?.155:.214))
+ const scale=(id==='briston'?1.16:id==='venom'?.932:1)*Math.min(size.x*(portrait?.179:.121),size.y*(portrait?.155:.214))
  uniforms.scale.value=scale
  uniforms.azimuth.value=angle
  uniforms.compact.value=+(id==='briston')
@@ -278,7 +278,7 @@ export function thumbnails(){
   if(!models.has(id))makeModel(id)
   for(const [name,model] of models)model.visible=name===id
   const obj=models.get(id)
-  cam.fov=id==='briston'?10.1:12.6;cam.updateProjectionMatrix()
+  cam.fov=id==='briston'?10.1:id==='venom'?13.5:12.6;cam.updateProjectionMatrix()
   obj.rotation.y=1.99;obj.children[1].visible=false
   renderer.render(stage,cam)
   renderer.readRenderTargetPixels(rt,0,0,320,144,buf)

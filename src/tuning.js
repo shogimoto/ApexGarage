@@ -101,7 +101,18 @@ const v10Parts=parts.map(p=>{
   default:return p
  }
 })
-export const catalogue=id=>id==='veloce'?v10Parts:id==='akari'?rotaryParts:id==='briston'?lightweight:id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
+const muscleParts=parts.map(p=>{
+ switch(p.id){
+  case 'ecu':return {...p,venomTile:0,name:'V8 Sportsteuergerät',description:'Passt die Zündung an und erhöht die Zylinderfüllung. Der Begrenzer bleibt bei 6.600 U/min.'}
+  case 'turbo':return {...p,venomTile:1,name:'Kompressor-Riemenscheibe',price:6900,description:'Die kleinere Scheibe dreht den Kompressor 2,69-mal statt 2,36-mal pro Kurbelumdrehung. Mehr Ladedruck und höherer Leistungsbedarf am Riemen.'}
+  case 'intake':return {...p,venomTile:2,name:'Wasser-Ladeluftkühler',price:4900,description:'Ein größerer Wärmetauscher und kürzere Ansaugwege erhöhen die Luftdichte. Wiegt 4 kg mehr.'}
+  case 'headers':return {...p,venomTile:3,name:'V8 Langrohrkrümmer',description:'Acht gleich lange Rohre mit je 780 mm führen in zwei getrennte Sammler.'}
+  case 'diff':return {...p,venomTile:4,name:'Lamellen-Sperrdifferenzial',description:'Die Lamellensperre überträgt beim Herausbeschleunigen mehr Drehmoment an die Hinterräder.'}
+  case 'exhaust':return {...p,name:'Duplex-Sportauspuff',description:'Zwei getrennte Abgaswege mit weniger Dämpfung und vier Titan-Endrohren. Spart 12 kg.'}
+  default:return p
+ }
+})
+export const catalogue=id=>id==='venom'?muscleParts:id==='veloce'?v10Parts:id==='akari'?rotaryParts:id==='briston'?lightweight:id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
 const byId=new Map(parts.map(p=>[p.id,p]))
 export const part=id=>byId.get(id)
 export const credits=n=>n.toLocaleString('de-DE')+' Cr.'
@@ -115,7 +126,7 @@ export function fitted(ids,id){
 function valid(value,max){
  return Number.isSafeInteger(value)&&value>=0&&value<=max
 }
-const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased'],['briston','bristonPurchased'],['akari','akariPurchased'],['veloce','velocePurchased']])
+const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased'],['briston','bristonPurchased'],['akari','akariPurchased'],['veloce','velocePurchased'],['venom','venomPurchased']])
 export const ownsCar=(state,id)=>!purchaseFlags.has(id)||state[purchaseFlags.get(id)]===true
 export function readWorkshop(raw){
  const state={balance:valid(raw?.balance,999999999)?raw.balance:45000}

@@ -1,6 +1,7 @@
+import {tractionState,tractionThrottle,rearAxle} from './traction'
 import {activeAero,stowed,actuate} from './aero'
 import {buildCar} from './buildCar'
-import {velora,orsini,kairo,falken,briston,akari,veloce,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
+import {velora,orsini,kairo,falken,briston,akari,veloce,venom,Supercharger,beltPressure,beltTorque,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
 const stock=[
  {id:'velora',name:'Velora',model:'GT-S',engine:velora,litres:'3,5 l V6',mass:1340,
   color:'#ff4322',description:'Kurzer Radstand und wenig Gewicht für schnelle Richtungswechsel.',
@@ -42,7 +43,15 @@ const stock=[
   rearTrack:1.78,revCeiling:9200,
   chassis:{turnIn:1.105,steering:1.032,steerRate:22,roll:.62,transfer:.805,centreHeight:.427,
    rearStiffness:14.5,yawDamping:.78,stability:1.16,activeAero,shiftUp:.055,shiftDown:.07,
-   dry:1.13,wet:1.02,braking:1.08,aero:.000365}}
+   dry:1.13,wet:1.02,braking:1.08,aero:.000365}},
+ {id:'venom',name:'Detroit',model:'Venom',engine:venom,litres:'6,4 l V8 Kompressor',mass:1820,price:82000,
+  color:'#9244ee',description:'Riemengetriebener Kompressor und Heckantrieb. Gib am Kurvenausgang dosiert Gas. Abruptes Lupfen macht das Heck leicht.',
+  final:3.34,gears:[3.02,3.09,2.1,1.53,1.19,.96,.78],up:6420,down:3720,
+  front:1.34,rear:1.57,load:1.57/2.91,inertia:1.92,resistance:.000286,traction:.69,radius:.357,launch:1990,
+  halfWidth:1.027,halfLength:2.49,rearTrack:1.742,revCeiling:6600,
+  chassis:{axleInertia:3.32,centreHeight:.565,turnIn:.994,steerRate:15,roll:1.29,transfer:1.28,
+   rearStiffness:12.65,powerSlip:.935,slipFalloff:.26,stability:1.37,yawDamping:.44,
+   dry:1.045,wet:.972,aero:.00019}}
 ]
 export const vehicles=stock.map(v=>buildCar(v))
 export let vehicle=vehicles[0],engineProfile=vehicle.engine
@@ -185,11 +194,12 @@ export function locate(x,z,near){
  return {...road,d,s:wrap(s,length)}
 }
 
-export const cfg={sensitivity:1.3,dead:0.09,rumble:true,volume:0.36,assist:true}
+export const cfg={sensitivity:1.3,dead:0.09,rumble:true,volume:0.36,assist:true,tractionMode:0}
 export const car={s:0}
 export function reset(s=0){
  const p=at(s)
- Object.assign(car,{aero:vehicle.activeAero?stowed():null,turbo:engineProfile.twins?new TwinTurbo(engineProfile.twins):null,
+ Object.assign(car,{blower:engineProfile.blower?new Supercharger(engineProfile):null,
+   tc:vehicle.axleInertia?tractionState():null,inlet:0,aero:vehicle.activeAero?stowed():null,turbo:engineProfile.twins?new TwinTurbo(engineProfile.twins):null,
    hand:false,wheelSlip:0,
    coupling:vehicle.awd?.preload||0,split:vehicle.awd?.preload||0,frontDrive:0,rearDrive:0,...p,s:course.straight?s:wrap(s,length),yaw:p.a,u:0,v:0,w:0,turn:0,steer:0,d:0,gear:1,rpm:engineProfile.idle,cut:false,shift:0,reverse:0,g:0,ax:0,ay:0,roll:0,tilt:p.grade,slip:0,bump:0,brake:0,gas:0,impact:0,skid:0})
 }
@@ -224,6 +234,8 @@ export function tick(h,input){
  else if(c.gear>1&&rpm<(th>.6?vehicle.down:vehicle.down*.73)&&s*ratio[c.gear-1]*rpmPerMS<vehicle.up-380){c.gear--;c.shift=vehicle.shiftDown}
  }
  const motor=engineProfile
+ if(c.tc)th=tractionThrottle(c,cfg.tractionMode,th,h)
+ c.inlet=th
  rpm=(s+c.wheelSlip)*ratio[max(0,c.gear)]*rpmPerMS
  const launch=motor.idle+th*vehicle.launch
  const coupling=clamp((rpm-motor.idle)/800,0,1)
@@ -237,6 +249,15 @@ export function tick(h,input){
  const extraLoad=(c.aero?.downforce??0)/mass
  const mu=grass?.49:kerb?.91:1.12,grip=mu*(course.grip??1)*(course.wet?vehicle.wet:vehicle.dry)*(normalLoad+extraLoad)
  let crankTorque=torqueAt(dyno,c.rpm,c.cut?0:th)
+ if(c.blower){
+   const b=motor.blower,boost=c.blower.step(h,c.rpm,th,c.cut)
+   // Interpolate gross indicated torque, then debit actual belt work once.
+   const peak=beltPressure(motor,c.rpm,c.cut?0:th)
+   const base=torqueAt(vehicle.offBoost,c.rpm,c.cut?0:th)
+   const gross=crankTorque+beltTorque(b,c.rpm,peak)
+   const factor=peak>.01?min(1.25,densityGain(b,boost)/densityGain(b,peak)):1
+   crankTorque=base+(gross-base)*factor-c.blower.loss
+ }
  if(c.turbo){
    const t=motor.twins,boost=c.turbo.step(h,c.rpm,th,c.cut)
    if(!c.cut){
@@ -259,7 +280,8 @@ export function tick(h,input){
  // only when the optional aid is on. The unassisted setup can saturate
  // the rear tyres even in a higher gear.
  let drive=min(demand,grip*vehicle.traction)
- if(vehicle.powerSlip){
+ if(c.tc)drive=rearAxle(c,vehicle,demand,grip,load,s,h)
+ else if(vehicle.powerSlip){
    const lateral=clamp(abs(c.ay)/grip,0,.98)
    const diffGain=vehicle.traction/vehicle.baseTraction
    const torqueLimit=diffGain*(cfg.assist&&!hand?sqrt(1-.84*lateral*lateral):1)
@@ -292,7 +314,9 @@ export function tick(h,input){
    c.split=drive>0?c.frontDrive/drive:c.coupling
  }else c.rearDrive=drive
  if(rev)drive=-drive
- const drag=vehicle.resistance*s*s+(c.aero?.drag??0)/mass+(grass?2.45:.16)+coupling*max(0,-wheelTorque)/(radius*mass)
+ const engineBrake=coupling*max(0,-wheelTorque)/(radius*mass)
+ if(c.tc)c.tc.braking=engineBrake
+ const drag=vehicle.resistance*s*s+(c.aero?.drag??0)/mass+(grass?2.45:.16)+engineBrake
  const resist=drag+grip*bt*.97*vehicle.braking+(hand?3.9:0)
  let acc=drive-9.81*sin(c.grade)*cos(heading)
  let forward=u+h*acc
@@ -300,6 +324,14 @@ export function tick(h,input){
  // Bicycle model. Axle loading, tyre saturation and combined grip under power.
  let front=grip*load*sqrt(max(.28,1-.55*bt*bt-.62*(c.frontDrive/(grip*load))**2)),
  rear=grip*(1-load)*sqrt(max(.28,1-(vehicle.powerSlip??.62)*(c.rearDrive/(grip*(1-load)))**2-.48*bt*bt))*(hand?.3:1)
+ if(c.tc){
+   // On a rapid lift, engine braking and driveline wind-down consume
+   // some rear grip while the vertical load moves to the front axle.
+   const spin=min(1,max(0,c.tc.slip-.065)*2.5)
+   const brake=min(.91,c.tc.braking/(grip*(1-load)))
+   const transient=c.tc.lift*min(1,s/16)*min(1,abs(c.ay)/6)
+   rear*=sqrt(1-brake*brake)*(1-.42*spin)*(1-.32*transient)
+ }
  if(vehicle.drift)rear*=1-.2*min(1,c.wheelSlip/max(1,s*.22))
  let af=c.steer*sign(u)-atan2(v+fa*w,max(3,s)),ar=-atan2(v-ra*w,max(3,s))
  let ff=front*Math.tanh(af*12*vehicle.turnIn),fr=rear*Math.tanh(ar*(vehicle.rearStiffness??13))
@@ -342,4 +374,5 @@ export function tick(h,input){
  c.tilt=damp(c.tilt,c.ax*.003*vehicle.transfer+Math.atan(Math.tan(road.grade)*cos(diff)),16,h)
  c.bump=vehicle.ride*(kerb?.021:grass?.029:0)*min(s/6,1)*sin(road.s*3.1)
  c.skid=clamp((max(abs(af),abs(ar))-.108)*4+hand*.63,0,1)*min(1,s/9)
+ if(c.tc)c.skid=max(c.skid,clamp((c.tc.slip-.09)*3.2,0,1))
 }

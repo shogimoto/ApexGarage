@@ -35,6 +35,23 @@ export const orsini = {
   intake:[[.342,.133,319,.178],[.569,.092,299,.15]]
 }
 
+// Longitudinal 6.4 l cross-plane V8. The two cylinder banks keep their
+// uneven 90/180/270 degree exhaust pulses all the way to separate outlets.
+export const venom={
+  name:'Detroit Venom 6.4 V8',boreMM:104,strokeMM:94.2,rodMM:160,compression:9.55,
+  idle:690,limit:6600,flywheelKgM2:.369,
+  order:[1,8,7,2,6,5,4,3],firingDegrees:[0,90,180,270,360,450,540,630],
+  inlet:{open:347,close:581,areaMM2:1590},outlet:{open:129,close:371,areaMM2:1350},
+  sparkAdvance:17,burnDegrees:67,fuelJkg:43.5e6,airFuel:12.65,heatFraction:.79,
+  headersMM:[871,746,813,696,652,759,588,725],headerDiameterMM:49,
+  banks:[[1,3,5,7],[2,4,6,8]],bankPipes:[[1.25,.069,811,.067],[1.39,.069,793,.07]],
+  dualExhaust:true,exhaust:[[1.49,.076,691,.078],[.63,.151,581,.234],[.94,.085,502,.074]],
+  inletRunnerMM:[336,311,320,312,319,333,350,362],inletDiameterMM:49,
+  intake:[[.318,.147,315,.17],[.472,.119,299,.15]],
+  // Swept volume per rotor revolution and intake plenum volume in litres.
+  blower:{litres:2.65,ratio:2.36,lobes:4,leakRPM:245,cooling:.77,plenum:7.8,efficiency:.72}
+}
+
 // Short-stroke 4.0 litre naturally aspirated V8. IDs 1–4 and 5–8 are
 // opposite banks. Each primary and throttle runner feeds its own duct.
 export const falken={
@@ -131,6 +148,40 @@ export function densityGain(t,bar){
  const heat=(pr**.286-1)/.72
  return pr/(1+(1-t.cooling)*heat)-1
 }
+// Positive displacement pump driven by the crank, with an unloading
+// bypass. Flow per crank revolution is compared with a four-stroke's
+// demand. Leakage is a larger fraction of throughput at low shaft speed.
+function displacement(p){
+ return area(p.boreMM*.001)*p.strokeMM*p.order.length
+}
+export function beltPressure(p,rpm,gas){
+ const b=p.blower
+ const ratio=2*b.litres*b.ratio/displacement(p)
+ const fill=.973*(1-b.leakRPM/max(rpm,500))
+ return max(0,ratio*fill-1)*(atm/1e5)*gas*gas
+}
+// Pressure-volume work and rotor friction, reflected to the crank in Nm.
+export function beltTorque(b,rpm,bar){
+ return bar*1e5*b.litres*.001*b.ratio/(2*PI*b.efficiency)+2.4+.00039*rpm*b.ratio
+}
+export class Supercharger{
+ constructor(profile){
+  this.p=profile
+  this.rpm=profile.idle*profile.blower.ratio
+  this.boost=0
+  this.loss=beltTorque(profile.blower,profile.idle,0)
+ }
+ step(dt,rpm,gas,cut){
+  const b=this.p.blower
+  this.rpm=rpm*b.ratio
+  const target=beltPressure(this.p,rpm,cut?0:gas)
+  const flow=this.rpm*b.litres/60
+  const rate=flow/b.plenum+(target<this.boost?36:0)
+  this.boost+=(target-this.boost)*(1-exp(-dt*rate))
+  this.loss=beltTorque(b,rpm,this.boost)
+  return this.boost
+ }
+}
 export class TwinTurbo{
  constructor(spec){
   this.spec=spec
@@ -159,8 +210,8 @@ export class TwinTurbo{
 function pressureLoad(rpm,throttle,profile,actual){
   const fill=profile.filling??1
   const spool=clamp((rpm-1550)/2400,0,1)
-  const t=profile.twins
-  const boost=t?densityGain(t,actual??equilibrium(t,rpm,throttle))*throttle:
+  const t=profile.twins||profile.blower
+  const boost=t?densityGain(t,actual??(profile.blower?beltPressure(profile,rpm,throttle):equilibrium(t,rpm,throttle)))*throttle:
     (profile.boost||0)*spool*throttle*throttle
   return atm*(.238+.746*throttle*fill+boost+.073*(1-throttle)*clamp((profile.idle+630-rpm)/650,0,1))
 }
@@ -402,7 +453,10 @@ class PipeNetwork{
       for(let i=1;i<list.length;i++)end=join([end],list[i])
       return end
     }
-    this.tail=series(groups,p.exhaust)
+    if(p.dualExhaust){
+      this.tail=series([groups[0]],p.exhaust)
+      this.second=series([groups[1]],p.exhaust)
+    }else this.tail=series(groups,p.exhaust)
     this.snorkel=series(this.inlets,p.intake)
     this.dt=1/fs
     this.exhaust=this.intake=0
@@ -426,6 +480,7 @@ class PipeNetwork{
     }
     for(let i=0;i<this.joints.length;i++)this.joints[i].scatter()
     this.exhaust=this.tail.end()
+    if(this.second)this.other=this.second.end()
     this.intake=this.snorkel.end()
     for(let i=0;i<this.ducts.length;i++)this.ducts[i].step()
     return work
@@ -482,6 +537,11 @@ export class Engine{
     this.fillRate=1-exp(-1/(.032*sampleRate))
     this.dcRate=1-exp(-2*PI*24/sampleRate)
     this.dcL=this.dcR=0
+    if(profile.blower){
+      this.returnDuct=new Duct(sampleRate,[.354,.068,330,.39])
+      this.pocket=this.backflow=0
+    }
+    if(profile.dualExhaust)this.rightBank=new Radiation(sampleRate)
     this.rear=new Radiation(sampleRate)
     this.front=new Radiation(sampleRate)
     this.cam=-1
@@ -501,6 +561,7 @@ export class Engine{
       this.jet=max(this.jet,dump)
       this.airFlow=(boost??equilibrium(this.p.twins,this.target,throttle))*throttle
     }
+    if(this.p.blower)this.charge=boost??beltPressure(this.p,this.target,throttle)
     this.cut=cut || this.target>=this.p.limit
     if(this.cam!==cam){
       this.cam=cam
@@ -513,7 +574,10 @@ export class Engine{
         this.rear.place(1.08,.788,-.073)
         this.front.place(1.12,.425,-.019)
       }else{
-        this.rear.place(x,y,.014)
+        if(this.rightBank){
+          this.rear.place(x,y,-.066)
+          this.rightBank.place(x+.085,y,.066)
+        }else this.rear.place(x,y,.014)
         // The V10 airbox sits behind the driver under the engine cover.
         const inletDistance=this.p.midEngine?([5.67,4.27,1.94,3.54,7.23][cam]??h):h
         this.front.place(inletDistance,this.p.midEngine?.36:.59,-.045)
@@ -533,7 +597,24 @@ export class Engine{
       const dr=(work-this.averageWork)*900/(PI*PI*this.p.flywheelKgM2*speed)
       this.ripple=clamp((this.ripple+dr)*(1-this.shaftRate),-this.rpm*.07,this.rpm*.07)
       back.push(net.exhaust)
+      if(this.rightBank)this.rightBank.push(net.other)
       let intake=net.intake
+      if(this.returnDuct){
+        // A rotor pocket opens onto the pressurised manifold. A small
+        // returning air mass excites the inlet duct at each port opening.
+        const b=this.p.blower,d=this.returnDuct
+        this.pocket+=speed*b.ratio*b.lobes/(60*this.fs)
+        if(this.pocket>=1){
+          this.pocket-=1
+          const volume=b.litres*.001/b.lobes
+          this.backflow+=this.charge*1e5*volume/(R*330)*.003
+        }
+        const leak=this.backflow*min(1,3700/this.fs)
+        this.backflow-=leak
+        d.sendA=.77*d.a+d.Z*leak*this.fs
+        intake+=d.end()
+        d.step()
+      }
       if(this.bypass){
         // Turbulent jet from compressor recirculation excites a short
         // return pipe. Radiate its outlet at the front of the car.
@@ -546,6 +627,10 @@ export class Engine{
       }
       front.push(intake)
       let l=back.left+.31*front.left,r=back.right+.31*front.right
+      if(this.rightBank){
+        l+=this.rightBank.left
+        r+=this.rightBank.right
+      }
       this.dcL+=this.dcRate*(l-this.dcL)
       this.dcR+=this.dcRate*(r-this.dcR)
       this.fade=min(1,this.fade+9/this.fs)
@@ -582,7 +667,8 @@ export function makeTorqueMap(p){
       // Rotary seal sliding losses rise with eccentric shaft speed.
       const fmep=p.rotary ? .73+.000085*rpm+5e-9*rpm*rpm:.61+.000084*rpm+1.25e-8*rpm*rpm
       const friction=fmep*1e5*g.swept
-      row.push(Math.round((chamber.work-friction)*count/shaftRadians*10)/10)
+      const parasitic=p.blower?beltTorque(p.blower,rpm,beltPressure(p,rpm,k/4)):0
+      row.push(Math.round(((chamber.work-friction)*count/shaftRadians-parasitic)*10)/10)
     }
     grid.push(row)
   }

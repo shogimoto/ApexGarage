@@ -32,6 +32,9 @@ function measure(base,fit){
    t.full-=280
    for(const pipe of p.bankPipes){pipe[1]+=.011;pipe[3]*=.72}
   }
+ }else if(p.blower){
+  if(fit.has('turbo'))p.blower.ratio=2.69
+  if(fit.has('intake'))p.blower.cooling=.92
  }else if(fit.has('turbo'))p.boost=.32
  if(fit.has('filter')){p.filling+=.016;p.intake[1][3]*=.65}
  if(fit.has('intake')&&!t){
@@ -55,7 +58,7 @@ function measure(base,fit){
   power=Math.max(power,torque*r*Math.PI/30/735.499)
   peak=Math.max(peak,torque)
  }
- const offBoost=t?makeTorqueMap({...p,twins:null}):null
+ const offBoost=t||p.blower?makeTorqueMap({...p,twins:null,blower:null}):null
  const result={engine:p,dyno,offBoost,ps:Math.round(power),nm:Math.round(peak)}
  if(benches.size>=64)benches.delete(benches.keys().next().value)
  benches.set(key,result)
@@ -68,8 +71,8 @@ export function buildCar(base,ids=[]){
   turnIn:1,steering:1,roll:1,transfer:1,drop:0,ride:1,
   aero:.00046,balance:0,...base.chassis}
  if(fit.has('ecu'))v.up+=v.engine.limit-base.engine.limit
- if(fit.has('turbo'))v.mass+=v.awd?7:24
- if(fit.has('intake'))v.mass+=v.awd?4:-3
+ if(fit.has('turbo')&&!v.engine.blower)v.mass+=v.awd?7:24
+ if(fit.has('intake'))v.mass+=v.awd||v.engine.blower?4:-3
  if(fit.has('exhaust'))v.mass-=light?5:12
  if(fit.has('diff')){
   v.traction+=.072

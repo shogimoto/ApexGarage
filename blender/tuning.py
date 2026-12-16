@@ -4,6 +4,7 @@ Run with Blender 4.3 from the project root. Order follows src/tuning.js.
 import bpy,sys
 kairo="--kairo" in sys.argv
 rotary="--akari" in sys.argv
+venom="--venom" in sys.argv
 from math import sin,cos,pi,tau
 from mathutils import Vector,Matrix
 from pathlib import Path
@@ -21,11 +22,11 @@ scene.cycles.max_bounces=4
 scene.render.film_transparent=True
 scene.view_settings.view_transform='AgX'
 scene.view_settings.look='AgX - Medium High Contrast'
-scene.render.resolution_x=1440;scene.render.resolution_y=200 if kairo or rotary else 1200
+scene.render.resolution_x=1440;scene.render.resolution_y=200 if kairo or rotary or venom else 1200
 scene.render.image_settings.file_format='WEBP'
 scene.render.image_settings.color_mode='RGBA'
 scene.render.image_settings.quality=95
-scene.render.filepath=str(base/'assets/textures'/('akari.webp' if rotary else 'kairo.webp' if kairo else 'tuning.webp'))
+scene.render.filepath=str(base/'assets/textures'/('venom.webp' if venom else 'akari.webp' if rotary else 'kairo.webp' if kairo else 'tuning.webp'))
 look=Vector((.44,-1,.61)).normalized().to_track_quat('Z','Y')
 right=look@Vector((1,0,0));up=look@Vector((0,1,0));front=look@Vector((0,0,1))
 cache={}
@@ -343,17 +344,58 @@ def akari_part(i):
         cyl(black,(0,-1.63,-.29),.345,.025,Y)
         ring(gold,(0,-1.626,-.29),.389,.043,Y)
 
-names=['Ignition ECU','Rotors','Street port','Side plates','Collector'] if rotary else ['Boost ECU','Twins','Intercooler','Downpipes','Centre diff'] if kairo else ['ECU','Forged pistons','Cams','Head','Turbo','Air filter','Intake','Headers','Catalyst','Exhaust','Limited slip','Short gears','Long gears','Clutch','Flywheel','Springs','Coilovers','Front stabilizer','Rear stabilizer','Steering','Brake pads','Ceramic brake','Sport','Slick','Rain','Carbon','Rims','Splitter','Diffuser','Wing']
+def venom_part(i):
+    violet=material('Plum anodised '+str(i),'9c4df5',.54)
+    if i==0:
+        render_part(0)
+        box(violet,(0,0,.49),(2.09,1.289,.165))
+        for x in [-.45,0,.45]:box(white,(x,0,.58),(.208,.83,.03),(0,0,-.34))
+    if i==1:
+        cyl(iron,(0,0,0),.828,.72,Y)
+        for j in range(8):ring(steel,(0,-.294+j*.085,0),.815,.037,Y)
+        for j in [-1,1]:cyl(violet,(0,j*.372,0),.93,.085,Y)
+        cyl(black,(0,-.429,0),.755,.074,Y)
+        cyl(alloy,(0,-.471,0),.288,.191,Y)
+        cyl(iron,(0,-.577,0),.167,.04,Y)
+        for k in range(7):
+            a=tau*k/7
+            box(violet,(.481*cos(a),-.469,.481*sin(a)),(.525,.08,.105),(0,-a,0))
+            cyl(alloy,(.623*cos(a),-.519,.623*sin(a)),.044,.056,Y)
+    if i==2:
+        box(steel,(0,0,0),(2.426,1.35,.56))
+        for j in range(18):box(black,(-1.029+j*.121,0,.286),(.042,1.18,.027))
+        for side in (-1,1):
+            box(violet,(1.245*side,0,0),(.192,1.52,.631))
+            for y in [-.412,.412]:cyl(alloy,(side*1.478,y,0),.144,.363,X)
+    if i==3:
+        for t in [-1,1]:
+            box(iron,(t*.887,0,.617),(.121,2.1,.413))
+            for j in range(4):
+                x=t*(.973+.21*j);y=-.77+.502*j
+                pipe(steel,.116,[(t*.867,y,.637),(x+.19*t,y,.637),(x+.19*t,y,.105),
+                    (x+.19*t,-1.099,-.22),(t*(1.34+.121*(j%2)),-1.479,-.157-.135*(j//2))])
+            cyl(iron,(t*1.398,-1.566,-.229),.254,.463,Y)
+            ring(alloy,(t*1.398,-1.788,-.229),.241,.036,Y)
+            cyl(black,(t*1.398,-1.816,-.229),.21,.032,Y)
+    if i==4:
+        cyl(iron,(0,0,0),.856,1.38,X)
+        for j in range(8):cyl(steel,(j*.119-.488,0,0),.888,.036,X)
+        gear(-.624,1.16,.205,35)
+        for t in [-1,1]:
+            cyl(violet,(t*.789,0,0),.652,.27,X)
+            cyl(steel,(t*1.071,0,0),.291,.459,X)
+
+names=['V8 ECU','Upper pulley','Charge cooler','4-into-1 headers','Clutch pack LSD'] if venom else ['Ignition ECU','Rotors','Street port','Side plates','Collector'] if rotary else ['Boost ECU','Twins','Intercooler','Downpipes','Centre diff'] if kairo else ['ECU','Forged pistons','Cams','Head','Turbo','Air filter','Intake','Headers','Catalyst','Exhaust','Limited slip','Short gears','Long gears','Clutch','Flywheel','Springs','Coilovers','Front stabilizer','Rear stabilizer','Steering','Brake pads','Ceramic brake','Sport','Slick','Rain','Carbon','Rims','Splitter','Diffuser','Wing']
 for i,name in enumerate(names):
     collection=bpy.data.collections.new(f'{i+1:02d} {name}');scene.collection.children.link(collection)
-    (akari_part if rotary else kairo_part if kairo else render_part)(i)
+    (venom_part if venom else akari_part if rotary else kairo_part if kairo else render_part)(i)
     bpy.context.view_layer.update()
     pts=[o.matrix_world@Vector(p) for o in collection.objects for p in o.bound_box]
     def bounds(v):
         a=[v.dot(p) for p in pts];return (min(a)+max(a))/2,max(a)-min(a)
     cx,w=bounds(right);cy,h=bounds(up)
     k=min(2.53/w,1.72/h)
-    centre=right*((i%5-2)*2.88-cx*k)+up*((0 if kairo or rotary else 2.5-i//5)*2-cy*k)
+    centre=right*((i%5-2)*2.88-cx*k)+up*((0 if kairo or rotary or venom else 2.5-i//5)*2-cy*k)
     for o in collection.objects:
         o.scale*=k;o.location=o.location*k+centre
 for pos,power,tint,sz in [((-8,-7,11),2700,(1,.96,.89),8),((7,3,7),3200,(.72,.84,1),6),((3,-8,2),760,(.76,.86,1),4)]:
@@ -363,5 +405,5 @@ for pos,power,tint,sz in [((-8,-7,11),2700,(1,.96,.89),8),((7,3,7),3200,(.72,.84
 cam=bpy.data.cameras.new('Parts catalogue');cam.type='ORTHO';cam.ortho_scale=14.4
 o=bpy.data.objects.new('Catalogue',cam);scene.collection.objects.link(o)
 o.location=front*30;o.rotation_euler=look.to_euler();scene.camera=o
-bpy.ops.wm.save_as_mainfile(filepath=str(base/'blender'/('Akari-Teile.blend' if rotary else 'Kairo-Teile.blend' if kairo else 'Tuning.blend')),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(base/'blender'/('Venom-Teile.blend' if venom else 'Akari-Teile.blend' if rotary else 'Kairo-Teile.blend' if kairo else 'Tuning.blend')),compress=True)
 bpy.ops.render.render(write_still=True)

@@ -38,7 +38,7 @@ function steer() {
   }
 }
 
-for (const [id, units] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken', 8], ['briston', 4], ['akari', 2], ['veloce', 10]]) {
+for (const [id, units] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken', 8], ['briston', 4], ['akari', 2], ['veloce', 10], ['venom', 8]]) {
   test(id + ' · Motorprofil, Beschleunigung und Audio', () => {
     sim.useVehicle(id)
     sim.prepare(true)
@@ -71,6 +71,12 @@ for (const [id, units] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken'
     sim.launch()
     run(fullThrottle, 3)
     assert.equal(race.signal, 5)
+    assert.equal(sim.car.inlet, fullThrottle.rt)
+    if(id==='venom'){
+      assert.ok(sim.car.blower.boost>.7)
+      assert.equal(sim.car.blower.rpm,sim.car.rpm*sim.engineProfile.blower.ratio)
+      assert.equal(sim.car.wheelSlip,0)
+    }
     assert.equal(race.me.dist, initial)
     run(fullThrottle, .65)
     assert.equal(race.signal, 6)
@@ -106,7 +112,7 @@ for (const [id,name,metres,height,tunnels] of [
   assert.ok(Math.abs(Math.max(...sim.track.map(p=>p.y))-height)<.001)
   assert.equal(sim.track.length,sim.N)
   assert.equal(sim.at(0).z,sim.at(sim.length).z)
-  for(const carId of ['velora','orsini','kairo','falken','briston','akari','veloce']){
+  for(const carId of ['velora','orsini','kairo','falken','briston','akari','veloce','venom']){
     sim.useVehicle(carId)
     sim.prepare(false,1,1)
     sim.launch()
@@ -363,4 +369,50 @@ test('Veloce · Abtrieb in Kurven und geringerer Bremsweg mit aktiven Flächen',
  }finally{
   sim.useCourse('costa');sim.prepare(true)
  }
+})
+
+test('Venom · Traktionsstufen regeln den Schlupf der Hinterräder unabhängig von der Stabilitätshilfe',()=>{
+ const {cfg,car}=sim,previous={...cfg}
+ sim.useCourse('vmax');sim.useVehicle('venom')
+ try{
+  cfg.assist=false
+  const launch=mode=>{
+   cfg.tractionMode=mode
+   sim.reset()
+   let slip=0,trim=0
+   for(let i=0;i<360;i++){
+    sim.tick(dt,fullThrottle)
+    slip+=car.tc.slip/360
+    trim=Math.max(trim,car.tc.reduction)
+   }
+   assert.ok(car.blower.rpm>0&&car.u>0)
+   return {slip,trim,speed:car.u}
+  }
+  const [street,sport,off]=[0,1,2].map(launch)
+  assert.ok(street.slip<.09&&sport.slip>street.slip&&sport.slip<.20)
+  assert.ok(off.slip>sport.slip*2&&off.speed<street.speed)
+  assert.ok(street.trim>0&&sport.trim>0&&off.trim===0)
+  sim.useVehicle('falken');sim.reset()
+  assert.equal(car.tc,null)
+  assert.equal(car.blower,null)
+ }finally{Object.assign(cfg,previous);sim.useCourse('costa')}
+})
+
+test('Venom · abruptes Lupfen in der Kurve verstärkt die Gierbewegung',()=>{
+ const {cfg,car}=sim,previous={...cfg}
+ sim.useCourse('vmax');sim.useVehicle('venom')
+ try{
+  cfg.assist=false;cfg.tractionMode=0
+  const corner=pedal=>{
+   sim.reset(0)
+   Object.assign(car,{u:30,gear:3,rpm:4000})
+   const gas=rt=>sim.tick(dt,{...fullThrottle,rt,stick:.3})
+   for(let i=0;i<60;i++)gas(.43)
+   for(let i=1;i<=40;i++)gas(pedal(i/40))
+   return {yaw:car.w,slip:Math.abs(car.v),braking:car.tc.braking}
+  }
+  const held=corner(()=>.43),gradual=corner(t=>.43*(1-t)),lift=corner(()=>0)
+  assert.ok(lift.yaw>gradual.yaw*1.1&&gradual.yaw>held.yaw)
+  assert.ok(lift.slip>gradual.slip&&lift.braking>held.braking)
+ }finally{Object.assign(cfg,previous);sim.useCourse('costa')}
 })

@@ -5,14 +5,14 @@ const js=buildSync({stdin:{contents:`
  export * from './src/physics'
  export * from './src/tuning'
  export * from './src/race'
- export {Engine,TwinTurbo} from './src/motor'
+ export {Engine,TwinTurbo,Supercharger,beltPressure,beltTorque} from './src/motor'
 `,resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const data={exports:{}}
 new Function('module','exports',js)(data,data.exports)
 const sim=data.exports
 const {parts,part,readWorkshop,changeSetup,installed,prize,award,previewBuild,installBuild}=sim
 
-test('30 verschiedene Teile passen auf alle sieben Fahrzeuge und ändern Fahrwerte',()=>{
+test('30 verschiedene Teile passen auf alle acht Fahrzeuge und ändern Fahrwerte',()=>{
  assert.equal(parts.length,30)
  assert.equal(new Set(parts.map(p=>p.id)).size,30)
  for(const stock of sim.vehicles){
@@ -323,4 +323,52 @@ test('Veloce · Kauf, aktive Anbauteile und Schaltzeiten bleiben pro Setup getre
  assert.ok(tuned.activeAero.wingArea>stock.activeAero.wingArea)
  assert.deepEqual(tuned.engine.headersMM,Array(10).fill(510))
  assert.deepEqual(loaded.veloce.setups.slice(0,2),[[],[]])
+})
+
+test('Venom · Kauf, getrennte Setups, Ladeluftkühlung und Übersetzung am Riemen',()=>{
+ const stock=previewBuild('venom',[])
+ assert.deepEqual([stock.mass,stock.ps,stock.nm],[1820,876,1020])
+ assert.equal(stock.engine.limit,6600)
+ const save=readWorkshop({velocePurchased:true,balance:132000})
+ assert.equal(sim.ownsCar(save,'venom'),false)
+ assert.ok(sim.purchase(save,stock))
+ assert.equal(save.balance,50000)
+ assert.equal(sim.purchase(save,stock),false)
+ assert.ok(changeSetup(save,'venom','select',1))
+ for(const id of ['turbo','intake','headers'])assert.ok(changeSetup(save,'venom','fit',id))
+ const loaded=readWorkshop(JSON.parse(JSON.stringify(save)))
+ assert.ok(sim.ownsCar(loaded,'veloce')&&sim.ownsCar(loaded,'venom'))
+ assert.deepEqual(loaded.venom.setups[0],[])
+ const list=sim.catalogue('venom')
+ assert.equal(list.length,30)
+ assert.deepEqual(list.filter(p=>p.venomTile!=null).map(p=>p.venomTile),[0,1,2,3,4])
+ const tuned=previewBuild('venom',installed(loaded.venom))
+ assert.equal(stock.engine.blower.ratio,2.36)
+ assert.equal(tuned.engine.blower.ratio,2.69)
+ assert.ok(tuned.engine.blower.cooling>stock.engine.blower.cooling)
+ assert.ok(tuned.ps>stock.ps&&tuned.nm>stock.nm)
+ assert.deepEqual(tuned.engine.headersMM,Array(8).fill(780))
+})
+
+test('Venom · mechanischer Antrieb, Bypass und zwei getrennte Abgasstränge',()=>{
+ const p=previewBuild('venom',[]).engine
+ const b=new sim.Supercharger(p)
+ const full=sim.beltPressure(p,3600,1)
+ assert.ok(full>.7&&full<.9&&full>sim.beltPressure(p,1200,1))
+ b.step(1/120,3600,1,false)
+ assert.ok(b.boost>0&&b.boost<full)
+ for(let i=0;i<60;i++)b.step(1/120,3600,1,false)
+ assert.ok(Math.abs(b.boost-full)<1e-5)
+ assert.equal(b.rpm,3600*p.blower.ratio)
+ assert.ok(b.loss>90&&b.loss>sim.beltTorque(p.blower,3600,0))
+ for(let i=0;i<10;i++)b.step(1/120,3600,0,false)
+ assert.ok(b.boost<.01&&b.loss<10&&b.rpm===3600*p.blower.ratio)
+ for(const fs of [44100,48000]){
+  const m=new sim.Engine(p,fs),l=new Float32Array(fs/5),r=new Float32Array(fs/5)
+  m.control(3600,1,false,0,full)
+  m.render(l,r)
+  assert.ok(m.rightBank&&m.rear!==m.rightBank)
+  assert.ok(l.every(Number.isFinite)&&r.every(Number.isFinite))
+  assert.ok(l.some((v,i)=>Math.abs(v-r[i])>.001))
+ }
 })

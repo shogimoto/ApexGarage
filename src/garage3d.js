@@ -148,7 +148,7 @@ export function renderGarage(id,colour,angle,height,zoom,free,preview=null,route
  const ratio=size.x/size.y,portrait=ratio<1.1
  const x=(free||portrait) ? .5 : preview?.687:.663, y=preview?(portrait?.244:.337):free?.5:portrait?.299:.49
  floor.material.uniforms.compact.value=+(id==='briston')
- const sizeFactor=id==='briston'?1.14:1
+ const sizeFactor=id==='briston'?1.14:id==='venom'?.932:1
  const scale=preview?Math.min(size.x*(portrait?.15:.102),size.y*(portrait?.096:.151)):free?Math.min(size.x*.16,size.y*.258):Math.min(size.x*(portrait?.166:.113),size.y*(portrait?.139:.209))
  eye.aspect=ratio;eye.fov=Math.atan(size.y/(2*6.6*scale*sizeFactor*Math.min(zoom,1)))*360/Math.PI
  const distance=6.6/Math.max(1,zoom)

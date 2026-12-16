@@ -78,6 +78,7 @@ try{
  if(vehicles.some(v=>v.id===rec?.vehicle&&unlocked(v)))owned=rec.vehicle
  for(let k in cfg)if(typeof rec?.cfg?.[k]===typeof cfg[k])cfg[k]=rec.cfg[k]
  if(rec?.steeringVersion!==2&&cfg.sensitivity===1)cfg.sensitivity=1.3
+ if(![0,1,2].includes(cfg.tractionMode))cfg.tractionMode=0
  cfg.sensitivity=clamp(cfg.sensitivity,.6,2.5)
 }catch{}
 for(const v of vehicles)installBuild(v.id,installed(workshop[v.id]))
@@ -97,7 +98,10 @@ function nextLight(){
 }
 for(let name in cfg){
  let el=$(name)
- if(el.type==='range'){
+ if(el.tagName==='SELECT'){
+  el.value=String(cfg[name])
+  el.onchange=()=>{cfg[name]=Number(el.value);changed=true;save()}
+ }else if(el.type==='range'){
  el.value=cfg[name];el.nextElementSibling.textContent=Math.round(cfg[name]*100)+' %'
  el.oninput=()=>{cfg[name]=Number(el.value);el.nextElementSibling.textContent=Math.round(cfg[name]*100)+' %';save()}
  }else{el.checked=cfg[name];el.onchange=()=>{cfg[name]=el.checked;save()}}
@@ -269,6 +273,7 @@ connection()
 function pause(on,title='PAUSE'){
  if(calendar.open||school.open||school.result||shop.open||race.phase==='finish')return
  if(on){
+  $('tractionMode').parentElement.hidden=!vehicle.engine.blower
   $('small').textContent=course.name+'  /  '+vehicle.name+' '+vehicle.model+' · '+vehicle.litres
   $('shopPause').firstChild.textContent=race.test?'Testfahrt beenden ':race.phase==='grid'?'Fahrzeughändler ':'Fahrt beenden und zum Händler '
   $('otherMode').hidden=!!race.test||home.open
@@ -477,7 +482,7 @@ addEventListener('blur',blur)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)blur()})
 function menuInput(edge){
  const controls=['continue','toHome','lapChoice','aiChoice','otherMode','restart','shopPause',
-  'lighting','mirror','dead','sensitivity','volume','assist','rumble'].map($).filter(el=>!el.closest('[hidden]'))
+  'lighting','mirror','dead','sensitivity','volume','tractionMode','assist','rumble'].map($).filter(el=>!el.closest('[hidden]'))
  const active=controls.indexOf(document.activeElement)
  if(edge(1)){pause(false);return}
  if(edge(12)||edge(13)){
@@ -497,7 +502,7 @@ function menuInput(edge){
    el.value=Number(el.value)+dir*Number(el.step);el.oninput()
   }else el.click()
  }else if(edge(0)){
-  if(el.tagName==='SELECT')$(el===lightChoice?'continue':'restart').focus()
+  if(el.tagName==='SELECT')$(el===lightChoice||el.id==='tractionMode'?'continue':'restart').focus()
   else if(el.type==='range')controls[wrap(active+1,controls.length)].focus()
   else el.click()
  }
@@ -670,8 +675,8 @@ function draw(dt){
  root.visible=chase||cam===2||cockpit
  if(cockpit)driverCamera(root,camera)
  else{
-  let dist=chase?(open?(near?4.28:5.55):near?5.12:6.52)+sp*.53:cam===2?(open?-.19:vehicle.id==='velora'?-.7:-.97):open?-1.77:vehicle.id==='velora'?-2.28:-2.44
-  let elev=chase?(open?(near?1.59:1.99):near?1.87:2.27):cam===2?(open?.965:vehicle.id==='velora'?1.16:1.26):open?.54:.71
+  let dist=chase?(open?(near?4.28:5.55):near?5.12:6.52)+sp*.53:cam===2?(open?-.19:c.blower?-.33:vehicle.id==='velora'?-.7:-.97):open?-1.77:c.blower?-2.59:vehicle.id==='velora'?-2.28:-2.44
+  let elev=chase?(open?(near?1.59:1.99):near?1.87:2.27):cam===2?(open?.965:c.blower?1.73:vehicle.id==='velora'?1.16:1.26):open?.54:.71
   let x=c.x-sin(yaw)*dist,z=c.z+cos(yaw)*dist
   let ground=locate(x,z,c.s)
   if(chase&&abs(ground.d)>10.05){

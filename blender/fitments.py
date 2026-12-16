@@ -41,7 +41,7 @@ def part(m,key,finish,bevel=0,hub=False):
 for i,(car,front,back,z,span) in enumerate([('velora',2.30,2.25,.875,1.016),
         ('orsini',2.39,2.346,1.023,1.039),('kairo',2.38,2.31,.992,1.014),
         ('falken',2.29,2.27,.974,1.035),('akari',2.22,2.155,.923,1.004),
-        ('veloce',2.49,2.023,.922,1.019)]):
+        ('veloce',2.49,2.023,.922,1.019),('venom',2.49,2.445,1.001,1.019)]):
     col=collection('0%d | %s'%(i+1,car.title()))
     root=mount('Kit_'+car,col,((i-3)*3.04,0,0));assets.append(root)
     m=Mesh();bars=Mesh();trim=Mesh()
@@ -108,6 +108,7 @@ for i,(car,front,back,z,span) in enumerate([('velora',2.30,2.25,.875,1.016),
     tips={'velora':[(s*x,y,.326,.095)for s in sides for x,y in [(.606,2.299),(.792,2.261)]],
           'orsini':[(s*.73,2.41,.257,.107)for s in sides],
           'falken':[(s*x,2.325,.251,.069)for s in sides for x in (.287,.43)],
+          'venom':[(s*x,2.496,.237,.086)for s in sides for x in (.653,.829)],
           'veloce':[(s*.139,2.126,.501,.11)for s in sides],
           'akari':[(s*.678,2.228,.233,.09)for s in sides],
           'kairo':[(-.788+.171*j,2.418,.245,.086)for j in range(2)]}

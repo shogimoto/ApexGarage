@@ -17,7 +17,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {roadMaterial,oceanMaterial,mountains,grove,paving} from './scene'
 import {localStone,softenStone} from './ranges'
 const materials={
- Giallo:metal(0xffce08,-1),Verde:lit(0x059666),Rosso:metal(0xf01f0b,.134),
+ Plum:metal(0x9244ee,-1),Giallo:metal(0xffce08,-1),Verde:lit(0x059666),Rosso:metal(0xf01f0b,.134),
  Kurenai:metal(0xe50d48,-1),Jade:metal(0x008963,-1),RacingGold:metal(0xffba16,.116),Saddle:lit(0xad5026,{side:T.DoubleSide}),
  Piping:lit(0xf5bc70),Brightwork:metal(0xd4d8d5,.55),Rubber:lit(0x191b21,{side:T.DoubleSide}),
  SpeedGlass:lit(0x9ac9df,{transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}),
@@ -61,7 +61,7 @@ function register(root,id){
  root.traverse(o=>{if(o.isMesh)o.userData.finish=o.material.name})
  garage[id]={root,body,wheels}
 }
-export const bodyFinish={velora:'Vermilion',orsini:'Azzurro',kairo:'Indigo',falken:'Solar',briston:'Jade',akari:'Kurenai',veloce:'Giallo'}
+export const bodyFinish={velora:'Vermilion',orsini:'Azzurro',kairo:'Indigo',falken:'Solar',briston:'Jade',akari:'Kurenai',veloce:'Giallo',venom:'Plum'}
 export function setBodyColour(id,colour){
  materials[bodyFinish[id]].color.set(colour)
 }
@@ -103,8 +103,8 @@ export function gridVisible(visible){
 }
 export async function loadBlender(){
  initSky();initBezel()
- const [world,panoramas,velora,orsini,kairo,falken,briston,akari,veloce,kit,strada,bridgeShots]=await Promise.all([
-   loadModel('costa-sol'),unpack('panoramas'),loadModel('velora'),loadModel('orsini'),loadModel('kairo'),loadModel('falken'),loadModel('briston'),loadModel('akari'),loadModel('veloce'),loadModel('fitments'),loadModel('strada'),unpack('vmax-panoramas')])
+ const [world,panoramas,velora,orsini,kairo,falken,briston,akari,veloce,venom,kit,strada,bridgeShots]=await Promise.all([
+   loadModel('costa-sol'),unpack('panoramas'),loadModel('velora'),loadModel('orsini'),loadModel('kairo'),loadModel('falken'),loadModel('briston'),loadModel('akari'),loadModel('veloce'),loadModel('venom'),loadModel('fitments'),loadModel('strada'),unpack('vmax-panoramas')])
  setupSpeedway(strada,bridgeShots)
  loadProbes(panoramas,courses[0]);selectLighting()
  // The original, untuned Velora in Costa Sol supplies the shared race grid.
@@ -112,7 +112,10 @@ export async function loadBlender(){
  const template=world.getObjectByName('Velora')
  const gridBody=template.getObjectByName('Coachwork')
  const gridHubs=['FL','FR','RL','RR'].map(s=>template.getObjectByName('Wheel'+s))
- world.add(velora,orsini,kairo,falken,briston,akari,veloce)
+ world.add(velora,orsini,kairo,falken,briston,akari,veloce,venom)
+ register(venom.getObjectByName('Venom'),'venom')
+ garage.venom.pulley=venom.getObjectByName('DrivePulley')
+ garage.venom.plates=venom.getObjectByName('IntakePlates')
  register(velora.getObjectByName('Velora'),'velora')
  register(world.getObjectByName('Orsini'),'orsini')
  register(world.getObjectByName('Kairo'),'kairo')
@@ -155,6 +158,7 @@ export async function loadBlender(){
  blobShadow.position.y=.045;root.add(blobShadow)
  for(const model of Object.values(garage))if(model.root!==root){
   const contact=blobShadow.clone()
+  if(model===garage.venom)contact.scale.set(1.05,1,1.108)
   if(model===garage.briston)contact.scale.set(.868,1,.787)
   model.root.add(contact)
  }
@@ -186,9 +190,14 @@ export function updateCar(dt){
  body.rotation.set(c.tilt-root.rotation.x,0,c.roll,'YXZ')
  body.position.y=c.bump-vehicle.drop
  for(let i=0;i<4;i++){
-   const speed=i>=2&&vehicle.drift?(c.hand?0:c.u+c.wheelSlip):c.u
+   const speed=i>=2&&(vehicle.drift||c.tc)?(c.hand?0:c.u+c.wheelSlip):c.u
    wheels[i].rotation.x-=speed*dt/wheels[i].position.y
    if(i<2)calipers[i].rotation.y=wheels[i].rotation.y=-c.steer
+ }
+ if(c.blower){
+  const {pulley,plates}=garage.venom
+  pulley.rotation.z=(pulley.rotation.z+dt*c.blower.rpm*PI/30)%(2*PI)
+  plates.rotation.x=c.inlet*1.48
  }
  if(c.aero)poseAero(body,c.aero)
  if(vehicle.id==='briston')steerRoadster(garage.briston,c,vehicle)

@@ -4,6 +4,36 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Detroit Venom · Kompressor-V8 auf Silver Valley
+
+[**Kostenlose Probefahrt auf Silver Valley öffnen**](https://shogimoto.github.io/ApexGarage/?probe=venom&strecke=silver) · [V8 anhören · MP3](https://raw.githubusercontent.com/shogimoto/ApexGarage/main/docs/audio/Venom-V8.mp3) · [Blender-Modell herunterladen](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/blender/Detroit-Venom.blend)
+
+![Detroit Venom mit Doppelstreifen und offenem Kompressoreinlass auf der Brücke von Silver Valley](docs/screenshots/Venom-SilverValley.jpg)
+
+Beim Händler startet **X** am Xbox-Controller oder **T** auf der Tastatur die kostenlose Testfahrt. Der Venom kostet **82.000 Cr.** Sein 6,4-Liter-V8 liefert in der Simulation **876 PS** und **1.020 Nm**. Ein Sechsganggetriebe überträgt das Drehmoment auf die Hinterräder. Der Wagen wiegt **1.820 kg** und dreht bis **6.600 U/min**.
+
+### Die ersten Kurven
+
+Geh vor der Kurve gleichmäßig vom Gas. Wenn du mitten in der Kurve abrupt lupfst, verlagert sich das Gewicht nach vorn und das Heck dreht stärker ein. Öffne am Ausgang das Gas mit **RT** nach und nach, während du die Lenkung zurücknimmst.
+
+Unter **Pause → Traktionskontrolle** kannst du mit dem Steuerkreuz zwischen drei Stufen wechseln. Die Einstellung bleibt gespeichert. Die Stabilitätshilfe kannst du unabhängig davon schalten. Über dem Tacho stehen der Ladedruck in bar und die aktuelle Begrenzung der Gasannahme in Prozent.
+
+| Stufe | Verhalten am Kurvenausgang |
+| --- | --- |
+| **Straße** | Die Regelung nimmt früh Gas zurück, wenn die Hinterräder durchdrehen. |
+| **Sport** | Mehr Schlupf ist möglich. Mit dem Gas lässt sich das Heck weiter nach außen stellen. |
+| **Aus** | Du dosierst die volle Leistung selbst. Bei zu viel Gas drehen die Hinterräder durch. |
+
+### Motor, Akustik und Tuning
+
+Die Kurbelwelle treibt den Kompressor über einen Riemen an. Pro Kurbelumdrehung dreht er sich 2,36-mal. Die [Motorsimulation](src/motor.js) berechnet die Füllung des Ansaugtrakts, den Druckabbau über den Bypass und die für den Antrieb benötigte Leistung. Am Modell bewegen sich die Riemenscheibe und drei rote Drosselklappen.
+
+Der tiefe V8-Klang entsteht aus den Druckstößen der acht Zylinder. Durch die Crossplane-Kurbelwelle folgen die Abgaspulse jeder Bank in ungleichen Abständen aufeinander. Zwei getrennte Abgasanlagen führen sie bis zu den Endrohren. Die Hörprobe zeigt Leerlauf, Beschleunigung, Gangwechsel und Gaswegnahme.
+
+In der Werkstatt gibt es **30 Teile und drei Setups**. Fünf Teile haben eigene Blender-Modelle für den Venom. Die kleinere Kompressor-Riemenscheibe erhöht die Übersetzung auf 2,69. Dazu passen Wasser-Ladeluftkühler, Langrohrkrümmer, Sportsteuergerät und Lamellen-Sperrdifferenzial.
+
+[Händler](docs/screenshots/Venom-Haendler.jpg) · [Heckansicht](docs/screenshots/Venom-Heck.jpg) · [Traktionskontrolle](docs/screenshots/Venom-TCS.jpg) · [Ohne Regelung](docs/screenshots/Venom-Schlupf.jpg) · [Werkstatt](docs/screenshots/Venom-Werkstatt.jpg) · [Bei Nacht in Neo Tokyo](docs/screenshots/Venom-NeoTokyo.jpg)
+
 ## Scuderia Veloce · V10 auf Costa Sol
 
 [**Kostenlose Probefahrt auf Costa Sol öffnen**](https://shogimoto.github.io/ApexGarage/?probe=veloce&strecke=costa) · [V10 anhören · MP3](https://raw.githubusercontent.com/shogimoto/ApexGarage/main/docs/audio/Veloce-V10.mp3) · [Blender-Modell herunterladen](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/blender/Scuderia-Veloce.blend)
@@ -200,7 +230,7 @@ Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.00
 
 ## Modelle in Blender öffnen
 
-[**Alle 19 Blender-Szenen herunterladen · ZIP (34,03 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
+[**Alle 21 Blender-Szenen herunterladen · ZIP (35,26 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -209,10 +239,11 @@ Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer
 | Blender-Datei | Inhalt |
 | --- | --- |
 | [Showroom.blend](blender/Showroom.blend) | Händlerstudio mit Drehteller, Lichtfeldern, Wandlamellen und Apex-Logo |
-| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend), [Falken-S92.blend](blender/Falken-S92.blend), [Briston-Seven.blend](blender/Briston-Seven.blend), [Akari-RX-8R.blend](blender/Akari-RX-8R.blend), [Scuderia-Veloce.blend](blender/Scuderia-Veloce.blend) | Die sieben spielbaren Autos mit separaten Radgruppen und Karosserien |
+| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend), [Falken-S92.blend](blender/Falken-S92.blend), [Briston-Seven.blend](blender/Briston-Seven.blend), [Akari-RX-8R.blend](blender/Akari-RX-8R.blend), [Scuderia-Veloce.blend](blender/Scuderia-Veloce.blend), [Detroit-Venom.blend](blender/Detroit-Venom.blend) | Die acht spielbaren Autos mit separaten Radgruppen und Karosserien |
 | [CostaSol-Vmax.blend](blender/CostaSol-Vmax.blend) | Küstenbrücke mit Fahrbahn, Schrägseilen, Messportal und Leuchtturminsel |
 | [Anbauteile.blend](blender/Anbauteile.blend) | Modellspezifische Frontsplitter, Heckflügel, Diffusoren und Endrohre sowie gemeinsame Schmiedefelgen, Keramikbremsen und drei Reifensätze |
 | [Tuning.blend](blender/Tuning.blend), [Kairo-Teile.blend](blender/Kairo-Teile.blend) und [Akari-Teile.blend](blender/Akari-Teile.blend) | Einzelmodelle für die Werkstatt mit je fünf zusätzlichen Teilen für Kairo und Akari |
+| [Venom-Teile.blend](blender/Venom-Teile.blend) | Steuergerät, Kompressor-Riemenscheibe, Ladeluftkühler, Langrohrkrümmer und Lamellensperre |
 | [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, orange-weißes Verkehrshütchen, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
 | [Garage.blend](blender/Garage.blend) | Box 01 mit Werkstatteinrichtung |
 | [CostaSol.blend](blender/CostaSol.blend), [PassoNero.blend](blender/PassoNero.blend), [NeoTokyo.blend](blender/NeoTokyo.blend), [SilverValley.blend](blender/SilverValley.blend) | Die vier Strecken mit ihren Gebäuden und Landschaften |
@@ -368,7 +399,7 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (24,19 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (24,81 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -389,6 +420,7 @@ Für eine freie Probefahrt öffnest du den **Händler** in der Garage oder in de
 | Briston Seven | 2,0 l R4 | 221 PS | 202 Nm | 565 kg |
 | Akari RX-8R | 1,3 l Zweischeiben-Wankel | 290 PS | 222 Nm | 1.090 kg |
 | Scuderia Veloce | 5,2 l V10 | 633 PS | 540 Nm | 1.280 kg |
+| Detroit Venom | 6,4 l Kompressor-V8 | 876 PS | 1.020 Nm | 1.820 kg |
 
 ![Kostenlose Probefahrt mit dem Kairo auf Costa Sol](docs/screenshots/Kairo-Probefahrt.jpg)
 
@@ -429,7 +461,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle vier Strecken, die Menüeingaben, alle sieben Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle vier Strecken, die Menüeingaben, alle acht Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, die Pokalwertung, die Wiederaufnahme einer Serie, Preisautos und Sternboni.
 - [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
@@ -450,7 +482,7 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für R4, V6, V8, V10, R6 Biturbo und Zweischeiben-Wankel |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Alle 19 Szenen und die Python-Skripte für Blender |
+| [blender](blender/) | Alle 21 Szenen und die Python-Skripte für Blender |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
@@ -472,7 +504,19 @@ npm run build
 
 [fitments.py](blender/fitments.py) übernimmt den Velora aus Costa Sol, trennt seinen Serienflügel ab und erzeugt `Velora.glb` und `Fitments.glb`. [trackside.py](blender/trackside.py) liest die Fahrer aus [race.js](src/race.js) und verwendet den separaten Velora für die Aufstellung. In der Sammlung `05 | Driving school` teilen sich Gummifuß, orangefarbener Kegel und weiße Streifen den Ursprung am Boden. Das Spiel lädt sie aus `Trackside.glb` und richtet jedes Hütchen an der Neigung der Strecke aus. [showroom.py](blender/showroom.py) erzeugt `Showroom.glb`.
 
-Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen sieben Fahrzeugen.
+Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen acht Fahrzeugen.
+
+### Detroit Venom in Blender bearbeiten
+
+[Detroit-Venom.blend](blender/Detroit-Venom.blend) enthält die Karosserie, die vier Räder und den Kompressor für [Venom.glb](assets/models/Venom.glb). Bewahre die Drehpunkte und Namen von `DrivePulley` und `IntakePlates` unter `Coachwork`. [coupe.js](src/coupe.js) dreht die Scheibe mit der berechneten Kompressordrehzahl und öffnet die Klappen entsprechend der geregelten Gasstellung. [traction.js](src/traction.js) berechnet den Hinterradschlupf und den Eingriff der Traktionskontrolle.
+
+Die Befehle erzeugen das Fahrzeug, die gemeinsamen Anbauteile sowie die [fünf Werkstattmodelle](blender/Venom-Teile.blend) und ihre Vorschaubilder neu. Sichere manuelle Änderungen an den betroffenen Szenen vor dem Ausführen.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/venom.py
+blender -b --factory-startup --python-exit-code 1 -P blender/fitments.py -- --kits-only
+blender -b --factory-startup --python-exit-code 1 -P blender/tuning.py -- --venom
+```
 
 ### Scuderia Veloce in Blender bearbeiten
 
@@ -564,7 +608,7 @@ blender -b blender/SilverValley.blend --python-exit-code 1 -P blender/nero_probe
 npm run build
 ```
 
-Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 19 Szenen.
+Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 21 Szenen.
 
 ### Neo Tokyo in Blender bearbeiten
 

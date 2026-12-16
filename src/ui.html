@@ -42,6 +42,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:
 #location span{font:600 .58em barlow;letter-spacing:.055em;border-left:1px solid #ffffff88;padding-left:9px}
 #tach{display:block;width:100%}
 #telemetry{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.7em;border-radius:.32em;padding:.34em .72em;background:#070e1ce6;border:1px solid #ffffff3d;font:italic 700 clamp(12px,min(1.34vw,2.42vh),26px)/1.1 barlow-condensed;white-space:nowrap;letter-spacing:.025em}
+#telemetry.limiting b{color:#ffcb54}
 #telemetry b{font:inherit;color:#7feaff;border-right:1px solid #ffffff4d;padding-right:.7em}
 #cluster{position:absolute;bottom:calc(var(--edgeY) - 13px);right:calc(var(--edge) - 16px);width:clamp(227px,min(24vw,40vh),460px);filter:drop-shadow(0 2px 5px #080f1c91)}
 #hint{position:absolute;bottom:calc(var(--edgeY) - 4px);left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;gap:clamp(12px,1.5vw,25px);padding:12px 20px;background:#0a101bae;backdrop-filter:blur(12px);border:1px solid #ffffff24;border-radius:10px;transition:opacity .42s;font-size:clamp(13px,1.1vw,18px)}
@@ -67,7 +68,7 @@ h1{font:italic 800 36px/.96 barlow-condensed;margin:0}
 .bindings>div{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .bindings b{min-width:33px;font:700 15px barlow-condensed;color:var(--accent)}
 .bindings span{color:#95a9c1;margin-left:auto}
-.settings #lighting{margin:0;padding:4px 5px;min-width:0} .settings{border-top:1px solid #ffffff21;padding:10px 0;display:grid;gap:4px;font-size:15px}
+.settings #lighting,.settings #tractionMode{margin:0;padding:4px 5px;min-width:0} .settings{border-top:1px solid #ffffff21;padding:10px 0;display:grid;gap:4px;font-size:15px}
 .settings label{display:grid;grid-template-columns:1fr 34% 13%;gap:8px;align-items:center;min-height:31px}
 input{accent-color:var(--accent);cursor:pointer;margin:0;width:100%}
 input[type=checkbox]{width:19px;height:19px;justify-self:end;grid-column:2/4}
@@ -310,6 +311,7 @@ output{text-align:right;font:700 16px barlow-condensed}
 /*SCHOOLCSS*/
 /*CAREERCSS*/
 /*CAREERCOVERS*/
+#workshop .thumb.v8{background-image:url("data:image/webp;base64,/*VENOMPARTS*/");background-size:500% 100%}
 #workshop .thumb.rotor{background-image:url("data:image/webp;base64,/*ROTORPARTS*/");background-size:500% 100%}
 #workshop .thumb.r6{background-image:url("data:image/webp;base64,/*KAIPARTS*/");background-size:500% 100%}
 #dealer nav .choice{min-width:0}
@@ -328,10 +330,11 @@ output{text-align:right;font:700 16px barlow-condensed}
 #purchase #confirmDeal{background:var(--accent);color:#09162a}
 @media(min-aspect-ratio:94/100) and (max-width:970px){
  #dealer #dealerActions button{font-size:1.8vw}
+ #engineSpec{font-size:min(1.54vw,13px);gap:.32em}
 }
 @media(max-aspect-ratio:94/100){
  #dealer nav{gap:.63vw}
- #dealer nav .choice{flex-direction:column;gap:0;line-height:1;height:10vh;font-size:min(2.42vw,1.91vh)}
+ #dealer nav .choice{flex-direction:column;gap:0;line-height:1;height:10vh;font-size:min(2.15vw,1.9vh)}
  #dealer nav .choice canvas{width:min(100%,11vh)}
  #dealer nav .choice b{display:block;font-size:1em}
  #dealer #dealerActions button{font-size:clamp(14px,3.5vw,24px)}
@@ -350,13 +353,13 @@ output{text-align:right;font:700 16px barlow-condensed}
 #vmaxTest kbd{color:var(--accent);margin:0;font:700 .95em barlow-condensed}
 #dealer #vmaxTest:hover{border-color:var(--accent)}
 @media(min-aspect-ratio:94/100){
- #dealer nav .choice{width:7.54vw;gap:.12vh;flex-direction:column;justify-content:center;text-align:center;padding:0 .12vw;font-size:min(1.05vw,1.94vh)}
- #dealer nav .choice canvas{width:min(6.6vw,13.2vh)}
+ #dealer nav .choice{width:6.5vw;gap:.12vh;flex-direction:column;justify-content:center;text-align:center;padding:0 .12vw;font-size:min(.92vw,1.79vh)}
+ #dealer nav .choice canvas{width:min(6.05vw,12.7vh)}
  #dealer nav .choice b{display:inline;font-size:1em}
  #dealer nav .choice span{line-height:1}
 }
 @media(min-aspect-ratio:94/100) and (max-width:970px){
- #dealer nav .choice{font-size:min(1.31vw,2.4vh)}
+ #dealer nav .choice{font-size:min(1.25vw,2.32vh)}
  #dealer nav .choice canvas{width:min(5.8vw,10vh)}
  #dealer nav .choice b{display:block}
  #dealer #vmaxTest{bottom:20%}
@@ -502,6 +505,7 @@ output{text-align:right;font:700 16px barlow-condensed}
    <button class="choice" data-car="briston"><canvas width="320" height="144"></canvas><span>Briston <b>Seven</b></span><i>✓</i></button>
    <button class="choice" data-car="akari"><canvas width="320" height="144"></canvas><span>Akari <b>RX-8R</b></span><i>✓</i></button>
    <button class="choice" data-car="veloce"><canvas width="320" height="144"></canvas><span>Scuderia <b>Veloce</b></span><i>✓</i></button>
+   <button class="choice" data-car="venom"><canvas width="320" height="144"></canvas><span>Detroit <b>Venom</b></span><i>✓</i></button>
    <button id="nextCar" aria-label="Nächstes Fahrzeug"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </nav>
   <div id="dealerActions">
@@ -548,6 +552,7 @@ output{text-align:right;font:700 16px barlow-condensed}
  <label>Stick-Totzone<input type="range" id="dead" min="0" max="0.35" step="0.01"><output></output></label>
  <label>Lenkempfindlichkeit<input type="range" id="sensitivity" min="0.6" max="2.5" step="0.05"><output></output></label>
  <label>Motorlautstärke<input type="range" id="volume" min="0" max="1" step="0.05"><output></output></label>
+ <label hidden>Traktionskontrolle<select id="tractionMode"><option value="0">Straße</option><option value="1">Sport</option><option value="2">Aus</option></select><output>TCS</output></label>
  <label>Stabilitätshilfe<input type="checkbox" id="assist"></label>
  <label>Controller-Vibration<input type="checkbox" id="rumble"></label>
  </div>
@@ -577,6 +582,7 @@ output{text-align:right;font:700 16px barlow-condensed}
 <script type="application/octet-stream" id="akari">/*AKARI*/</script>
 <script type="application/octet-stream" id="strada">/*STRADA*/</script>
 <script type="application/octet-stream" id="vmax-panoramas">/*VMAXPROBES*/</script>
+<script type="application/octet-stream" id="venom">/*VENOM*/</script>
 <script type="application/octet-stream" id="veloce">/*VELOCE*/</script>
 <script type="application/octet-stream" id="falken">/*FALKEN*/</script>
 <script type="application/octet-stream" id="kairo">/*KAIRO*/</script>

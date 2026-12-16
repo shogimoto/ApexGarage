@@ -32,7 +32,7 @@ test('Blender-Exporte enthalten Händlerstudio, Startampel, sieben Fahrer und R�
     for(let i=0;i<position.count;i++)assert.equal(uv.getY(i),position.getY(i),name)
   }
 })
-for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X'],['Falken','Falken-S92'],['Briston','Briston-Seven'],['Akari','Akari-RX-8R'],['Veloce','Scuderia-Veloce']]){
+for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X'],['Falken','Falken-S92'],['Briston','Briston-Seven'],['Akari','Akari-RX-8R'],['Veloce','Scuderia-Veloce'],['Venom','Detroit-Venom']]){
   test(name+' wechselt zwischen Serie und Blender-Anbauteilen an Karosserie und allen vier Rädern',async()=>{
     const [scene,kit]=await Promise.all([load(name,source),load('Fitments','Anbauteile')])
     const root=scene.getObjectByName(name),body=root.getObjectByName('Coachwork')
@@ -221,4 +221,16 @@ test('Fahrschule · orange-weißes Hütchen mit zwei Bändern, Gummifuß und ohn
    assert.ok(heights.every(h=>h<.42||h>.56))
   }
  }
+})
+
+test('Venom · Kompressor mit beweglichen Klappen und Riemenscheibe, Radstand und Spur',async()=>{
+ const root=(await load('Venom','Detroit-Venom')).getObjectByName('Venom')
+ const body=root.getObjectByName('Coachwork')
+ for(const name of ['DrivePulley','IntakePlates','Blower','Canopy']){
+  assert.ok(body.getObjectByName(name),name)
+ }
+ const pos=id=>root.getObjectByName('Wheel'+id).position
+ assert.ok(Math.abs(pos('RL').z-pos('FL').z-2.91)<1e-5)
+ assert.ok(Math.abs(pos('RR').x-pos('RL').x-1.742)<1e-5)
+ assert.ok(Math.abs(pos('FR').y-.357)<1e-5)
 })

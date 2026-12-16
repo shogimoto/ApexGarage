@@ -50,14 +50,15 @@ function random(){
  return seed/4294967296
 }
 export function updateWake(c,session,dt){
- if(session!==owner||!vehicle.drift){
+ const active=vehicle.drift||c.tc
+ if(session!==owner||!active){
    if(owner)for(const d of drops)d.life=0
-   owner=vehicle.drift?session:null
+   owner=active?session:null
    wake.visible=false;emit=0
    if(!owner)return
  }
  const wet=!!course.wet
- const load=clamp((c.skid-.13)*1.3,0,1)*clamp((c.u-5)/10,0,1)
+ const load=clamp((c.skid-.13)*1.3,0,1)*clamp((c.u+(c.tc?c.wheelSlip:0)-5)/10,0,1)
  // Spread emission across the distance travelled during this frame.
  // The spinning wheel throws water, whereas warm rubber rises slowly.
  if(load>0&&Math.abs(c.d)<8.1){

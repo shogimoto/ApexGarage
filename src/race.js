@@ -249,7 +249,9 @@ export function simulateRace(h,input){
  if(race.phase==='count'){
    race.countdown-=h
    car.rpm=damp(car.rpm,engineProfile.idle+input.rt*3100,6,h)
-   car.gas=input.rt
+   car.gas=car.inlet=input.rt
+   // The clutch isolates the rear axle, but the crank still drives the blower.
+   if(car.blower)car.blower.step(h,car.rpm,car.inlet,false)
    const n=race.countdown<=0?6:min(5,1+Math.floor((3.55-race.countdown)/.61))
    if(n!==race.signal){race.signal=n;race.events.push({kind:'light',value:n})}
    if(n===6){race.phase='run';car.brake=0}

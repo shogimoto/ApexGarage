@@ -1,6 +1,6 @@
 import {race,levels,drivers,player,line} from './race'
 import {Vector3} from 'three'
-import {course,vehicle,engineProfile,length,track,car,at,wrap,PI,abs,sin,cos,min,max,clamp} from './physics'
+import {cfg,course,vehicle,engineProfile,length,track,car,at,wrap,PI,abs,sin,cos,min,max,clamp} from './physics'
 export const $=id=>document.getElementById(id)
 const accent='#ffda24',white='#ffffff',pad=n=>String(n).padStart(2,'0')
 export const clock=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t)%60)+'.'+String(Math.floor(t*1000)%1000).padStart(3,'0')
@@ -82,7 +82,7 @@ function drawDial(){
  let v=Math.round(Math.hypot(car.u,car.v)*3.6),rpm=Math.min(1,car.rpm/scale)
  const drift=vehicle.drift&&car.u>4?Math.round(-Math.atan2(car.v,car.u)*180/PI):0
  const shaft=Math.round(car.rpm/10)*10
- const key=[vehicle.id,v,car.aero?.mode,Math.round(car.aero?.angle??0),drift,vehicle.drift?shaft:0,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
+ const key=[vehicle.id,v,car.blower?.boost.toFixed(2),car.tc&&cfg.tractionMode,Math.round((car.tc?.reduction??0)*100),car.aero?.mode,Math.round(car.aero?.angle??0),drift,vehicle.drift?shaft:0,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
  if(key===lastDial)return
  lastDial=key
  g.setTransform(2,0,0,2,360,360);g.clearRect(-180,-180,360,288)
@@ -101,7 +101,14 @@ function drawDial(){
  g.save();g.translate(0,-65);g.transform(1,0,-.1,1,0,0);g.fillStyle=accent;g.beginPath();g.roundRect(-18,-17,36,35,5);g.fill();label(car.gear<0?'R':car.gear,0,12,34,'#0d1624',700,false);g.restore()
  label(v,-3,40,107,white,800)
  label('KM/H',0,67,19,'#fffeff')
- $('telemetry').hidden=!car.turbo&&!vehicle.drift&&!car.aero
+ $('telemetry').hidden=!car.turbo&&!vehicle.drift&&!car.aero&&!car.blower
+ $('telemetry').classList.toggle('limiting',(car.tc?.reduction??0)>.015)
+ if(car.blower){
+   $('telemetry').ariaLabel='Kompressordruck und Eingriff der Traktionskontrolle'
+   const trim=Math.round(car.tc.reduction*100)
+   write($('boost'),car.blower.boost.toFixed(2).replace('.',',')+' BAR')
+   write($('split'),'TCS '+['STRASSE','SPORT','AUS'][cfg.tractionMode]+(trim>1?' −'+trim+' %':''))
+ }
  if(car.aero){
    $('telemetry').ariaLabel='Aktive Aerodynamik und Flügelwinkel'
    write($('boost'),car.aero.mode==='RUHE'?'AERO':car.aero.mode)

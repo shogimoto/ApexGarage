@@ -31,7 +31,7 @@ export const shop={
  choose(index){
   model=wrap(index,vehicles.length);angle=2.31;changed=true
   const v=vehicles[model]
-  if(!$('dealerClass').textContent.startsWith('Testfahrt'))$('dealerClass').textContent=v.id==='veloce'?'Supersportwagen':v.id==='briston'?'Roadster':'Sportcoupé'
+  if(!$('dealerClass').textContent.startsWith('Testfahrt'))$('dealerClass').textContent=v.id==='venom'?'Muscle Car':v.id==='veloce'?'Supersportwagen':v.id==='briston'?'Roadster':'Sportcoupé'
   $('vmaxTest').hidden=!v.activeAero
   $('transmission').textContent=(v.gears.length-1)+' Gänge'
   const locked=!available(v),missing=v.price-wallet.balance
@@ -39,7 +39,7 @@ export const shop={
   $('offer').innerHTML=locked?'<b>'+credits(v.price)+'</b> Guthaben '+credits(wallet.balance):''
   $('selectCar').disabled=locked&&missing>0
   for(const [tag,value] of Object.entries({marque:v.name,variant:v.model,litres:v.litres,layout:v.awd?'Allrad':'Heckantrieb',power:v.ps,
-   torque:v.nm,mass:v.mass.toLocaleString('de-DE'),description:v.description,
+   torque:v.nm.toLocaleString('de-DE'),mass:v.mass.toLocaleString('de-DE'),description:v.description,
    carNumber:'0'+(model+1)+' / 0'+vehicles.length,selectLabel:locked?(missing>0?credits(missing)+' fehlen':'Kaufen'):v.id===selected?(fromHome?'Zur Garage':'Zur Startaufstellung'):'Auswählen'}))$(tag).textContent=value
   for(const btn of choices){
    btn.setAttribute('aria-pressed',String(btn.dataset.car===v.id))

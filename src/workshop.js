@@ -1,5 +1,5 @@
 import {vehicles,course,wrap,previewBuild} from './physics'
-import {torqueAt} from './motor'
+import {torqueAt,beltPressure} from './motor'
 import {catalogue,part,groups,credits,setupName,installed,fitted} from './tuning'
 import {$} from './hud'
 
@@ -52,6 +52,10 @@ function metrics(before,after,p){
     return Math.round((v.aero*v.mass+(a?.5*1.225*(a.wingArea+a.flapArea):0))*2500/9.81)
   }]
  }
+ if(before.engine.blower){
+  fourth.turbo=['Druck bei 6.000','bar',v=>beltPressure(v.engine,6000,1)]
+  fourth.intake=['Kühlwirkung','%',v=>percent(v.engine.blower.cooling)]
+ }
  if(before.awd){
   fourth.diff=['Allrad vorn max.','%',v=>percent(v.awd.maxFront)]
   fourth.turbo=fourth.ecu=['Ladedruck','bar',v=>v.engine.twins.bar]
@@ -95,8 +99,8 @@ function refresh(){
   el.dataset.part=o.id
   el.setAttribute('aria-pressed',String(i===index))
   el.classList.toggle('mounted',using)
-  const tile=o.rotorTile!==undefined?'thumb rotor':o.tile===undefined?'thumb':'thumb r6'
-  el.innerHTML='<i class="'+tile+'" style="background-position:'+(o.rotorTile??o.tile??i)*25+'% '+group*20+'%"></i><b>'+o.name+'</b><span>'+(using?'✓ Eingebaut':stored?'Im Lager':credits(o.price))+'</span>'
+  const tile=o.venomTile!==undefined?'thumb v8':o.rotorTile!==undefined?'thumb rotor':o.tile===undefined?'thumb':'thumb r6'
+  el.innerHTML='<i class="'+tile+'" style="background-position:'+(o.venomTile??o.rotorTile??o.tile??i)*25+'% '+group*20+'%"></i><b>'+o.name+'</b><span>'+(using?'✓ Eingebaut':stored?'Im Lager':credits(o.price))+'</span>'
  })
  buttons('tuneSlots').forEach((el,i)=>{
   el.setAttribute('aria-pressed',String(i===b.active))
