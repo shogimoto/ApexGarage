@@ -5,7 +5,7 @@ import {at,course,length,step,clamp,sin,cos,mix,wrap} from './physics'
 export const weather={
   daySun:{value:new T.Vector3()},skyTop:{value:new T.Color()},horizon:{value:new T.Color()},
   sunlight:{value:new T.Color()},dusk:{value:0},elapsed:{value:0},skyNoise:{value:null},
-  city:{value:0},silver:{value:0},alpine:{value:0},fullLap:{value:length},pitchM:{value:step},
+  city:{value:0},canyon:{value:0},silver:{value:0},alpine:{value:0},fullLap:{value:length},pitchM:{value:step},
   probes:{value:null},lamp:{value:new T.Vector4()},forward:{value:new T.Vector4()}
 }
 const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight()
@@ -41,7 +41,8 @@ export function illuminate(scene,c,race,choice,pixelBudget=2211840){
   const phase=race.trial?.5-.5*cos(race.time*Math.PI/210):clamp(race.time/(race.laps*87),0,1)
   const t=choice===0?phase:choice===1?-.53:choice===2?.76:1
   const warm=ease((t+.04)/1.04),late=ease((t-.53)/.47)
-  const elev=mix(.684,.176,t),az=mix(1.038,.386,t),dir=weather.daySun.value
+  const desert=weather.canyon.value
+  const elev=mix(.684,desert ? .118 : .176,t),az=mix(1.038,desert ? .053 : .386,t),dir=weather.daySun.value
   dir.set(-sin(az)*cos(elev),sin(elev),-cos(az)*cos(elev))
   // Snap the shadow projection in light space to keep long straight edges stable.
   const focus=sun.target.position.set(c.x+sin(c.yaw)*12,c.y,c.z-cos(c.yaw)*12)
@@ -65,6 +66,14 @@ export function illuminate(scene,c,race,choice,pixelBudget=2211840){
   weather.elapsed.value=race.time
   weather.sunlight.value.copy(sun.color)
   weather.dusk.value=warm
+  if(desert){
+    tint(weather.horizon.value,0xffedcf,0xff9154,warm).convertLinearToSRGB()
+    tint(weather.skyTop.value,0x155097,0x46377d,warm).convertLinearToSRGB()
+    tint(scene.fog.color,0xf4cbad,0xf79978,warm)
+    scene.fog.density=.00079+.00015*warm
+    tint(hemi.color,0xdbe5ff,0xd2c3ff,warm)
+    tint(hemi.groundColor,0xffc7a2,0xf58871,warm)
+  }
   if(weather.city.value){
     const midnight=choice===0?.34+.66*phase:[0,0,.57,1][choice]
     tint(weather.horizon.value,0x674186,0x192856,midnight).convertLinearToSRGB()
@@ -87,7 +96,7 @@ export function illuminate(scene,c,race,choice,pixelBudget=2211840){
 
 export const skyCode=`
 uniform vec3 daySun, horizon, skyTop, sunlight;
-uniform float elapsed,dusk,city;
+uniform float elapsed,dusk,city,canyon;
 uniform sampler2D skyNoise;
 vec3 skyRGB(vec3 dir){
   float y=max(.001,dir.y);
@@ -97,6 +106,18 @@ vec3 skyRGB(vec3 dir){
   vec2 q=dir.xz/(y+.04)*.091+drift;
   float n=texture2D(skyNoise,q).r*.78+texture2D(skyNoise,q*2.9+drift*.5).r*.22;
   float m=texture2D(skyNoise,q*.33+1.6).r;
+  if(canyon>.5){
+    float streak=texture2D(skyNoise,q*vec2(.36,1.9)).r;
+    float dust=exp(-y*6.)*dusk;
+    float glow=pow(nearSun,9.);
+    col=mix(col,horizon,.82*dust+.33*glow);
+    col+=vec3(.28,.071,.021)*dusk*exp(-abs(y-.24)*9.);
+    float cloud=smoothstep(.54,.65,streak*.67+n*.33)*smoothstep(.035,.18,y);
+    vec3 vapor=mix(vec3(1.,.972,.88),mix(vec3(1.,.56,.34),vec3(.46,.22,.38),smoothstep(.55,.72,streak)),dusk);
+    col=mix(col,vapor,cloud*.87);
+    col+=vec3(.28,.14,.035)*glow+vec3(.4,.22,.07)*pow(nearSun,133.);
+    return mix(col,vec3(1.,1.,.89),smoothstep(.99917,.99934,nearSun));
+  }
   float a=smoothstep(.509,.644,n+.32*(m-.48))*smoothstep(.015,.12,y);
   if(city>.5){
     float moon=dot(dir,normalize(vec3(-.25,.25,-1.)));
@@ -135,6 +156,7 @@ export function selectLighting(){
   const capture=captures.get(course.id)
   weather.probes.value=capture.env
   weather.silver.value=+(course.id==='silver')
+  weather.canyon.value=+(course.id==='canyon')
   weather.alpine.value=+(course.id==='nero'||course.id==='silver')
   weather.city.value=+(course.id==='tokyo')
   weather.fullLap.value=length
@@ -209,6 +231,7 @@ const limits=[bore.start,bore.end].map(s=>minato.track[Math.round(s/minato.step)
 const galleryCode=`
 uniform float alpine,silver;
 vec3 gallery(vec3 p){
+  if(canyon>.5)return vec3(0.);
   if(city>.5){
     float s=p.z-${limits[1]};
     float inside=smoothstep(-2.,5.,min(s,${limits[0]}-p.z))*(1.-smoothstep(10.3,14.,abs(p.x-486.)));
@@ -305,7 +328,7 @@ export function finishMaterial(color,gloss,ref,stripe=0,band=0x141820){
 }
 export function trackFinish(mat,surfaceLight=""){
   mat.customProgramCacheKey=()=>surfaceLight?'track':'trackside'
-  mat.onBeforeCompile=shader=>inject(shader,lightsCode+'\nuniform vec3 daySun,sunlight;\nuniform float dusk,city;',`
+  mat.onBeforeCompile=shader=>inject(shader,lightsCode+'\nuniform vec3 daySun,sunlight;\nuniform float dusk,city,canyon;',`
     vec3 cover=gallery(scenePoint);
     outgoingLight-=reflectedLight.indirectDiffuse*(.59+.22*alpine)*cover.x;
     outgoingLight-=reflectedLight.directDiffuse*.92*alpine*cover.x;

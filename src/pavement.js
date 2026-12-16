@@ -149,6 +149,13 @@ const verges=`
  diffuseColor.rgb=slab;
  paint=kerb+strip;
  gloss=.55-.23*dry;
+ if(canyon>.5){
+   float sand=smoothstep(8.13,8.21,d+rut*.14);
+   vec3 shoulder=vec3(.71,.32,.13)*clamp(.87+grit+bed+mottle+rut,.43,1.35);
+   diffuseColor.rgb=mix(diffuseColor.rgb,shoulder,sand);
+   paint*=1.-sand;
+   gloss*=1.-sand;
+ }
  grad*=.53;
 `
 const finish=`

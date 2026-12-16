@@ -204,6 +204,9 @@ lettering('N E O   T O K Y O','Ink',-3.14,8.11,2.516,2.05,.115)
 section='Silver sign'
 lettering('S I L V E R   V A L L E Y','Ink',-3.14,8.126,2.516,2.52,.115)
 
+section='Canyon sign'
+lettering('R E D   C A N Y O N','Ink',-3.14,8.142,2.516,2.23,.115)
+
 section='Workshop'
 def bench(x):
     box('Seam',x,7.564,.525,3.52,.828,.983)

@@ -68,10 +68,12 @@ export function setBodyColour(id,colour){
 import {unpack,loadModel,asset} from './models'
 import {dressAlps} from './alpine'
 import {dressSilver} from './silver'
+import {dressCanyon} from './canyon'
 import {dressTokyo} from './tokyo'
 let coast
 const worlds={
  silver:{model:'silver-valley',dress:dressSilver},
+ canyon:{model:'red-canyon',dress:dressCanyon},
  nero:{model:'passo-nero',dress:dressAlps},
  tokyo:{model:'neo-tokyo',dress:dressTokyo}
 }
@@ -99,6 +101,7 @@ export function selectWorld(id){
  selectLighting()
 }
 export function gridVisible(visible){
+ if(!visible)wake.visible=false
  for(const {group} of gridModels)group.visible=visible
 }
 export async function loadBlender(){

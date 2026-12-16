@@ -4,7 +4,7 @@
 
 **Beginne mit der fahrbaren Linie in [src/physics.js](src/physics.js).** Das Spiel berechnet daraus Position, Steigung, Grip an Kuppen, KI-Bremspunkte, Rundenfortschritt und Karten. Blender liest dieselben Stützpunkte. Eine Verschiebung der Fahrbahn allein in Blender würde die sichtbare Straße von der Simulation trennen.
 
-Als durchgängiges Beispiel dient **Silver Valley**. Für eine fünfte Strecke werden unten die Platzhalter `beispiel` und `Beispielring` verwendet. Der Kursname und der Entwurf sind offen.
+Als durchgängiges Beispiel dient **Silver Valley**. Für eine weitere Strecke werden unten die Platzhalter `beispiel` und `Beispielring` verwendet.
 
 ## 1. Referenz auswählen
 
@@ -14,6 +14,7 @@ Als durchgängiges Beispiel dient **Silver Valley**. Für eine fünfte Strecke w
 | Passo Nero · `nero` | 4.234 m | 145 m | [Blender](blender/passo_nero.py) und [Alpenmaterialien](src/alpine.js) für zwei Tunnel, Kehren und Viadukt |
 | Neo Tokyo · `tokyo` | 3.793 m | 28 m | [Blender](blender/neo_tokyo.py) und [Stadtdarstellung](src/tokyo.js) für Nacht, nasse Straße, Schilder und Minato-Tunnel |
 | Silver Valley · `silver` | 5.774 m | 94 m | [Blender](blender/silver_valley.py) und [Landschaft](src/silver.js) für eine nachgeladene Tagesstrecke mit Brücke und Tunnel |
+| Red Canyon · `canyon` | 4.800 m | 95 m | [Blender](blender/red_canyon.py) und [Wüstenmaterialien](src/canyon.js) für offene Felstore, Hitzeflimmern und Sand am Straßenrand |
 
 `vmax` ist eine gesonderte, fortlaufend versetzte Gerade für den Veloce. Sie liegt als `runway` außerhalb von `courses`. Sie hat keine Rennrunden und keinen Platz in der Streckenauswahl. Costa Sol bleibt am Anfang von `courses`, da `loadBlender()` seine Panoramen an `courses[0]` bindet.
 
@@ -26,6 +27,8 @@ Ergänze in `courses` einen Aufruf von `layout(info, plan, hills)`. Verwende ein
 - **`hills`** enthält `[Planstrecke in m, Höhe in m, Rampenlänge in m]`. Der erste Eintrag markiert das Ende des flachen Anfangs. Wähle aufsteigende Distanzen und lasse für die folgenden Übergänge ausreichend Platz für beide Rampen. Das Profil sollte vor der Naht wieder flach bei Höhe null ankommen. [hud.js](src/hud.js) teilt beim Zeichnen durch `rise`. Ein völlig flacher Kurs braucht dort einen Schutz vor Division durch null.
 - **`track`** wird mit ungefähr einem Punkt je zwei Meter **räumlicher** Bogenlänge berechnet. Verwende das tatsächliche `step = length / N`. Tunnel, Bauwerke, Vorschauen und Prüfungen beziehen sich auf `s` entlang dieser 3D-Linie. Die Distanzen in `hills` beziehen sich dagegen auf den horizontalen Plan.
 - **`at(s, d, h)`** liefert die Straßenposition mit seitlichem und vertikalem Versatz. `locate(x, z, near)` ermittelt die Lage zur Straße in der XZ-Ebene. Bei Überführungen mit zwei Fahrbahnen übereinander ist die Höhe kein Auswahlkriterium. Prüfe dort besonders Rücksetzung, Kamera und Wechsel zwischen benachbarten Abschnitten.
+
+**Red Canyon** verwendet `roundedPlan(canyonCorners, scale)`. Jedes Tripel beschreibt mit X, Z und Radius eine Kurve am Schnittpunkt zweier Geraden. Die Skalierung gilt sowohl für die Koordinaten als auch für die Radien. Nach einer Änderung die räumliche Länge messen und die Positionen von Felstoren, Gebäuden und Kameras abgleichen. Der Generator erkennt die 16 Kurven aus der gemittelten Richtungsänderung. Seine Markierungen und die Tests hängen von dieser Linienführung ab.
 
 Halte die Startgerade auch **vor** `s = 0` frei. [race.js](src/race.js) setzt acht Startplätze bei `s = 22,45 − 10 × Fahrer-ID` und abwechselnd `d = ±3,12 m`. Der letzte Platz liegt bei −47,55 m. Die Zeitmesslinie liegt bei **31 m**. Der Asphalt-Shader in [pavement.js](src/pavement.js), die Markierung in [courseView.js](src/courseView.js) und der Startbogen in Blender verwenden diesen Wert ebenfalls.
 
@@ -86,7 +89,7 @@ Jeder Tunnel beschreibt `start`, `end`, `width`, `height` und `open`. Gib mehrer
 | [src/ui.html](src/ui.html) | Zwei Datenblöcke vom Typ `application/octet-stream` anlegen. `id="beispiel-ring"` erhält `/*BEISPIEL*/`, `id="beispiel-panoramas"` erhält `/*BEISPIELPROBES*/`. Der Endteil `panoramas` steuert die Dekodierung. Den Seitentitel mitprüfen. |
 | [src/coupe.js](src/coupe.js) | Eine eigene Funktion für die Materialzuordnung importieren und `worlds` um `beispiel: {model:'beispiel-ring', dress:dressBeispiel}` ergänzen. `ensureWorld()` lädt Modell und Panoramen einmal. `selectWorld()` aktiviert den geladenen Kurs. |
 | [src/scene.js](src/scene.js), [src/lighting.js](src/lighting.js) | Schatten, Vegetation, Licht und Tunnel auf den Kurs abstimmen. `wet: true` beeinflusst die Reifen. Für Stadtreflexionen zusätzlich die Aufrufe von `paintCity()` in [mirrors.js](src/mirrors.js) und [courseView.js](src/courseView.js) berücksichtigen. |
-| [src/courseView.js](src/courseView.js), [src/home.js](src/home.js) | In `vistas` genau drei Ansichten mit je `[s,d,h,Ziel-s,Ziel-d,Ziel-h]` ergänzen. `cycleVista()` hat drei Positionen. Die Auswahl liest `courses`, lädt bei Bedarf und übernimmt erst nach Bestätigung. Für Kurse ohne Tunnel die Statistikzeile prüfen. |
+| [src/courseView.js](src/courseView.js), [src/home.js](src/home.js) | In `vistas` genau drei Ansichten mit je `[s,d,h,Ziel-s,Ziel-d,Ziel-h]` ergänzen. `cycleVista()` hat drei Positionen. Die Auswahl liest `courses`, lädt bei Bedarf und übernimmt erst nach Bestätigung. Für Kurse ohne Tunnel wie Red Canyon zeigen `turns` und `difficulty` die Kurvenzahl und die Schwierigkeit von 1 bis 5 an. |
 | [blender/garage.py](blender/garage.py), [src/garage3d.js](src/garage3d.js) | Das Streckenschild für die Box modellieren, die Garagenszene und das GLB aktualisieren und die Sichtbarkeit in `renderGarage()` über die ID steuern. |
 | [src/career.js](src/career.js), [src/careerMenu.js](src/careerMenu.js), [src/licenses.js](src/licenses.js) | Wenn Veranstaltungen oder Prüfungen vorgesehen sind, die neue Route gezielt eintragen. Für Pokalläufe die Zuordnung der Titelbilder in `careerMenu.js` prüfen. Bestehende Aufgaben, Wertungen und Serien-IDs erhalten. |
 

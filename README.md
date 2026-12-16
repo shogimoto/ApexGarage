@@ -1,10 +1,22 @@
-# APEX GARAGE · Costa Sol, Passo Nero, Neo Tokyo & Silver Valley
+# APEX GARAGE · Costa Sol, Passo Nero, Neo Tokyo, Silver Valley & Red Canyon
 
 **[Jetzt im Browser spielen →](https://shogimoto.github.io/ApexGarage/)**
 
 **Für die Entwicklung** · [Im Repository starten](AGENTS.md) · [Architektur](ARCHITECTURE.md) · [Strecken bauen](TRACK_GUIDE.md) · [Fahrzeuge bauen](VEHICLE_GUIDE.md) · [Stand und Planung](ROADMAP.md)
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
+
+## Red Canyon · Utah, USA
+
+**4,80 km · 16 Kurven · 95 m Höhenunterschied · ★★★☆☆**
+
+Öffne die **Streckenauswahl** und gehe von Costa Sol mit **LB** oder **←** einmal nach links. Mit **Y** oder **F** siehst du die drei Ansichten. Bestätige mit **A** oder **Enter**. Du kannst direkt ein freies Rennen, ein Zeitfahren oder eine Probefahrt beim Händler starten.
+
+![Die Sonne steht im ersten Felstor von Red Canyon. Die Karte links zeigt den Rundkurs.](docs/screenshots/RedCanyon-Auswahl.jpg)
+
+Wähle unter **Lichtstimmung** die Einstellung **Sonnenuntergang** oder wechsle während der Fahrt mit **L** das Licht. Bei **Dynamisch** verändert sich der Sonnenstand im Lauf der Fahrt.
+
+[Offline-Spiel herunterladen](dist/ApexGarage-CostaSol.zip?raw=true) · [Eine Runde in Red Canyon](#eine-runde-in-red-canyon) · [Blender-Szene](blender/RedCanyon.blend?raw=true)
 
 ## Detroit Venom · Kompressor-V8 auf Silver Valley
 
@@ -210,7 +222,7 @@ Bronze bringt 600 Cr., Silber 1.000 Cr. und Gold 1.600 Cr. pro Prüfung. Bei ein
 
 Starte die Probefahrt beim Händler mit **X** am Xbox-Controller oder **T** auf der Tastatur. Mit **B** oder **H** kommst du zurück. Beim Verlassen des Händlers kehrst du zu deiner bisherigen Strecke zurück.
 
-Für ein Rennen mit deinem eigenen Auto öffnest du die **Streckenauswahl**. Von Costa Sol aus bringt dich einmal **LB** oder **←** nach Silver Valley. Bestätige mit **A** oder **Enter** und wähle **Rennen**.
+Für ein Rennen mit deinem eigenen Auto öffnest du die **Streckenauswahl**. Drücke von Costa Sol aus zweimal **LB** oder zweimal **←**, um Silver Valley auszuwählen. Bestätige mit **A** oder **Enter** und wähle **Rennen**.
 
 ![Die rote Hängebrücke über dem Silver Lake in der Streckenvorschau](docs/screenshots/SilverValley-Auswahl.jpg)
 
@@ -232,7 +244,7 @@ Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.00
 
 ## Modelle in Blender öffnen
 
-[**Alle 21 Blender-Szenen herunterladen · ZIP (35,26 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
+[**Alle 22 Blender-Szenen herunterladen · ZIP (39,73 MiB)**](dist/ApexGarage-Blender.zip?raw=true)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -248,7 +260,7 @@ Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer
 | [Venom-Teile.blend](blender/Venom-Teile.blend) | Steuergerät, Kompressor-Riemenscheibe, Ladeluftkühler, Langrohrkrümmer und Lamellensperre |
 | [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, orange-weißes Verkehrshütchen, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
 | [Garage.blend](blender/Garage.blend) | Box 01 mit Werkstatteinrichtung |
-| [CostaSol.blend](blender/CostaSol.blend), [PassoNero.blend](blender/PassoNero.blend), [NeoTokyo.blend](blender/NeoTokyo.blend), [SilverValley.blend](blender/SilverValley.blend) | Die vier Strecken mit ihren Gebäuden und Landschaften |
+| [CostaSol.blend](blender/CostaSol.blend), [PassoNero.blend](blender/PassoNero.blend), [NeoTokyo.blend](blender/NeoTokyo.blend), [SilverValley.blend](blender/SilverValley.blend), [RedCanyon.blend](blender/RedCanyon.blend) | Die fünf Strecken mit ihren Gebäuden und Landschaften |
 
 ![Velora GT-S mit Anbauteilen und Schmiedefelgen](docs/screenshots/Velora-Anbauteile.jpg)
 
@@ -336,10 +348,20 @@ Abgeschlossene Rennen bringen je nach Strecke, Rundenanzahl, KI-Stärke und Plat
 | Passo Nero | 4,23 km | 145 m | Bergdorf, Serpentinen, zwei Felstunnel und Viadukt über dem Lago Nero |
 | Neo Tokyo | 3,79 km | 28 m | Nachtkurs mit Neonreklamen, Shiosai-Brücke und 220 m langem Minato-Tunnel |
 | Silver Valley | 5,77 km | 94 m | Lange Startgerade, 200 m langer Echo-Rock-Tunnel und 456 m lange Hängebrücke |
+| Red Canyon | 4,80 km | 95 m | Drei Felstore, schnelle Gefällestrecke und eine enge doppelte Linkskurve |
 
 ![Neo Tokyo in der Streckenauswahl](docs/screenshots/NeoTokyo-Auswahl.jpg)
 
-Das Spiel speichert die letzte Streckenwahl. Zeitfahrbestzeiten aus älteren Spielständen bleiben als Serienzeiten auf dem jeweiligen Kurs erhalten. Siege und Podestplätze zählen über alle vier Kurse hinweg.
+Das Spiel speichert die letzte Streckenwahl. Zeitfahrbestzeiten aus älteren Spielständen bleiben als Serienzeiten auf dem jeweiligen Kurs erhalten. Siege und Podestplätze zählen über alle fünf Kurse hinweg.
+
+### Eine Runde in Red Canyon
+
+1. **Start und Kurven 1–4** · Zwischen Motel und Tankstelle beschleunigst du auf der Startgeraden. Das erste Felstor steht kurz vor der 100-m-Tafel. Bleib vor der ersten Rechtskurve links und richte das Auto nach der zweiten Rechtskurve früh für den Wechsel nach links aus.
+2. **Kurven 5–9** · Nach dem engeren sechsten Bogen steigt die Straße durch das zweite Tor an. In der doppelten Linkskurve erreichst du das Plateau auf 95 m. Die folgende Rechtskurve öffnet sich zur langen Bergabgeraden.
+3. **Kurven 10–13** · Auf der rund 530 m langen Geraden kannst du zum Überholen ausscheren. Bremse nach dem dritten Felstor früh genug für den Rechtsbogen am Ende des Gefälles. Nach der nächsten Kuppe folgen die beiden engsten Linkskurven.
+4. **Kurven 14–16** · Drei Rechtsbögen führen zurück zur Startanlage. Bleib mit den Hinterrädern innerhalb der rot-weißen Randsteine. Im Sand wirbelt Staub auf und die Reifen verlieren Grip.
+
+![Die lange Bergabgerade zwischen Kurve 9 und Kurve 10 führt durch das dritte Felstor.](docs/screenshots/RedCanyon-Gerade.jpg)
 
 ### Eine Runde in Silver Valley
 
@@ -359,7 +381,7 @@ Nach der Bergabpassage führt die rote Hängebrücke über den Silver Lake. Blei
 
 ### Neo Tokyo bei Nacht
 
-Von Costa Sol aus erreichst du **Neo Tokyo** mit zweimal **LB** oder zweimal **←** in der Streckenauswahl. Bestätige mit **A** oder **Enter**. In der Vorschau zeigt **Y** oder **F** nacheinander die Startgerade, die Shiosai-Brücke und den Minato-Tunnel.
+Von Costa Sol aus erreichst du **Neo Tokyo** mit zweimal **RB** oder zweimal **→** in der Streckenauswahl. Bestätige mit **A** oder **Enter**. In der Vorschau zeigt **Y** oder **F** nacheinander die Startgerade, die Shiosai-Brücke und den Minato-Tunnel.
 
 ![Rennstart in Neo Tokyo](docs/screenshots/NeoTokyo-Start.jpg)
 
@@ -401,9 +423,9 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (24,81 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (28,33 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
 
-Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
+Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle fünf Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
 ![Probefahrt im Orsini 500 R auf der Startgeraden von Costa Sol](docs/screenshots/CostaSol-Testfahrt.jpg)
 
@@ -463,7 +485,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle vier Strecken, die Menüeingaben, alle acht Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle fünf Strecken, die Menüeingaben, alle acht Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, die Pokalwertung, die Wiederaufnahme einer Serie, Preisautos und Sternboni.
 - [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
@@ -484,7 +506,7 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für R4, V6, V8, V10, R6 Biturbo und Zweischeiben-Wankel |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Alle 21 Szenen und die Python-Skripte für Blender |
+| [blender](blender/) | Alle 22 Szenen und die Python-Skripte für Blender |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
@@ -598,6 +620,18 @@ Mit `blender -b --factory-startup --python-exit-code 1 -P blender/tuning.py` erz
 
 Die Fahrzeugkamera lässt sich um 360 Grad drehen. Der Boden spiegelt die aktuelle Szene über eine zweite Kamera. Für Lack und Glas erzeugt das Spiel beim Laden ein Umgebungspanorama aus der Garage. Bei ruhender Kamera muss die Ansicht nur nach Änderungen neu gezeichnet werden.
 
+### Red Canyon in Blender bearbeiten
+
+[red_canyon.py](blender/red_canyon.py) verwendet die Fahrbahn aus `node tools/route.cjs canyon`. Die 16 Radien und das Höhenprofil stehen in [physics.js](src/physics.js). [canyon.js](src/canyon.js) ergänzt die Sandsteinschichten und das Hitzeflimmern. Die drei offenen Felstore sind bei 344, 1.798 und 2.770 m platziert.
+
+Mit Blender 4.3.2, NumPy und SciPy erzeugst du Szene, GLB und Panoramen neu. Der erste Befehl überschreibt die Szene und das Modell. Bei manuellen Änderungen sichere die Szene, exportiere [RedCanyon.glb](assets/models/RedCanyon.glb) mit den vorhandenen Materialnamen, UVs und Vertexfarben und beginne beim zweiten Befehl.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/red_canyon.py
+blender -b blender/RedCanyon.blend --python-exit-code 1 -P blender/nero_probes.py
+npm run build
+```
+
 ### Silver Valley in Blender bearbeiten
 
 [SilverValley.blend](blender/SilverValley.blend) enthält die Fahrbahn, die Landschaft, das Fahrerlager, die Tribüne, die Brücke und den Tunnel. [silver_valley.py](blender/silver_valley.py) liest die Fahrlinie mit `node tools/route.cjs silver` aus [physics.js](src/physics.js). Der Export ergänzt drei vereinfachte Baumkronen für weit entfernte Espen. [silver.js](src/silver.js) fügt im Spiel unter anderem die Felsstruktur und die Schneegrenze hinzu.
@@ -610,7 +644,7 @@ blender -b blender/SilverValley.blend --python-exit-code 1 -P blender/nero_probe
 npm run build
 ```
 
-Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 21 Szenen.
+Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 22 Szenen.
 
 ### Neo Tokyo in Blender bearbeiten
 

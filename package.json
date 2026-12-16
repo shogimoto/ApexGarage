@@ -1,7 +1,7 @@
 {
   "name": "apex-garage",
   "private": true,
-  "description": "APEX GARAGE · Costa Sol, Passo Nero, Neo Tokyo & Silver Valley",
+  "description": "APEX GARAGE · Costa Sol, Passo Nero, Neo Tokyo, Silver Valley & Red Canyon",
   "scripts": {
     "build": "node tools/build.cjs",
     "test": "node --test tests/*.test.cjs",

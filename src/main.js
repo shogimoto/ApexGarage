@@ -177,6 +177,7 @@ function toGarage(){
 function applyCourse(id){
  selectWorld(id)
  const labels=id==='tokyo'?['Dynamisch','Blaue Stunde','Violette Nacht','Mitternacht']:['Dynamisch','Mittag','Abendsonne','Dämmerung']
+ if(id==='canyon')labels[3]='Sonnenuntergang'
  labels.forEach((s,i)=>lightChoice.options[i].textContent=s)
  selectRecords()
  prepare(false,laps,level);rebuildMap();changed=true

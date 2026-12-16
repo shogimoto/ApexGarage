@@ -115,6 +115,31 @@ function layout(info,plan,hills){
   }
   return {...info,track,length,step,N}
 }
+// Each corner is the intersection of two straights and its tangent radius.
+// Sample the arcs before fitting the same closed spline as the other courses.
+const canyonCorners=[
+ [0,-630,169],[235,-785,100],[438,-585,150],[637,-745,206],
+ [965,-745,132],[1070,-570,74],[732,-295,96],[802,-142,81],
+ [1170,-142,91],[1170,665,105],[880,665,126],[680,155,69],
+ [530,155,75],[414,460,142],[176,460,181],[0,318,156]
+]
+function roundedPlan(corners,scale){
+ const points=[[0,0]]
+ for(const [i,[x,z,r]] of corners.entries()){
+  const [u,v]=corners[wrap(i-1,corners.length)], [w,h]=corners[(i+1)%corners.length]
+  const a=atan2(z-v,x-u),b=atan2(h-z,w-x)
+  const turn=atan2(sin(b-a),cos(b-a)),cut=r*Math.tan(abs(turn)/2)
+  const X=x-cut*cos(a),Z=z-cut*sin(a),radius=r*sign(turn)
+  const count=Math.ceil(abs(turn)*r/16)
+  points.push([X-16*cos(a),Z-16*sin(a)])
+  for(let j=0;j<=count;j++){
+   const t=a+turn*j/count
+   points.push([X+radius*(sin(t)-sin(a)),Z-radius*(cos(t)-cos(a))])
+  }
+  points.push([x+(cut+16)*cos(b),z+(cut+16)*sin(b)])
+ }
+ return points.map(([x,z])=>[x*scale,z*scale])
+}
 // Tunnel bounds use the same distance coordinate as physics and the Blender export.
 export const courses=[
  layout({id:'costa',name:'Costa Sol',region:'Mittelmeerküste',rise:50,
@@ -150,7 +175,12 @@ export const courses=[
   [514,317],[468,245],[409,242],[377,286],[399,361],[475,472],[478,544],
   [408,603],[303,588],[233,506],[176,477],[85,469],[23,427],[0,357],[0,292],[0,172]],
  [[390,0,0],[877,20,115],[1830,94,120],[2250,63,96],
-  [2690,32,98],[3170,32,90],[3600,51,110],[4010,33,83],[4450,62,92],[5110,0,110]])
+  [2690,32,98],[3170,32,90],[3600,51,110],[4010,33,83],[4450,62,92],[5110,0,110]]),
+ layout({id:'canyon',name:'Red Canyon',region:'Utah · USA',rise:95,straightSpeed:67,
+  turns:canyonCorners.length,difficulty:3,tunnels:[]},
+ roundedPlan(canyonCorners,.866708),
+ [[260,0,0],[810,32,115],[1150,18,98],[2050,95,170],[2230,95,70],
+  [2910,39,156],[3310,54,102],[3870,12,126],[4160,23,97],[4570,0,136]])
 ]
 // The dealer's straight has no lap, unlock or best-time record. Only
 // regular circuits belong to the garage selector and the save format.

@@ -35,7 +35,9 @@ function showCourse(){
  $('vista').textContent='Ansicht '+(vista+1)+' / 3  ›'
  routeMap($('routeMap'),route)
  stats([['Länge',(route.length/1000).toFixed(2).replace('.',',')+' km'],['Höhenunterschied',route.rise+' m'],
-  [route.id==='costa'?'Galerie':'Tunnel',route.tunnels.map(t=>(t.end-t.start)+' m').join(' · ')]])
+  ...(route.tunnels.length
+   ? [[route.id==='costa'?'Galerie':'Tunnel',route.tunnels.map(t=>(t.end-t.start)+' m').join(' · ')]]
+   : [['Kurven',route.turns],['Schwierigkeit','★'.repeat(route.difficulty)+'☆'.repeat(5-route.difficulty)]])])
  if(pending&&!failed&&!pendingLoads.has(route.id)){
    pendingLoads.add(route.id)
    ensureWorld(route.id).catch(e=>{

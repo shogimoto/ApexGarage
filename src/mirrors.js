@@ -2,6 +2,7 @@ import {asset} from './models'
 import * as T from 'three'
 import {course,car} from './physics'
 import {paintCity} from './tokyo'
+import {heatHaze} from './canyon'
 import {scene,renderer,camera,moveSky} from './scene'
 
 // Each camera is rigidly attached to the sprung body. +Z points backwards.
@@ -179,6 +180,7 @@ export function renderViews(time,budget,showCentre,showWings,force){
  moveSky(camera)
  if(course.id==='tokyo')paintCity(camera,car.s,budget,true)
  else renderer.render(scene,camera)
+ if(course.id==='canyon')heatHaze()
  if(showCentre){
    shadows.autoUpdate=false
    if(centreDue&&!(split&&wingUpdated)){

@@ -8,7 +8,7 @@ let sim
 before(async () => {
   const bundle = buildSync({
     stdin: {
-      contents: "export * from './race.js'; export * from './physics.js'; export {Engine} from './motor.js'",
+      contents: "export * from './race.js'; export {wake,updateWake} from './drift.js'; export * from './physics.js'; export {Engine} from './motor.js'",
       resolveDir: path.resolve(__dirname, '../src')
     },
     bundle: true, platform: 'node', format: 'esm', write: false
@@ -104,7 +104,7 @@ test('Zurücksetzen und Rückwärtsfahrt zählen keine zusätzliche Runde', () =
 
 for (const [id,name,metres,height,tunnels] of [
   ['nero','Passo Nero',4234,145,2], ['tokyo','Neo Tokyo',3793,28,1],
-  ['silver','Silver Valley',5774,94,1]
+  ['silver','Silver Valley',5774,94,1], ['canyon','Red Canyon',4800,95,0]
 ]) test(name+' · Höhenprofil, acht Fahrzeuge, Tunnel und Wechsel zurück', () => {
   const coast=sim.length
   sim.useCourse(id)
@@ -343,7 +343,7 @@ test('Veloce · V10, Sprintzeiten, siebter Gang und Luftbremse auf der Küstenbr
  }finally{
   sim.useCourse('costa');sim.prepare(true)
   assert.equal(sim.race.sprint,null)
-  assert.equal(sim.courses.length,4)
+  assert.equal(sim.courses.length,5)
  }
 })
 
@@ -415,4 +415,81 @@ test('Venom · abruptes Lupfen in der Kurve verstärkt die Gierbewegung',()=>{
   assert.ok(lift.yaw>gradual.yaw*1.1&&gradual.yaw>held.yaw)
   assert.ok(lift.slip>gradual.slip&&lift.braking>held.braking)
  }finally{Object.assign(cfg,previous);sim.useCourse('costa')}
+})
+
+test('Red Canyon · 16 Kurven, zwei Vollgaspassagen und eine ebene Startaufstellung',()=>{
+  const route=sim.courses.find(c=>c.id==='canyon')
+  assert.equal(route.difficulty,3)
+  assert.equal(route.turns,16)
+  const {track,step,N}=route
+  let turns=0,previous=0
+  for(let i=0;i<N;i++){
+    const s=i*step
+    // Wie die KI über 20 m mitteln, damit Übergänge keine eigenen Kurven zählen.
+    const delta=angle(track[(i+5)%N].a-track[(i+N-5)%N].a)
+    const direction=Math.abs(delta)>.06?Math.sign(delta):0
+    if(direction&&direction!==previous)turns++
+    previous=direction
+    if(s<440||s>4620||(s>2500&&s<2970))assert.ok(Math.abs(delta)<.001)
+    if(s<50||s>route.length-50)assert.equal(track[i].y,0)
+  }
+  assert.equal(turns,route.turns)
+})
+
+test('Red Canyon · Sand nur an fahrenden Rädern auf dem Seitenstreifen',()=>{
+  const previous=sim.course.id,model=sim.vehicle.id
+  try{
+    sim.useCourse('canyon')
+    for(const v of sim.vehicles){
+      sim.useVehicle(v.id)
+      sim.prepare(true)
+      const {car,race,wake,updateWake}=sim
+      car.d=9
+      updateWake(car,race.me,.1)
+      assert.equal(wake.visible,false)
+      car.d=0;car.u=28
+      updateWake(car,race.me,.1)
+      assert.equal(wake.visible,false)
+      car.d=7.8
+      updateWake(car,race.me,.1)
+      assert.ok(wake.visible)
+      const {centre,state}=wake.geometry.attributes
+      for(let i=0;i<wake.geometry.instanceCount;i++){
+        assert.ok(centre.getX(i)>0)
+        assert.equal(state.getW(i),1)
+      }
+      car.d=0
+      for(let i=0;i<16;i++)updateWake(car,race.me,.1)
+      assert.equal(wake.visible,false)
+    }
+    sim.useCourse('costa')
+    sim.prepare(true)
+    Object.assign(sim.car,{d:9,u:30})
+    sim.updateWake(sim.car,sim.race.me,.1)
+    assert.equal(sim.wake.visible,false)
+  }finally{
+    sim.useVehicle(model);sim.useCourse(previous);sim.prepare(false,3,1)
+  }
+})
+
+test('Akari · Staub, Reifenrauch und Gischt bleiben beim Kurswechsel getrennt',()=>{
+  const previous=sim.course.id,model=sim.vehicle.id
+  try{
+    sim.useVehicle('akari')
+    for(const [id,d,dust,wet] of [['canyon',-7.9,1,0],['canyon',0,0,0],['tokyo',0,0,1],['costa',0,0,0]]){
+      sim.useCourse(id)
+      sim.prepare(true)
+      Object.assign(sim.car,{d,u:32,skid:1})
+      sim.updateWake(sim.car,sim.race.me,.1)
+      const {geometry,material}=sim.wake
+      assert.ok(geometry.instanceCount>0)
+      assert.equal(material.uniforms.wet.value,wet)
+      for(let i=0;i<geometry.instanceCount;i++){
+        assert.equal(geometry.attributes.state.getW(i),dust)
+        if(dust)assert.ok(geometry.attributes.centre.getX(i)<0)
+      }
+    }
+  }finally{
+    sim.useVehicle(model);sim.useCourse(previous);sim.prepare(false,3,1)
+  }
 })

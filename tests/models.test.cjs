@@ -234,3 +234,25 @@ test('Venom · Kompressor mit beweglichen Klappen und Riemenscheibe, Radstand un
  assert.ok(Math.abs(pos('RR').x-pos('RL').x-1.742)<1e-5)
  assert.ok(Math.abs(pos('FR').y-.357)<1e-5)
 })
+
+test('Red Canyon · Fahrbahnbreite, Lap-UVs, Felstore, Boxenschild und Panoramen',async()=>{
+  const {execFileSync}=require('node:child_process')
+  const route=JSON.parse(execFileSync(process.execPath,['tools/route.cjs','canyon']))
+  const world=await load('RedCanyon','RedCanyon')
+  for(const name of ['Sunrise_Arch','Needle_Arch','Double_Rim','Gas_court','Motel_court','Canyon_Kerbs']){
+    assert.ok(geometry(world,name).attributes.color)
+  }
+  geometry(await load('Garage','Garage'),'Canyon_sign_Ink')
+  const {position,uv}=geometry(world,'Canyon_Asphalt').attributes
+  const samples=new Set()
+  for(let i=0;i<position.count;i++){
+    const u=uv.getX(i),v=uv.getY(i),j=Math.round(v*route.N)
+    assert.ok([0,.5,1].includes(u)&&Math.abs(v-j/route.N)<1e-6)
+    const p=route.track[j%route.N],d=(u-.5)*14.254
+    assert.ok(Math.hypot(position.getX(i)-p.x-d*Math.cos(p.a),position.getY(i)-p.y,
+      position.getZ(i)-p.z-d*Math.sin(p.a))<.001,'Querschnitt '+j)
+    samples.add(3*j+2*u)
+  }
+  assert.equal(samples.size,3*(route.N+1))
+  assert.equal(fs.statSync('assets/canyon-probes.bin').size,192*96*48*4)
+})
