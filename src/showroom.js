@@ -1,3 +1,4 @@
+import {loadModel} from './models'
 import * as T from 'three'
 import {renderer} from './scene'
 import {vehicles} from './physics'
@@ -20,63 +21,77 @@ const vertex=`
 const studio=`
  uniform vec2 size,centre;
  uniform float scale,azimuth;
- vec3 room(){
-   vec2 px=gl_FragCoord.xy, uv=px/size;
-   vec2 q=(px-centre*size)/scale;
-   float n=fract(52.982*fract(dot(px,vec2(.06711056,.00583715))))-.5;
+ float hash21(vec2 px){
+   return fract(52.982*fract(dot(px,vec2(.06711056,.00583715))))-.5;
+ }
+ // Use the physical deck and its reflection in the same coordinate system.
+ vec3 deck(vec2 hit){
+   vec2 px=gl_FragCoord.xy, q=(px-centre*size)/scale;
    float light=exp(-q.x*q.x*.075);
-   float wall=q.y-.19+.012*q.x*q.x;
-   float k=abs(wall);
-   // Hall windows on a brushed metal wall, recessed light rail, polished concrete.
-   vec3 tint=vec3(.69,.81,.94);
-   vec3 col=vec3(.031,.052,.089)+tint*(.14+.4*exp(-k*1.72))*light;
-   if(wall>0.){
-     float band=fract(q.x*.64+.07);
-     col+=.037*light*(band-.5);
-     col-=.052*(1.-smoothstep(.0,.004,min(band,1.-band)));
-     col+=tint*.08*exp(-k*.53)*sin(q.x*4.+.9);
-     col*=1.-.73*smoothstep(.15,2.4,k);
-   }else{
-     col+=tint*.085*light*(1.-smoothstep(.14,1.8,k));
-     col+=.018*sin(q.x*4.)*exp(-k*2.);
-   }
-   col+=vec3(.14,.17,.22)*exp(-k*18.)+vec3(.62,.67,.72)*(1.-smoothstep(.009,.021,k))*.95;
-   col-=vec3(.085)*(1.-smoothstep(.014,.019,abs(k-.056)));
-   // Intersect the actual ground plane. Stage markings stay fixed as the car turns.
+   float r=length(hit);
+   float angle=atan(hit.y,hit.x);
+   vec3 col=vec3(.078,.106,.148)+vec3(.267,.312,.382)*light*(1.-smoothstep(-3.,3.,hit.y));
+   col+=vec3(.112,.13,.138)*pow(abs(cos(angle*5.)),4.)*smoothstep(1.7,3.04,r);
+   col+=.043*exp(-abs(r-2.95)*15.);
+   vec2 p=abs(mat2(cos(azimuth),sin(azimuth),-sin(azimuth),cos(azimuth))*hit);
+   vec2 d=max(p-vec2(.73,1.76),0.);
+   vec2 a=(p-vec2(.858,1.38))*vec2(5.1,2.8);
+   col*=max(.047,1.-.78*exp(-4.9*dot(d,d))-.45*exp(-dot(a,a)));
+   return col+hash21(px)*.019;
+ }
+ vec3 floorReflection(){
+   vec2 q=(gl_FragCoord.xy-centre*size)/scale;
    vec3 ray=vec3(q.x,q.y*.99288-.11915*8.,-q.y*.11915-.99288*8.);
-   if(ray.y<-.01){
-     vec2 hit=vec2(0.,7.943)+ray.xz*(-1.65/ray.y);
-     float r=length(hit);
-     if(r<3.54){
-       float edge=1.-smoothstep(3.018,3.04,r);
-       float bearing=atan(hit.y,hit.x);
-       vec3 floor=vec3(.093,.134,.187)+vec3(.27,.29,.315)*light*(1.-smoothstep(-4.,3.,hit.y));
-       floor+=.018*sin(19.*bearing)*smoothstep(2.84,3.,r);
-       float line=abs(r-2.923);
-       floor+=vec3(.28,.29,.3)*(1.-smoothstep(.002,.016,line));
-       floor+=vec3(.62,.469,.015)*(1.-smoothstep(.011,.026,line))*(1.-smoothstep(.43,.44,abs(cos(bearing*3.+.24))));
-       col*=.37+.63*smoothstep(3.1,3.53,r);
-       col+=vec3(.17,.192,.21)*(1.-smoothstep(.01,.033,abs(r-3.10)));
-       col=mix(col,floor,edge);
-     }
-     if(r<3.03){
-       vec2 p=abs(mat2(cos(azimuth),sin(azimuth),-sin(azimuth),cos(azimuth))*hit);
-       vec2 d=max(p-vec2(.73,1.76),0.);
-       float s=exp(-4.9*dot(d,d));
-       vec2 a=(p-vec2(.863,1.38))*vec2(5.1,2.8);
-       float tyreContact=exp(-dot(a,a));
-       col*=max(.047,1.-.78*s-.45*tyreContact);
-     }
-   }
-   col+=n*.015;
-   return max(vec3(.008),col);
+   vec2 hit=vec2(0.,7.943)+ray.xz*(-1.65/min(-.01,ray.y));
+   return deck(hit);
  }
 `
-const backdrop=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms,
- vertexShader:'void main(){gl_Position=vec4(position.xy,.9999,1.);}',
- fragmentShader:studio+'void main(){gl_FragColor=vec4(room(),1.);}',depthWrite:false,depthTest:false}))
-backdrop.frustumCulled=false;backdrop.renderOrder=-5
+const backdrop=new T.Group()
 stage.add(backdrop)
+export async function loadStudio(){
+ const studioModel=await loadModel('showroom')
+ const shaders=new Map()
+ studioModel.traverse(o=>{
+  if(!o.isMesh)return
+  const name=o.material.name
+  if(!shaders.has(name)){
+   const finish=new T.ShaderMaterial({
+    side:T.DoubleSide,depthWrite:name!=='StudioDeck',vertexShader:vertex,
+    uniforms:{...uniforms,paint:{value:o.material.color.clone().convertLinearToSRGB()},
+     lightPanel:{value:+/Light|Brand/.test(name)},metalPanel:{value:+/Aluminium|Satin|Frost/.test(name)}},
+    fragmentShader:studio+`
+      varying vec3 world,norm;
+      uniform vec3 paint;
+      uniform float lightPanel,metalPanel;
+      void main(){
+       vec3 n=normalize(norm);
+       vec3 v=normalize(cameraPosition-world);
+       float facing=abs(dot(n,v));
+       float y=world.y,x=world.x;
+       float spill=exp(-abs(y-.415)*4.)+.64*exp(-abs(y-3.348)*5.);
+       float flank=pow(.5+.5*cos(16.*atan(world.x,-world.z)+3.141593),4.);
+       float rim=pow(1.-facing,3.);
+       float wash=.24+.37*exp(-.12*x*x)+.12*sin(2.4*x)+.26*metalPanel;
+       vec3 col=paint*wash+vec3(.037,.067,.112);
+       col+=vec3(.29,.389,.48)*(spill*.59+flank*.184+rim*.27);
+       col*=.55+.45*smoothstep(-.1,.69,y);
+       if(y<.03){
+         col=paint*(.48+.38*metalPanel)+vec3(.043,.081,.11);
+         col+=vec3(.09,.138,.17)*(.5+.5*cos(4.3*x))*(1.-smoothstep(-5.,-.3,world.z));
+       }
+       col=mix(col,paint,lightPanel);
+       col+=hash21(gl_FragCoord.xy)*.016;
+       `+(name==='StudioDeck'?'col=deck(world.xz);':'')+`
+       gl_FragColor=vec4(col,1.);
+      }`
+   })
+   shaders.set(name,finish)
+  }
+  o.material=shaders.get(name)
+  o.renderOrder=name==='StudioDeck'?-8:-7
+ })
+ backdrop.add(studioModel)
+}
 // Reflected softboxes, overhead strips, edge lights and clear coat.
 const fragment=studio+`
  varying vec3 world,norm;
@@ -145,10 +160,11 @@ const fragment=studio+`
   #endif
   c=mix(c,tint,glow);
   c=pow(max(c,vec3(0.)),vec3(.4545));
-  if(copySign<0.)c=mix(room(),c, .25*(1.-smoothstep(.025,.92,p.y)));
+  if(copySign<0.)c=mix(floorReflection(),c, .25*(1.-smoothstep(.025,.92,p.y)));
   gl_FragColor=vec4(c,1.);
  }`
 const finishes={
+ Ceramic:[0xfb4021,.76,.58],Oxide:[0x506fd6,1.52,1],GoldStripe:[0xffbf3d,.09,.19],WhiteStripe:[0xe6e9f4,.09,.19],AquaStripe:[0x57dbd5,.09,.19],
  Indigo:[0x3a50ed,1.22,.84],Titanium:[0x738399,1.32,.93],Crystal:[0x9acaee,1.37,.7],Amber:[0xff9f22,.2,.1,.76],
  Vermilion:[0xff3606,1.04,.72],Azzurro:[0x008de2,1.28,.92],Champagne:[0xe6a45e,1,.97],
  Brake:[0xff391e,0,0,1],Ruby:[0xe21612,.23,0,.7],Daylight:[0xf2fbff,0,0,1],

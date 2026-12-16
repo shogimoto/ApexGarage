@@ -1,7 +1,8 @@
 import {home,finishes,colourOf} from './home'
+import {loadTrackside} from './models'
 import {loadGarage} from './garage3d'
 import {readWorkshop,installed,changeSetup,purchase,credits,prize,award} from './tuning'
-import {paintModel,refreshModel} from './showroom'
+import {loadStudio,paintModel,refreshModel} from './showroom'
 import {createNavigator} from './navigation'
 import {shop} from './dealer'
 import {vehicle,vehicles,useVehicle,installBuild,course,courses} from './physics'
@@ -540,7 +541,7 @@ function frame(now){
  }
  audioFrame(paused||race.phase==='finish',look?4:cam)
 }
-Promise.all([loadGarage(),loadBlender(),ensureWorld(initial)]).then(()=>{
+loadTrackside().then(()=>Promise.all([loadGarage(),loadStudio(),loadBlender(),ensureWorld(initial)])).then(()=>{
  applyCourse(initial)
  for(const v of vehicles)if(paints[v.id])applyColour(v.id)
  home.show()

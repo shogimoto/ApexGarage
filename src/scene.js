@@ -1,3 +1,4 @@
+import {asset} from './models'
 import {showTufts} from './tufts'
 import * as T from 'three'
 import {growTrees} from './grove.js'
@@ -47,7 +48,9 @@ cloud.wrapS=cloud.wrapT=T.MirroredRepeatWrapping;cloud.colorSpace=T.NoColorSpace
 initDay(scene,cloud)
 export const mountains=rangeMaterial(rangeImages)
 export const grove=growTrees(groveImage,!!renderer.getContext().getContextAttributes()?.antialias)
-const sky=new T.Mesh(new T.SphereGeometry(2900,48,32),new T.ShaderMaterial({
+let sky
+export function initSky(){
+sky=new T.Mesh(asset('SkyDome').geometry,new T.ShaderMaterial({
  uniforms:weather,side:T.BackSide,depthWrite:false,
  vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:skyCode+`varying vec3 v;
@@ -57,7 +60,8 @@ const sky=new T.Mesh(new T.SphereGeometry(2900,48,32),new T.ShaderMaterial({
    #include <colorspace_fragment>
  }`
 }))
-sky.renderOrder=-2;scene.add(sky)
+sky.scale.setScalar(2900);sky.renderOrder=-2;scene.add(sky)
+}
 export function moveSky(eye=camera){sky.position.copy(eye.position)}
 
 import {createSurface} from './pavement'

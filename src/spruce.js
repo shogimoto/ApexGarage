@@ -1,3 +1,4 @@
+import {asset} from './models'
 import * as T from 'three'
 
 // Keep the Blender placements, species, scale and orientation. For racing,
@@ -47,23 +48,13 @@ export function spruceModels(){
   if(!templates.has(original)){
    original.computeBoundingBox()
    const height=original.boundingBox.max.y
-   const positions=[],indices=[],uv=[],normals=[]
-   for(let i=0;i<3;i++){
-    const a=i*Math.PI/3
-    for(const y of [0,1])for(const x of [-1,1]){
-     const dx=x*Math.cos(a),dz=x*Math.sin(a)
-     positions.push(dx*height*.246,y*height*1.14-1.42,dz*height*.246)
-     normals.push(dx*.52,.84,dz*.52)
-     uv.push((x+1)*.5,y)
-    }
-    const p=i*4
-    indices.push(p,p+1,p+2,p+2,p+1,p+3)
+   const shape=asset('FirCrown').geometry.clone()
+   const {position,normal}=shape.attributes
+   for(let i=0;i<position.count;i++){
+    const x=position.getX(i),z=position.getZ(i)
+    normal.setXYZ(i,x*.52/.246,.84,z*.52/.246)
+    position.setXYZ(i,x*height,position.getY(i)*height*1.14-1.42,z*height)
    }
-   const shape=new T.BufferGeometry()
-   for(const [name,arr,size] of [['position',positions,3],['normal',normals,3],['uv',uv,2]]){
-    shape.setAttribute(name,new T.Float32BufferAttribute(arr,size))
-   }
-   shape.setIndex(indices)
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide,map:needles(791+templates.size*41),
      color:[0xd2eeee,0xc0dfef,0xeaf0be,0xd1e4dc][templates.size%4],alphaTest:.39,alphaToCoverage:true})
    mat.onBeforeCompile=shader=>{

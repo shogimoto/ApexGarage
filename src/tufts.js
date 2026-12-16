@@ -1,3 +1,4 @@
+import {asset} from './models'
 import * as T from 'three'
 import {track,step,length} from './physics'
 import {greenSectors} from './soil'
@@ -109,13 +110,9 @@ export function plant(world,ground,shade){
     `)
  }
  // Two crossed planes per clump, one instanced draw per visible cell.
- const shared=new T.BufferGeometry()
- shared.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,.5,1,0,-.5,1,0,0,0,-.5,0,0,.5,0,1,.5,0,1,-.5],3))
- shared.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1,1,0,0,0,0,1,1,1],2))
- const n=[]
- for(let i=0;i<8;i++)n.push(0,1,0)
- shared.setAttribute('normal',new T.Float32BufferAttribute(n,3))
- shared.setIndex([0,1,2,2,3,0,4,5,6,6,7,4])
+ const shared=asset('GrassCluster').geometry
+ const normals=shared.attributes.normal
+ for(let i=0;i<normals.count;i++)normals.setXYZ(i,0,1,0)
  for(const data of groups.values()){
    const g=new T.InstancedBufferGeometry()
    g.setIndex(shared.index)

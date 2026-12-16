@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {renderer} from './scene'
 import {fitTrim} from './trim'
 import {course,vehicles} from './physics'
-import {unpack} from './coupe'
+import {unpack} from './models'
 import {displayModel} from './showroom'
 
 const hall=new T.Scene(),eye=new T.PerspectiveCamera(42,1,.04,45)

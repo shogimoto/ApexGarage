@@ -1,3 +1,4 @@
+import {asset} from './models'
 import * as T from 'three'
 import {course,car} from './physics'
 import {paintCity} from './tokyo'
@@ -67,53 +68,54 @@ export function installMirrors(root){
  })
 }
 
-// Screen-space glass in the same WebGL context. No readPixels, canvas copies
-// or extra scene renders are needed to draw the bezel and its rounded edge.
+// Orthographic presentation of the three Blender mirror parts. The lens
+// samples the live rear camera, while the moulding has its own normals.
 const overlay=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2)
 const rect=new T.Vector4()
-const bezel=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
- transparent:true,depthWrite:false,depthTest:false,
- uniforms:{rect:{value:rect},rear:{value:centre.target.texture}},
- vertexShader:`
-   varying vec2 coord;
-   uniform vec4 rect;
-   void main(){
-     coord=position.xy*vec2(2.2,.5)*1.32;
-     gl_Position=vec4(position.xy*rect.xy+rect.zw,0.,1.);
-   }`,
- fragmentShader:`
-   varying vec2 coord;
-   uniform sampler2D rear;
-   void main(){
-     vec2 p=coord;
-     float taper=.091*p.y;
-     vec2 q=abs(p)-vec2(2.2+taper,.5)+.113;
-     float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.113;
-     if(d>.14)discard;
-     float px=max(fwidth(d)*.62,.001);
-     vec2 uv=vec2(.5-p.x/4.5,.5+p.y);
-     vec3 col=texture2D(rear,uv).rgb;
-     col*=vec3(.956,.99,1.)*(1.-.12*dot(uv-.5,uv-.5));
-     col+=vec3(.007,.011,.014)*smoothstep(.72,1.,uv.y);
-     col*=.76+.24*smoothstep(0.,.042,-d);
-     gl_FragColor=vec4(col,1.);
-     #include <colorspace_fragment>
-     vec3 frame=mix(vec3(.029,.05,.077),vec3(.15,.19,.225),smoothstep(.32,.54,p.y));
-     frame+=vec3(.12,.14,.15)*smoothstep(.034,.045,d);
-     float edge=smoothstep(.046-px,.046+px,d);
-     float shadow=.42*(1.-smoothstep(.04,.137,d+.032*p.y));
-     gl_FragColor.rgb=mix(gl_FragColor.rgb,frame,smoothstep(-px,px,d));
-     gl_FragColor=mix(gl_FragColor,vec4(.012,.029,.052,shadow),edge);
-   }`
-}))
-bezel.frustumCulled=false
-overlay.add(bezel)
+export function initBezel(){
+ for(const [i,name] of ['CentreRim','CentreEdge','CentreGlass'].entries()){
+  const m=new T.ShaderMaterial({
+   side:T.DoubleSide,depthWrite:false,depthTest:false,
+   uniforms:{rect:{value:rect},rear:{value:centre.target.texture},piece:{value:i}},
+   vertexShader:`
+    varying vec2 coord;
+    varying vec3 n;
+    uniform vec4 rect;
+    void main(){
+     n=normal;
+     coord=position.xy/vec2(.22,.05);
+     gl_Position=vec4(coord*rect.xy+rect.zw,0.,1.);
+    }`,
+   fragmentShader:`
+    varying vec2 coord;
+    varying vec3 n;
+    uniform float piece;
+    uniform sampler2D rear;
+    void main(){
+      vec2 uv=.5+vec2(-.489,.5)*coord;
+      vec3 col=texture2D(rear,uv).rgb;
+      col*=vec3(.956,.99,1.)*(1.-.12*dot(uv-.5,uv-.5));
+      col+=vec3(.006,.009,.014)*smoothstep(.72,1.,uv.y);
+      col*=.86+.14*smoothstep(0.,.07,1.-abs(coord.y));
+      gl_FragColor=vec4(col,1.);
+      #include <colorspace_fragment>
+      if(piece<1.5){
+        float key=.41+.28*coord.y+.28*abs(n.y);
+        gl_FragColor.rgb=mix(vec3(.019,.032,.048),vec3(.18,.216,.263),key)+.129*piece;
+      }
+    }`
+  })
+  const bezel=new T.Mesh(asset(name).geometry,m)
+  bezel.frustumCulled=false;bezel.renderOrder=i
+  overlay.add(bezel)
+ }
+}
 export function sizeMirror(w,h,budget){
  const narrow=w<460
  const maxWidth=narrow?w*.62:w<=690?w-322:w<=810?w-390:w<=980?w-500:w-636
  const width=Math.min(w*(narrow?.62:.36),h*.615,maxWidth,760),height=width/4.4
  const top=narrow?Math.max(18,.0435*h)+112:Math.max(10,Math.min(40,h*.027))
- rect.set(1.32*width/w,1.32*height/h,0,1-2*(top+height/2)/h)
+ rect.set(width/w,height/h,0,1-2*(top+height/2)/h)
  const unit=budget<760000?16:budget<1580000?23:Math.min(40,Math.max(22,Math.ceil(width*renderer.getPixelRatio()*1.25/22)))
  centre.target.setSize(22*unit,5*unit)
  centre.stamp=-Infinity

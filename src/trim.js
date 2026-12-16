@@ -1,57 +1,61 @@
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
-// Fit geometry in the local frames of the Blender body and the four hubs.
-// The showroom copies the same meshes, including the mirrored display car.
-export function makeTrim({body,wheels},id,materials){
- const v8=id==='orsini',r6=id==='kairo'
- function add(parent,kit,finish,geometry){
-   const mesh=new T.Mesh(geometry,materials[finish])
+// Fitments.glb contains three coordinated aero sets and a common wheel
+// library. Collection offsets in the .blend are for inspection only.
+export function makeTrim(model,id,materials,library){
+ const {body,wheels}=model
+ function attach(source,parent,side=1){
+   const finish=source.material.name,kit=source.userData.slot
+   if(!materials[finish])throw Error('Anbauteil · '+finish)
+   const mesh=new T.Mesh(source.geometry,materials[finish])
+   mesh.name=source.name
    mesh.userData={kit,finish}
    mesh.castShadow=mesh.receiveShadow=true
    mesh.visible=false
+   mesh.scale.x=side
+   if(kit==='sport'||kit==='rain'||kit==='slick'){
+     const radius=parent.position.y/.352
+     mesh.scale.y=mesh.scale.z=radius
+     if(id==='velora')mesh.scale.x*=1.067
+   }
    parent.add(mesh)
  }
- function slab(x,y,z,w,h,d,pitch=0){
-   return new T.BoxGeometry(w,h,d).rotateX(pitch).translate(x,y,z)
- }
- const front=v8?-2.36:r6?-2.37:-2.26,rear=v8?2.36:r6?2.31:2.22
- const lip=[slab(0,.097,front,1.49,.051,.23)]
- const floor=[slab(0,.145,rear-.025,1.65,.062,.27,-.11)]
- const wing=[slab(0,1.373,rear-.134,2.1,.062,.301,-.14)]
- for(const k of [-1,1]){
-   lip.push(slab(0,0,0,.4,.051,.23).rotateY(-k*.35).translate(.89*k,.097,front+.066),
-    slab(k*1.03,.162,front+.11,.026,.153,.245,.14))
-   wing.push(slab(k*1.039,1.37,rear-.134,.031,.192,.362,-.13),
-    slab(k*.55,1.136,rear-.16,.053,.46,.106,.23))
- }
- for(let i=-3;i<=3;i++)floor.push(slab(i*.237,.116,rear+.049,.028,.115,.26,-.27))
- add(body,'splitter','Carbon',mergeGeometries(lip))
- add(body,'floor','Graphite',mergeGeometries(floor))
- add(body,'wing','Carbon',mergeGeometries(wing))
- add(body,'wing','Champagne',slab(0,1.398,rear+.017,2.06,.018,.021))
- const spokes=[]
- for(let j=0;j<10;j++){
-   const a=j*Math.PI/5
-   spokes.push(slab(0,.131,0,.024,.218,.019).rotateX(a))
- }
- const wheel=mergeGeometries([...spokes,
-  new T.CylinderGeometry(.057,.057,.044,16).rotateZ(Math.PI/2),
-  new T.TorusGeometry(.244,.015,8,40).rotateY(Math.PI/2)])
- for(const hub of wheels){
+ body.traverse(o=>{
+   if(/^(Bremse|Caliper)/.test(o.name))o.userData.stockBrake=true
+ })
+ model.calipers=wheels.map(hub=>{
    hub.traverse(o=>{
-    if(o.isMesh&&['Polished','Champagne','Titanium'].includes(o.userData.finish))o.userData.stockRim=true
+     if(!o.isMesh)return
+     const m=o.userData.finish
+     if(['Polished','Champagne','Titanium'].includes(m))o.userData.stockRim=true
+     if(m==='Rubber'||m==='Blackout')o.userData.stockTyre=true
+     if(m===(id==='velora'?'Graphite':'Gunmetal'))o.userData.stockBrake=true
    })
-   const side=Math.sign(hub.position.x)
-   add(hub,'rims','Champagne',wheel.clone().translate(side*(v8?.166:r6?.158:.18),0,0))
-   add(body,'ceramic','Champagne',slab(hub.position.x+side*.122,.35,hub.position.z+.14,.044,.197,.09))
- }
+   // The caliper follows steering, but does not spin with the disc or
+   // move with the sprung body when a lower suspension is installed.
+   const upright=new T.Group()
+   upright.name='WheelCarrier';upright.position.copy(hub.position)
+   model.root.add(upright)
+   return upright
+ })
+ library.traverse(o=>{
+   if(!o.isMesh)return
+   const {vehicle,slot}=o.userData
+   if(vehicle===id)attach(o,body)
+   if(vehicle!=='hub')return
+   const brake=slot==='ceramic'&&o.material.name==='Ceramic'
+   wheels.forEach((hub,i)=>attach(o,brake?model.calipers[i]:hub,Math.sign(hub.position.x)))
+ })
 }
 export function fitTrim(model,build){
+ const parts=build.parts
+ const tyres=parts.some(key=>['sport','rain','slick'].includes(key))
  model.traverse(o=>{
-  if(o.name==='DeckSpoiler')o.visible=!build.parts.includes('wing')
+  if(o.name==='DeckSpoiler')o.visible=!parts.includes('wing')
   if(o.name==='Coachwork')o.position.y=-build.drop
-  if(o.userData.kit)o.visible=build.parts.includes(o.userData.kit)
-  if(o.userData.stockRim)o.visible=!build.parts.includes('rims')
+  if(o.userData.kit)o.visible=parts.includes(o.userData.kit)
+  if(o.userData.stockRim)o.visible=!parts.includes('rims')
+  if(o.userData.stockBrake)o.visible=!parts.includes('ceramic')
+  if(o.userData.stockTyre)o.visible=!tyres
  })
 }

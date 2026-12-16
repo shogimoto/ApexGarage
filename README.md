@@ -4,6 +4,30 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Modelle in Blender öffnen
+
+[**Alle zwölf Blender-Szenen herunterladen · ZIP (23,16 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
+
+Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
+
+![Der Kairo R34-X auf dem Drehteller im Fahrzeughandel](docs/screenshots/Showroom-Kairo.jpg)
+
+| Blender-Datei | Inhalt |
+| --- | --- |
+| [Showroom.blend](blender/Showroom.blend) | Händlerstudio mit Drehteller, Lichtfeldern, Wandlamellen und Apex-Logo |
+| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend) | Die drei spielbaren Autos mit separaten Radgruppen und Karosserien |
+| [Anbauteile.blend](blender/Anbauteile.blend) | Modellspezifische Frontsplitter, Heckflügel, Diffusoren und Endrohre sowie gemeinsame Schmiedefelgen, Keramikbremsen und drei Reifensätze |
+| [Tuning.blend](blender/Tuning.blend) und [Kairo-Teile.blend](blender/Kairo-Teile.blend) | Einzelmodelle für die Teilebilder der Werkstatt, einschließlich der fünf Kairo-Varianten |
+| [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
+| [Garage.blend](blender/Garage.blend) | Box 01 mit Werkstatteinrichtung |
+| [CostaSol.blend](blender/CostaSol.blend), [PassoNero.blend](blender/PassoNero.blend), [NeoTokyo.blend](blender/NeoTokyo.blend) | Die drei Strecken mit ihren Gebäuden und Landschaften |
+
+![Velora GT-S mit Anbauteilen und Schmiedefelgen](docs/screenshots/Velora-Anbauteile.jpg)
+
+Die sieben Gegner verwenden im Spiel dasselbe Velora-Grundmodell aus Costa Sol. Jeder Wagen hat eine eigene Lackierung und ein dreidimensionales Kennzeichen. Die Lampen schalten mit dem Startsignal. Das Spiegelglas zeigt die laufende Rückkamera. Wind, Schatten, Reflexionen und Beleuchtung berechnet das Spiel zur Laufzeit. Hinweise, Karte und Rennanzeigen bleiben als Benutzeroberfläche separat.
+
+![Startfeld mit Innenrückspiegel und Fahrerkennzeichen auf Costa Sol](docs/screenshots/Rennbetrieb.jpg)
+
 ## Kairo R34-X
 
 Unter **Fahrzeughändler → Kairo R34-X** kannst du das Coupé sofort auf der gewählten Strecke testen. Drücke **X** auf dem Xbox-Controller oder **T** auf der Tastatur. **B** oder **H** bringt dich zum Händler zurück. Fahrzeugwahl, Guthaben und Bestzeiten bleiben bei der Probefahrt erhalten.
@@ -132,7 +156,7 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (15,84 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (16,28 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Tuning-Werkstatt, Fahrzeuge, alle drei Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -205,12 +229,29 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6, V8 und R6 Biturbo |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Bearbeitbare Szenen für Tuningteile, Garage, Costa Sol mit Velora, Passo Nero, Neo Tokyo, Orsini und Kairo |
+| [blender](blender/) | Alle zwölf Szenen und die Python-Skripte für Blender |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
 
 Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin`, `assets/nero-probes.bin` und `assets/tokyo-probes.bin` dienen den Reflexionen auf Lack und Glas.
+
+### Händlerstudio, Velora, Anbauteile und Rennbetrieb
+
+Die folgenden Befehle erstellen die vier Szenen und ihre GLB-Dateien aus den Modellierskripten neu. Sie überschreiben manuelle Änderungen an diesen Dateien. Sichere eigene Anpassungen vorher separat.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/fitments.py
+blender -b --factory-startup --python-exit-code 1 -P blender/trackside.py
+blender -b --factory-startup --python-exit-code 1 -P blender/showroom.py
+python3 tools/pack_blender.py
+npm test
+npm run build
+```
+
+[fitments.py](blender/fitments.py) übernimmt den Velora aus Costa Sol, trennt seinen Serienflügel ab und erzeugt `Velora.glb` und `Fitments.glb`. [trackside.py](blender/trackside.py) liest die Fahrer aus [race.js](src/race.js) und verwendet den separaten Velora für die Aufstellung. Der Export `Trackside.glb` enthält nur die benötigten Vorlagen und Kennzeichen. [showroom.py](blender/showroom.py) erzeugt `Showroom.glb`.
+
+Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen drei Fahrzeugen.
 
 ### Kairo in Blender bearbeiten
 
@@ -228,7 +269,7 @@ Der zweite Befehl erzeugt [Kairo-Teile.blend](blender/Kairo-Teile.blend) und [ka
 
 ### Tuningteile in Blender bearbeiten
 
-[Tuning.blend](blender/Tuning.blend) enthält 30 Modelle in einzelnen Collections. Die Kamera zeigt die fünf Teile jeder Kategorie in einer Reihe. Das Spiel nutzt das gerenderte Bild [tuning.webp](assets/textures/tuning.webp) für die Teileliste. Die am Auto sichtbaren Änderungen wie Felgen, Flügel, Diffusor und Tieferlegung setzt [trim.js](src/trim.js) direkt am Fahrzeugmodell um.
+[Tuning.blend](blender/Tuning.blend) enthält 30 Modelle in einzelnen Collections. Die Kamera zeigt die fünf Teile jeder Kategorie in einer Reihe. Das Spiel nutzt das gerenderte Bild [tuning.webp](assets/textures/tuning.webp) für die Teileliste. Die am Auto montierten Teile stammen aus [Anbauteile.blend](blender/Anbauteile.blend). Bei einer Tieferlegung ändert sich die Höhe der Karosserie relativ zu den Radnaben.
 
 Mit `blender -b --factory-startup --python-exit-code 1 -P blender/tuning.py` erzeugst du die Szene und das Bild neu. Das Skript überschreibt beide Dateien. Für manuell geänderte Modelle rendere stattdessen die gespeicherte Szene mit Cycles und exportiere das Bild als transparentes WebP mit 1440 × 1200 Pixeln nach `assets/textures/tuning.webp`. Danach genügt `npm run build`.
 
