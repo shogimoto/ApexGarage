@@ -92,8 +92,8 @@ function refresh(){
   el.dataset.part=o.id
   el.setAttribute('aria-pressed',String(i===index))
   el.classList.toggle('mounted',using)
-  const tile=o.tile===undefined?'thumb':'thumb r6'
-  el.innerHTML='<i class="'+tile+'" style="background-position:'+(o.tile??i)*25+'% '+group*20+'%"></i><b>'+o.name+'</b><span>'+(using?'✓ Eingebaut':stored?'Im Lager':credits(o.price))+'</span>'
+  const tile=o.rotorTile!==undefined?'thumb rotor':o.tile===undefined?'thumb':'thumb r6'
+  el.innerHTML='<i class="'+tile+'" style="background-position:'+(o.rotorTile??o.tile??i)*25+'% '+group*20+'%"></i><b>'+o.name+'</b><span>'+(using?'✓ Eingebaut':stored?'Im Lager':credits(o.price))+'</span>'
  })
  buttons('tuneSlots').forEach((el,i)=>{
   el.setAttribute('aria-pressed',String(i===b.active))

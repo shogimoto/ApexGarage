@@ -75,7 +75,21 @@ const lightweight=parts.map(p=>{
  if(p.id==='rack')return {...p,description:'Noch kürzere Lenkübersetzung für schnelle Richtungswechsel. Kleine Stickbewegungen genügen.'}
  return p
 })
-export const catalogue=id=>id==='briston'?lightweight:id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
+// Keep the same save slots while fitting rotary-specific hardware.
+const rotaryParts=parts.map(p=>{
+ switch(p.id){
+  case 'ecu':return {...p,name:'Doppelzündungs-ECU',rotorTile:0,description:'Verstellt den Zündzeitpunkt der beiden Kerzen je Rotor. Die Grenze bleibt bei 9.500 U/min.'}
+  case 'pistons':return {...p,name:'Hochverdichtungsrotoren',rotorTile:1,description:'Flachere Brennraummulden steigern die Verdichtung von 10,4 auf 11,2 zu 1.'}
+  case 'cams':return {...p,name:'Street Port',rotorTile:2,description:'Größere Einlassfenster öffnen vier Grad früher und schließen acht Grad später.'}
+  case 'head':return {...p,name:'Sport-Seitenplatten',rotorTile:3,description:'Bearbeitete Kanäle legen die Öffnungen schneller frei. Mehr Querschnitt am Auslass.'}
+  case 'headers':return {...p,name:'2-in-1-Krümmer',rotorTile:4,description:'Zwei gleich lange Rohre mit je 630 mm führen die Abgaspulse der beiden Rotoren zusammen.'}
+  case 'diff':return {...p,name:'Drift-Sperrdifferenzial',description:'Mehr Traktion an der Hinterachse. Erleichtert den Übergang in einen gleichmäßigen Drift unter Last.'}
+  case 'clutch':return {...p,description:'Verkürzt die Zugkraftunterbrechung beim Hochschalten von 135 auf 85 ms.'}
+  case 'rack':return {...p,name:'Drift-Lenkgetriebe',description:'Kürzere Lenkübersetzung zum schnellen Gegenlenken bei großen Driftwinkeln.'}
+  default:return p
+ }
+})
+export const catalogue=id=>id==='akari'?rotaryParts:id==='briston'?lightweight:id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
 const byId=new Map(parts.map(p=>[p.id,p]))
 export const part=id=>byId.get(id)
 export const credits=n=>n.toLocaleString('de-DE')+' Cr.'
@@ -89,7 +103,7 @@ export function fitted(ids,id){
 function valid(value,max){
  return Number.isSafeInteger(value)&&value>=0&&value<=max
 }
-const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased'],['briston','bristonPurchased']])
+const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased'],['briston','bristonPurchased'],['akari','akariPurchased']])
 export const ownsCar=(state,id)=>!purchaseFlags.has(id)||state[purchaseFlags.get(id)]===true
 export function readWorkshop(raw){
  const state={balance:valid(raw?.balance,999999999)?raw.balance:45000}

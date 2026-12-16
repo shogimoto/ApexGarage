@@ -79,7 +79,9 @@ function bar(x,y,w,bg,amt,fg){
 function drawDial(){
  const scale=Math.ceil(vehicle.engine.limit/1000)*1000,ticks=scale/200
  let v=Math.round(Math.hypot(car.u,car.v)*3.6),rpm=Math.min(1,car.rpm/scale)
- const key=[vehicle.id,v,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
+ const drift=vehicle.drift&&car.u>4?Math.round(-Math.atan2(car.v,car.u)*180/PI):0
+ const shaft=Math.round(car.rpm/10)*10
+ const key=[vehicle.id,v,drift,vehicle.drift?shaft:0,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
  if(key===lastDial)return
  lastDial=key
  g.setTransform(2,0,0,2,360,360);g.clearRect(-180,-180,360,288)
@@ -98,8 +100,14 @@ function drawDial(){
  g.save();g.translate(0,-65);g.transform(1,0,-.1,1,0,0);g.fillStyle=accent;g.beginPath();g.roundRect(-18,-17,36,35,5);g.fill();label(car.gear<0?'R':car.gear,0,12,34,'#0d1624',700,false);g.restore()
  label(v,-3,40,107,white,800)
  label('KM/H',0,67,19,'#fffeff')
- $('telemetry').hidden=!car.turbo
+ $('telemetry').hidden=!car.turbo&&!vehicle.drift
+ if(vehicle.drift){
+   $('telemetry').ariaLabel='Drehzahl und Driftwinkel'
+   write($('boost'),shaft.toLocaleString('de-DE')+' U/MIN')
+   write($('split'),'DRIFT  '+(drift>0?'› ':drift<0?'‹ ':'')+abs(drift)+'°')
+ }
  if(car.turbo){
+   $('telemetry').ariaLabel='Ladedruck und Allradverteilung vorn zu hinten'
    const f=Math.round(car.split*100)
    write($('boost'),car.turbo.boost.toFixed(2).replace('.',',')+' BAR')
    write($('split'),'AWD  '+f+' / '+(100-f))

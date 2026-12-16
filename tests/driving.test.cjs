@@ -38,13 +38,13 @@ function steer() {
   }
 }
 
-for (const [id, cylinders] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken', 8], ['briston', 4]]) {
+for (const [id, units] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken', 8], ['briston', 4], ['akari', 2]]) {
   test(id + ' · Motorprofil, Beschleunigung und Audio', () => {
     sim.useVehicle(id)
     sim.prepare(true)
     const { car, engineProfile, vehicle } = sim
     assert.equal(vehicle.id, id)
-    assert.equal(engineProfile.order.length, cylinders)
+    assert.equal(engineProfile.order.length, units)
     assert.equal(car.rpm, engineProfile.idle)
     assert.equal(sim.race.rivals.length, 0)
     run(fullThrottle, 5)
@@ -106,7 +106,7 @@ for (const [id,name,metres,height,tunnels] of [
   assert.ok(Math.abs(Math.max(...sim.track.map(p=>p.y))-height)<.001)
   assert.equal(sim.track.length,sim.N)
   assert.equal(sim.at(0).z,sim.at(sim.length).z)
-  for(const carId of ['velora','orsini','kairo','falken','briston']){
+  for(const carId of ['velora','orsini','kairo','falken','briston','akari']){
     sim.useVehicle(carId)
     sim.prepare(false,1,1)
     sim.launch()
@@ -216,5 +216,87 @@ test('Seven · schnelle Lenkung, kontrollierter Kraftschluss und Leistungsübers
  }finally{
   cfg.assist=previous.assist
   sim.useCourse(previous.course);sim.useVehicle(previous.car);sim.prepare(false,3,1)
+ }
+})
+
+test('Akari · sechs Arbeitskammern, 3:1-Übersetzung und zwei Zündungen je Wellenumdrehung',()=>{
+ const profile=sim.previewBuild('akari',[]).engine
+ const engine=new sim.Engine(profile,48000)
+ const {chambers,headers,inlets}=engine.net
+ assert.equal(chambers.length,6)
+ assert.equal(headers.length,2)
+ assert.equal(inlets.length,2)
+ const g=chambers[0].g
+ assert.equal(g.cycle,1080)
+ assert.equal(Math.round(g.swept*1e6),655)
+ assert.ok(Math.abs(g.vol[g.steps/4]/g.vol[0]-profile.compression)<1e-8)
+ assert.equal(g.vol[0],g.vol[g.steps/2])
+ const timing=chambers.map(c=>c.phase*g.cycle/g.steps).sort((a,b)=>a-b)
+ assert.deepEqual(timing,[0,180,360,540,720,900])
+ // The three moving spaces inside a housing have constant total volume.
+ for(let i=0;i<g.steps/3;i++){
+   const indices=[i,i+g.steps/3,i+g.steps*2/3]
+   const sum=indices.reduce((s,j)=>s+g.vol[j],0)
+   assert.ok(Math.abs(sum-3*(g.vol[0]+g.swept/2))<1e-12)
+   for(const port of [g.inlet,g.outlet])assert.ok(indices.filter(j=>port[j]>0).length<=1)
+ }
+ assert.throws(()=>new sim.Engine({...profile,rotary:{...profile.rotary,radiusMM:37}},48000))
+ let work=0
+ for(let i=0;i<4800;i++){
+   if(i===2400)work=0
+   work+=engine.net.advance(6000,101325,false)
+ }
+ assert.ok(work>0)
+ for(const c of chambers){
+   assert.ok(c.p>0&&c.mass>0&&c.charge>0)
+   assert.ok(c.cycles===3||c.cycles===4)
+ }
+})
+
+test('Akari · Zündunterbrechung, Schalldruck und Rückkehr vom Begrenzer',()=>{
+ const p=sim.previewBuild('akari',['cams','head','headers','ecu']).engine
+ for(const fs of [44100,48000]){
+   const e=new sim.Engine(p,fs),a=new Float32Array(fs/5),b=new Float32Array(fs/5)
+   for(const rpm of [9350,9500,5800]){
+     e.control(rpm,.96)
+     e.render(a,b)
+     assert.equal(e.cut,rpm===9500)
+     assert.ok(a.every(Number.isFinite)&&b.every(Number.isFinite))
+     assert.ok(a.some((x,i)=>Math.abs(x-b[i])>.001))
+     assert.ok(e.cut?e.averageWork<0:e.averageWork>0)
+   }
+ }
+})
+
+test('Akari · dosierbarer Heckschlupf auf nassem Asphalt und Rückkehr zum Geradeauslauf',()=>{
+ const {cfg,car}=sim,previous={car:sim.vehicle.id,course:sim.course.id,assist:cfg.assist}
+ function slide(assist,direction){
+   cfg.assist=assist
+   sim.reset(0)
+   Object.assign(car,{u:19,gear:2,rpm:6050})
+   const states=[]
+   for(let i=0;i<180;i++){
+     const t=i/120,hand=t>=.2&&t<.39
+     const stick=direction*(t<.39?.72:t<1.24?-.45:0)
+     const rt=t<.2?.25:hand?0:t<.92?.84:.12
+     sim.tick(dt,{...fullThrottle,rt,hand,stick})
+     assert.ok(!car.impact&&car.rpm<=9500)
+     states.push({beta:-direction*Math.atan2(car.v,car.u)*180/Math.PI,slip:car.wheelSlip,u:car.u})
+   }
+   return states
+ }
+ try{
+   sim.useCourse('tokyo');sim.useVehicle('akari')
+   const assisted=slide(true,1)
+   for(const dir of [-1,1]){
+     const free=slide(false,dir)
+     assert.ok(free[95].beta>12&&free[95].beta<25)
+     assert.ok(free[95].slip>1&&assisted[95].slip===0)
+     assert.ok(free[95].beta>assisted[95].beta+6)
+     assert.ok(Math.abs(free.at(-1).beta)<5&&free.at(-1).u>12)
+   }
+ }finally{
+   cfg.assist=previous.assist
+   sim.useCourse(previous.course);sim.useVehicle(previous.car);sim.prepare(false,3,1)
  }
 })

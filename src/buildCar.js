@@ -11,9 +11,13 @@ function measure(base,fit){
  const p=JSON.parse(JSON.stringify(base.engine))
  p.filling=1
  if(fit.has('ecu')){p.sparkAdvance+=1.4;p.limit=Math.min(p.limit+240,base.revCeiling??Infinity);p.filling+=.025}
- if(fit.has('pistons'))p.compression+=1.15
- if(fit.has('cams')){p.inlet.open-=6;p.inlet.close+=9;p.outlet.close+=4;p.inlet.areaMM2*=1.08}
- if(fit.has('head')){p.inlet.areaMM2*=1.14;p.outlet.areaMM2*=1.14}
+ if(fit.has('pistons'))p.compression+=p.rotary?.8:1.15
+ if(p.rotary&&fit.has('cams')){
+  p.inlet.open-=4;p.inlet.close+=8;p.inlet.areaMM2*=1.1;p.filling+=.025
+ }else if(fit.has('cams')){p.inlet.open-=6;p.inlet.close+=9;p.outlet.close+=4;p.inlet.areaMM2*=1.08}
+ if(p.rotary&&fit.has('head')){
+  p.inlet.edge-=9;p.outlet.edge-=8;p.outlet.areaMM2*=1.14;p.filling+=.019
+ }else if(fit.has('head')){p.inlet.areaMM2*=1.14;p.outlet.areaMM2*=1.14}
  const t=p.twins
  if(t){
   if(fit.has('ecu'))t.bar+=.23
@@ -36,7 +40,7 @@ function measure(base,fit){
  }
  if(fit.has('headers')){
   p.headerDiameterMM+=4
-  if(!t)p.headersMM.fill(base.id==='velora'?525:base.id==='falken'?580:base.id==='briston'?540:780)
+  if(!t)p.headersMM.fill(p.rotary?630:base.id==='velora'?525:base.id==='falken'?580:base.id==='briston'?540:780)
   p.outlet.areaMM2*=1.1;p.filling+=.011
  }
  if(fit.has('cat')){p.exhaust[0][3]*=.55;p.exhaust[0][1]*=1.12;p.filling+=.012}
@@ -58,8 +62,8 @@ function measure(base,fit){
  return result
 }
 export function buildCar(base,ids=[]){
- const fit=new Set(ids),light=base.id==='briston'
- const v={...base,...measure(base,fit),parts:[...fit],
+ const fit=new Set(ids),light=base.id==='briston',low=light||!!base.engine.rotary
+ const v={...base,...measure(base,fit),baseTraction:base.traction,parts:[...fit],
   shiftUp:.17,shiftDown:.12,flywheel:1,braking:1,dry:1,wet:1,
   turnIn:1,steering:1,roll:1,transfer:1,drop:0,ride:1,
   aero:.00046,balance:0,...base.chassis}
@@ -78,9 +82,9 @@ export function buildCar(base,ids=[]){
   v.flywheel=.7;v.mass-=4;v.launch+=210
   v.engine={...v.engine,flywheelKgM2:v.engine.flywheelKgM2*v.flywheel}
  }
- if(fit.has('springs')){v.drop=.020;v.roll=light?v.roll*.8:.8;v.transfer=light?v.transfer*.92:.92;v.inertia*=.976}
+ if(fit.has('springs')){v.drop=.020;v.roll=low?v.roll*.8:.8;v.transfer=low?v.transfer*.92:.92;v.inertia*=.976}
  if(fit.has('coilovers')){
-  v.drop=.035;v.roll=light?v.roll*.62:.62;v.transfer=light?v.transfer*.84:.84;v.inertia*=.956
+  v.drop=.035;v.roll=low?v.roll*.62:.62;v.transfer=low?v.transfer*.84:.84;v.inertia*=.956
   v.turnIn*=1.07;v.ride=1.18;v.dry*=1.025;v.wet*=1.014
  }
  if(fit.has('frontbar')){v.turnIn*=1.13;v.roll*=.86}

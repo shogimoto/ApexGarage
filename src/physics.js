@@ -1,5 +1,5 @@
 import {buildCar} from './buildCar'
-import {velora,orsini,kairo,falken,briston,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
+import {velora,orsini,kairo,falken,briston,akari,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
 const stock=[
  {id:'velora',name:'Velora',model:'GT-S',engine:velora,litres:'3,5 l V6',mass:1340,
   color:'#ff4322',description:'Kurzer Radstand und wenig Gewicht für schnelle Richtungswechsel.',
@@ -25,7 +25,15 @@ const stock=[
   front:1.185,rear:1.105,load:1.105/2.29,inertia:.86,resistance:.000748,traction:.696,radius:.297,launch:2310,
   halfWidth:.941,halfLength:1.64,rearTrack:1.596,revCeiling:8600,
   chassis:{turnIn:1.14,steering:1.09,steerRate:29,keyRate:7.8,roll:.66,transfer:.816,rearStiffness:12.55,
-   powerSlip:.91,slipFalloff:.26,stability:1.48,aero:.00021,shiftUp:.132,shiftDown:.09}}
+   powerSlip:.91,slipFalloff:.26,stability:1.48,aero:.00021,shiftUp:.132,shiftDown:.09}},
+ {id:'akari',name:'Akari',model:'RX-8R',engine:akari,litres:'1,3 l Wankel',mass:1090,price:44000,
+  color:'#e50d48',description:'Zwei Rotoren bis 9.500 U/min. Zum Driften kurz die Handbremse ziehen, gegenlenken und den Winkel mit dem Gas halten.',
+  final:4.63,gears:[3.28,3.54,2.38,1.766,1.361,1.076,.855],up:9350,down:6150,
+  front:1.335,rear:1.335,load:.50,inertia:1.27,resistance:.000353,traction:.69,radius:.329,launch:2970,
+  rearTrack:1.66,revCeiling:9500,
+  chassis:{turnIn:1.078,steering:1.04,steerRate:22,roll:.68,transfer:.86,centreHeight:.385,
+   rearStiffness:12.45,powerSlip:.85,slipFalloff:.105,stability:1.42,yawDamping:1.1,
+   drift:{counterLock:.53,axleInertia:2.24},shiftUp:.135,shiftDown:.098,aero:.00033}}
 ]
 export const vehicles=stock.map(v=>buildCar(v))
 export let vehicle=vehicles[0],engineProfile=vehicle.engine
@@ -167,6 +175,7 @@ export const car={s:0}
 export function reset(s=0){
  const p=at(s)
  Object.assign(car,{turbo:engineProfile.twins?new TwinTurbo(engineProfile.twins):null,
+   hand:false,wheelSlip:0,
    coupling:vehicle.awd?.preload||0,split:vehicle.awd?.preload||0,frontDrive:0,rearDrive:0,...p,s:wrap(s,length),yaw:p.a,u:0,v:0,w:0,turn:0,steer:0,d:0,gear:1,rpm:engineProfile.idle,cut:false,shift:0,reverse:0,g:0,ax:0,ay:0,roll:0,tilt:p.grade,slip:0,bump:0,brake:0,gas:0,impact:0,skid:0})
 }
 reset()
@@ -180,11 +189,16 @@ export function tick(h,input){
  else c.reverse=0
  if(c.gear<0&&u>-.28&&gas>.08)c.gear=1
  let rev=c.gear<0,th=rev?brake:gas,bt=rev?gas:brake
- c.gas=th;c.brake=hand?1:bt
+ c.gas=th;c.brake=hand?1:bt;c.hand=!!hand
  const wanted=input.stick
  c.turn=damp(c.turn,wanted,input.analog?(vehicle.steerRate??17):wanted===0?11:(vehicle.keyRate??5.2),h)
  // Speed-dependent lock and progressive response around stick centre
  let turn=c.turn*(input.analog?.55+.45*abs(c.turn):1),lock=.038+.54/(1+(s/9)**1.92)
+ // Extra rack travel is available only in the direction of countersteer.
+ // The player supplies the full input, with no automatic steering angle.
+ if(vehicle.drift&&u>4&&turn*v>0){
+   lock+=min(vehicle.drift.counterLock,abs(atan2(v,u))*1.28)
+ }
  const angle=turn*lock*cfg.sensitivity*vehicle.steering
  // Blend into mechanical lock at parking speeds so high sensitivity stays controllable.
  c.steer=abs(angle)<.5?angle:sign(angle)*(.5+.12*Math.tanh((abs(angle)-.5)/.12))
@@ -195,7 +209,7 @@ export function tick(h,input){
  else if(c.gear>1&&rpm<(th>.6?vehicle.down:vehicle.down*.73)&&s*ratio[c.gear-1]*rpmPerMS<vehicle.up-380){c.gear--;c.shift=vehicle.shiftDown}
  }
  const motor=engineProfile
- rpm=s*ratio[max(0,c.gear)]*rpmPerMS
+ rpm=(s+c.wheelSlip)*ratio[max(0,c.gear)]*rpmPerMS
  const launch=motor.idle+th*vehicle.launch
  const coupling=clamp((rpm-motor.idle)/800,0,1)
  c.rpm=damp(c.rpm,clamp(max(rpm,launch),motor.idle,vehicle.revCeiling??(motor.limit+100)),20/vehicle.flywheel,h)
@@ -217,17 +231,31 @@ export function tick(h,input){
    }
  }
  const wheelTorque=ratio[max(0,c.gear)]*final*.9*crankTorque*(c.shift>0?.2:1)
- const load=clamp(vehicle.load+vehicle.balance*min(1,s*s/2200)-c.ax*.017*vehicle.transfer,.32,.72)
+ const height=vehicle.centreHeight
+ const transfer=height?(height-vehicle.drop)/((fa+ra)*normalG):.017*vehicle.transfer
+ const load=clamp(vehicle.load+vehicle.balance*min(1,s*s/2200)-c.ax*transfer,.32,.72)
  const demand=max(0,wheelTorque/(radius*mass))
- // On the lightweight roadster, regulate rear torque under lateral load
+ // On slip-sensitive rear-drive cars, regulate torque under lateral load
  // only when the optional aid is on. The unassisted setup can saturate
  // the rear tyres even in a higher gear.
  let drive=min(demand,grip*vehicle.traction)
  if(vehicle.powerSlip){
    const lateral=clamp(abs(c.ay)/grip,0,.98)
-   const diffGain=vehicle.traction/.696
+   const diffGain=vehicle.traction/vehicle.baseTraction
    const torqueLimit=diffGain*(cfg.assist&&!hand?sqrt(1-.84*lateral*lateral):1)
    drive=min(drive,grip*(1-load)*torqueLimit)
+ }
+ if(vehicle.drift){
+   // During a slide the rear tyres share their friction budget between
+   // lateral and drive forces. Excess torque spins up the driven axle.
+   const slide=clamp(abs(atan2(v-ra*w,max(3,s)))*3.1,0,1)
+   const capacity=grip*(1-load)*(1-.19*slide)*vehicle.traction/vehicle.baseTraction
+   drive=min(drive,capacity)
+   const inertia=vehicle.drift.axleInertia+motor.flywheelKgM2*(ratio[max(0,c.gear)]*final)**2
+   const excess=cfg.assist||hand||rev||s<4?0:max(0,demand-capacity)*slide
+   const slipAccel=mass*radius*radius*excess/inertia
+   const ceiling=max(0,motor.limit/(ratio[max(0,c.gear)]*rpmPerMS)-s)
+   c.wheelSlip=min(ceiling,(c.wheelSlip+h*slipAccel)*Math.exp(-h*(excess>0?4.7:14)))
  }
  if(vehicle.awd){
    const centre=vehicle.awd
@@ -252,6 +280,7 @@ export function tick(h,input){
  // Bicycle model. Axle loading, tyre saturation and combined grip under power.
  let front=grip*load*sqrt(max(.28,1-.55*bt*bt-.62*(c.frontDrive/(grip*load))**2)),
  rear=grip*(1-load)*sqrt(max(.28,1-(vehicle.powerSlip??.62)*(c.rearDrive/(grip*(1-load)))**2-.48*bt*bt))*(hand?.3:1)
+ if(vehicle.drift)rear*=1-.2*min(1,c.wheelSlip/max(1,s*.22))
  let af=c.steer*sign(u)-atan2(v+fa*w,max(3,s)),ar=-atan2(v-ra*w,max(3,s))
  let ff=front*Math.tanh(af*12*vehicle.turnIn),fr=rear*Math.tanh(ar*(vehicle.rearStiffness??13))
  // Progressive loss beyond peak rear slip. Yaw support and traction

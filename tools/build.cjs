@@ -58,6 +58,8 @@ function build() {
     SHOWROOM: model(read('assets/models/Showroom.glb')),
     TRACKSIDE: model(read('assets/models/Trackside.glb')),
     VELORA: model(read('assets/models/Velora.glb')),
+    AKARI: model(read('assets/models/Akari.glb')),
+    ROTORPARTS: texture('akari.webp'),
     BRISTON: model(read('assets/models/Briston.glb')),
     FALKEN: model(read('assets/models/Falken.glb')),
     KAIRO: model(read('assets/models/Kairo.glb')),

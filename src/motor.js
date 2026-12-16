@@ -3,7 +3,7 @@
 // const model = new Engine(profile, 48000);
 // model.control(3200, 0.7, false, 0); model.render(leftFloat32, rightFloat32);
 // Drive data: makeTorqueMap(profile) once per model, torqueAt(map, rpm, throttle).
-// SI units, unless the field names say otherwise. Firing order uses cylinder IDs 1..N.
+// SI units, unless the field names say otherwise. Order uses cylinder or rotor IDs 1..N.
 export const velora = {
   name:'Velora 3.5 V6', boreMM:92, strokeMM:88, rodMM:151, compression:10.8,
   idle:920, limit:7680, flywheelKgM2:0.21, order:[1,4,2,5,3,6],
@@ -81,10 +81,27 @@ export const kairo={
   twins:{bar:.50,threshold:1420,full:3620,inertia:[.205,.228],cooling:.63,chargeTime:.069}
 }
 
+// Twin rotor. All timing is in eccentric-shaft degrees relative to the
+// firing face's minimum volume. Each rotor owns one pair of shared ports.
+export const akari={
+  name:'Akari RX-8R 2 × 655 cm³',rotary:{radiusMM:105,eccentricMM:15,widthMM:80,
+    trailingLag:14,leadingShare:.63,wallRate:15},
+  compression:10.4,idle:1080,limit:9500,flywheelKgM2:.132,
+  order:[1,2],firingDegrees:[0,180],
+  inlet:{open:545,close:887,areaMM2:1700,edge:55},
+  outlet:{open:188,close:531,areaMM2:1560,edge:39},
+  sparkAdvance:26,burnDegrees:73,fuelJkg:43.5e6,airFuel:13.05,heatFraction:.80,
+  headersMM:[695,710],headerDiameterMM:50,
+  banks:[[1,2]],bankPipes:[[.51,.067,860,.062]],
+  exhaust:[[.752,.069,792,.067],[.54,.145,680,.218],[.417,.075,614,.072]],
+  inletRunnerMM:[294,273],inletDiameterMM:48,
+  intake:[[.23,.135,316,.133],[.364,.086,302,.072]]
+}
+
 const {PI, sin, cos, sqrt, exp, abs, min, max, floor} = Math
 const atm=101325, R=287, gamma=1.34, gm=gamma-1, cv=R/gm, cp=cv+R
 const clamp=(x,a,b)=>max(a,min(x,b))
-const turn=720, resolution=4, steps=turn*resolution, rad=PI/180
+const resolution=4, rad=PI/180
 const area=d=>PI*d*d/4
 const soundSpeed=temp=>sqrt(gamma*R*temp)
 // Mean-value compressor model. Gauge pressure is in bar. The intercooler
@@ -136,41 +153,86 @@ function valve(theta,cam){
   const lift=sin(PI*(theta-cam.open)/(cam.close-cam.open))
   return 1e-6*cam.areaMM2*lift*lift*(1.9-.9*lift*lift)
 }
+function validRotor(p){
+  const r=p.rotary
+  const dimensions=[r.eccentricMM,r.widthMM,r.radiusMM,r.wallRate,p.inlet.edge,p.outlet.edge]
+  return dimensions.every(x=>Number.isFinite(x)&&x>0)&&r.radiusMM>3*r.eccentricMM&&
+    r.leadingShare>=0&&r.leadingShare<=1&&r.trailingLag>=0&&r.trailingLag<p.burnDegrees&&
+    p.outlet.open>=0&&p.outlet.close<=p.inlet.open&&p.inlet.close<1080&&
+    [p.inlet,p.outlet].every(v=>v.close-v.open<=360&&v.close-v.open>=2*v.edge)
+}
 function validate(p){
-  const n=p.order.length,ids=Array.from({length:n},(_,i)=>i+1)
+  const n=p.order.length,period=p.rotary?360:720,ids=Array.from({length:n},(_,i)=>i+1)
+  const geometryOK=p.rotary?validRotor(p):p.rodMM>p.strokeMM*.5
+  const timing=p.firingDegrees
   if(!n || !ids.every(i=>p.order.includes(i)&&p.banks.flat().includes(i)) ||
      p.banks.flat().length!==n || p.banks.length!==p.bankPipes.length ||
      p.headersMM.length!==n || p.inletRunnerMM.length!==n ||
-     (p.firingDegrees && (p.firingDegrees.length!==n||p.firingDegrees.some((t,i)=>t<0||t>=720||i&&t<=p.firingDegrees[i-1]))) ||
-     p.rodMM<=p.strokeMM*.5 || p.compression<=1 || !p.intake.length || !p.exhaust.length)
+     (timing && (timing.length!==n||timing.some((t,i)=>!Number.isFinite(t)||t<0||t>=period||i&&t<=timing[i-1]))) ||
+     !geometryOK || p.compression<=1 || !p.intake.length || !p.exhaust.length)
      throw Error('Inconsistent engine geometry, firing order or pipe layout')
 }
 
-// Tabulate slider-crank geometry, valve curtains and cumulative Wiebe heat release.
-// The table stores physical geometry and burn fraction, never an audio waveform.
-class Geometry{
-  constructor(p){
+// Tabulate chamber volume, effective opening area and cumulative heat
+// release, never audio samples. One face of a rotor cycles in three turns.
+function geometry(p){
     validate(p)
-    this.p=p
+    const cycle=p.rotary?1080:720,steps=cycle*resolution
+    const g={p,cycle,steps,faces:p.rotary?3:1,wallRate:p.rotary?.wallRate??8}
+    g.vol=new Float64Array(steps+1)
+    g.inlet=new Float64Array(steps+1)
+    g.outlet=new Float64Array(steps+1)
+    g.burn=new Float64Array(steps+1)
+    g.zIn=soundSpeed(326)/area(p.inletDiameterMM*.001)
+    g.zEx=soundSpeed(890)/area(p.headerDiameterMM*.001)
+    if(p.rotary)rotorGeometry(g)
+    else pistonGeometry(g)
+    return g
+}
+
+// As the face sweeps across a round side port, the exposed fraction is
+// the circular segment cut off by the moving seal, not a cam lift curve.
+function portArea(d,port){
+    const edge=min(d-port.open,port.close-d)
+    if(edge<=0)return 0
+    const x=1-2*edge/port.edge
+    return port.areaMM2*1e-6*(x<=-1?1:(Math.acos(x)-x*sqrt(1-x*x))/PI)
+}
+function rotorGeometry(g){
+    const {p,steps}=g
+    const r=p.rotary
+    // Integrate the area of the epitrochoid between successive apex seals
+    // minus the moving rotor flank. Constant relief is set by compression.
+    // Shaft angle = 3 * rotor angle, with two volume lobes per rotor turn.
+    g.swept=3*sqrt(3)*r.eccentricMM*r.radiusMM*r.widthMM*1e-9
+    const clearance=g.swept/(p.compression-1)
+    const flame=d=>{
+      const x=clamp(d/p.burnDegrees,0,1)
+      return (1-exp(-6.9*x*x*x))/(1-exp(-6.9))
+    }
+    for(let i=0;i<=steps;i++){
+      const d=i/resolution,rotor=d*rad/3
+      g.vol[i]=clearance+.5*g.swept*(1-cos(2*rotor))
+      g.inlet[i]=portArea(d,p.inlet)
+      g.outlet[i]=portArea(d,p.outlet)
+      const elapsed=(d>540?d-1080:d)+p.sparkAdvance
+      g.burn[i]=r.leadingShare*flame(elapsed)+(1-r.leadingShare)*flame(elapsed-r.trailingLag)
+    }
+}
+function pistonGeometry(g){
+    const {p,steps}=g
     const radius=p.strokeMM*.0005,rod=p.rodMM*.001,piston=area(p.boreMM*.001)
-    this.swept=piston*radius*2
-    this.vol=new Float64Array(steps+1)
-    this.inlet=new Float64Array(steps+1)
-    this.outlet=new Float64Array(steps+1)
-    this.burn=new Float64Array(steps+1)
-    this.zIn=soundSpeed(326)/area(p.inletDiameterMM*.001)
-    this.zEx=soundSpeed(890)/area(p.headerDiameterMM*.001)
+    g.swept=piston*radius*2
     for(let i=0;i<=steps;i++){
       const d=i/resolution,a=d*rad,h=radius*sin(a)
       const travel=radius*(1-cos(a))+rod-sqrt(rod*rod-h*h)
-      this.vol[i]=this.swept/(p.compression-1)+piston*travel
-      this.inlet[i]=valve(d,p.inlet)
-      this.outlet[i]=valve(d,p.outlet)
+      g.vol[i]=g.swept/(p.compression-1)+piston*travel
+      g.inlet[i]=valve(d,p.inlet)
+      g.outlet[i]=valve(d,p.outlet)
       // heat release straddles the 720 -> 0 wrap. Reference the function to 360°.
       const x=clamp(((d>360?d-720:d)+p.sparkAdvance)/p.burnDegrees,0,1)
-      this.burn[i]=(1-exp(-6.9*x*x*x))/(1-exp(-6.9))
+      g.burn[i]=(1-exp(-6.9*x*x*x))/(1-exp(-6.9))
     }
-  }
 }
 
 // Outward mass flux in kg/s. Solve dp = Z*flow + flow*abs(flow)/(2*rho*A^2)
@@ -180,7 +242,7 @@ function valveFlow(dp,A,Z,rho,pressure){
   const sonic=.674*A*sqrt(rho*pressure)
   return dp>=0?min(sonic,q):-min(sonic,q)
 }
-class Cylinder{
+class Chamber{
   constructor(g,phase){
     this.g=g
     this.phase=phase
@@ -198,7 +260,7 @@ class Cylinder{
     const g=this.g
     const old=this.phase
     let a=old+step
-    if(a>=steps){a-=steps;this.cycles++}
+    if(a>=g.steps){a-=g.steps;this.cycles++}
     this.phase=a
     const i=floor(a),t=a-i
     const V=g.vol[i]+(g.vol[i+1]-g.vol[i])*t
@@ -235,8 +297,8 @@ class Cylinder{
     const heat=this.charge*max(0,burn-this.lastBurn)
     this.lastBurn=burn
     const enthalpy=-cp*dt*(qi*(qi>=0?T:326)+qe*(qe>=0?T:890))
-    // First law for an open control volume, with mean-pressure piston work.
-    const heatLoss=(T-415)*m*cv*dt*(8+step/dt*.00011)
+    // First law for an open control volume, with mean-pressure boundary work.
+    const heatLoss=(T-415)*m*cv*dt*(g.wallRate+step/dt*.00011)
     const energy=(this.energy+heat+enthalpy-heatLoss-.5*P*dV)/(1+.5*gm*dV/V)
     this.energy=clamp(energy,this.mass*cv*180,this.mass*cv*3700)
     this.p=gm*this.energy/V
@@ -307,10 +369,15 @@ class PipeNetwork{
       this.joints.push(new Junction(inputs,output))
       return output
     }
-    this.cylinders=p.order.map((id,j)=>{
-      const phase=p.firingDegrees?.[j]??turn*j/p.order.length
-      return new Cylinder(g,((turn-phase)%turn)*resolution)
-    })
+    this.faces=g.faces
+    this.chambers=[]
+    for(let j=0;j<p.order.length;j++){
+      const period=g.cycle/g.faces,offset=p.firingDegrees?.[j]??period*j/p.order.length
+      for(let f=0;f<g.faces;f++){
+        const phase=(g.cycle-offset-f*period)%g.cycle
+        this.chambers.push(new Chamber(g,phase*resolution))
+      }
+    }
     this.inlets=p.order.map(id=>duct([.001*p.inletRunnerMM[id-1],p.inletDiameterMM*.001,326,.16]))
     this.headers=p.order.map(id=>duct([.001*p.headersMM[id-1],p.headerDiameterMM*.001,890,.09]))
     const groups=p.banks.map((ids,i)=>join(ids.map(id=>this.headers[p.order.indexOf(id)]),p.bankPipes[i]))
@@ -327,13 +394,19 @@ class PipeNetwork{
   advance(rpm,pressure,cut){
     const da=rpm*6*resolution*this.dt
     let work=0
-    for(let i=0;i<this.cylinders.length;i++){
-      const c=this.cylinders[i],inlet=this.inlets[i],ex=this.headers[i]
-      c.advance(da,this.dt,pressure,cut,inlet.a,ex.a)
-      work+=c.dWork
-      // Closed end reflects pressure. Valve mass flow adds an outgoing wave.
-      inlet.sendA=.989*inlet.a+inlet.Z*c.inFlow
-      ex.sendA=.99*ex.a+ex.Z*c.exFlow
+    for(let i=0;i<this.inlets.length;i++){
+      const inlet=this.inlets[i],ex=this.headers[i]
+      let qi=0,qe=0
+      // Sum face flows before exciting the rotor's single runner and
+      // header. Each acoustic termination reflects exactly once per sample.
+      for(let j=0;j<this.faces;j++){
+        const c=this.chambers[i*this.faces+j]
+        c.advance(da,this.dt,pressure,cut,inlet.a,ex.a)
+        work+=c.dWork
+        qi+=c.inFlow;qe+=c.exFlow
+      }
+      inlet.sendA=.989*inlet.a+inlet.Z*qi
+      ex.sendA=.99*ex.a+ex.Z*qe
     }
     for(let i=0;i<this.joints.length;i++)this.joints[i].scatter()
     this.exhaust=this.tail.end()
@@ -377,7 +450,7 @@ class Radiation{
 
 export class Engine{
   constructor(profile,sampleRate){
-    const g=new Geometry(profile)
+    const g=geometry(profile)
     this.p=profile
     this.fs=sampleRate
     this.net=new PipeNetwork(g,sampleRate)
@@ -469,11 +542,12 @@ export class Engine{
   }
 }
 
-// Virtual dynamometer. Simulate a representative cylinder, integrating p dV
-// over 720 degrees and subtracting a speed-dependent friction mean pressure.
+// Virtual dynamometer. Simulate one representative chamber, integrating p dV
+// over its full cycle and subtracting a speed-dependent friction mean pressure.
 // Baking this grid decouples tire physics from audio callbacks and mute state.
 export function makeTorqueMap(p){
-  const g=new Geometry(p),count=p.order.length
+  const g=geometry(p),count=p.order.length*g.faces
+  const secondsPerRPM=g.cycle/6,shaftRadians=g.cycle*rad
   // Approximate the time-averaged runner pressure loss on the steady bench.
   // Fast, reflected pressure components are resolved only in the audio model.
   g.zIn*=.22;g.zEx*=.22
@@ -481,14 +555,16 @@ export function makeTorqueMap(p){
   for(let rpm=600;rpm<p.limit+600;rpm+=600){
     const row=[]
     for(let k=0;k<=4;k++){
-      const cyl=new Cylinder(g,0),map=pressureLoad(rpm,k/4,p)
-      const n=max(480,Math.ceil(120*14000/rpm))
+      const chamber=new Chamber(g,0),map=pressureLoad(rpm,k/4,p)
+      const n=max(480,Math.ceil(secondsPerRPM*14000/rpm))
       for(let j=0;j<5;j++){
-        cyl.work=0
-        for(let i=0;i<n;i++)cyl.advance(steps/n,120/(rpm*n),map,k===0,0,0)
+        chamber.work=0
+        for(let i=0;i<n;i++)chamber.advance(g.steps/n,secondsPerRPM/(rpm*n),map,k===0,0,0)
       }
-      const friction=(.61+.000084*rpm+1.25e-8*rpm*rpm)*1e5*g.swept
-      row.push(Math.round((cyl.work-friction)*count/(4*PI)*10)/10)
+      // Rotary seal sliding losses rise with eccentric shaft speed.
+      const fmep=p.rotary ? .73+.000085*rpm+5e-9*rpm*rpm:.61+.000084*rpm+1.25e-8*rpm*rpm
+      const friction=fmep*1e5*g.swept
+      row.push(Math.round((chamber.work-friction)*count/shaftRadians*10)/10)
     }
     grid.push(row)
   }

@@ -639,8 +639,12 @@ function simulate(h){
 function draw(dt){
  let c=car,sp=min(1,abs(c.u)/68)
  updateCar(dt)
- let delta=atan2(sin(c.yaw-follow),cos(c.yaw-follow))
- follow=c.yaw-clamp(delta*Math.exp(-dt*8),-.26,.26)
+ // In a slide, follow the velocity vector so the exit stays visible
+ // over the outside shoulder. Bonnet and bumper remain chassis-fixed.
+ const slip=vehicle.drift?clamp(atan2(c.v,max(c.u,5)),-.62,.62)*clamp((c.u-4)/8,0,1):0
+ const heading=c.yaw+.84*slip
+ const delta=atan2(sin(heading-follow),cos(heading-follow))
+ follow=heading-clamp(delta*Math.exp(-dt*8),-.26,.26)
  const ahead=at(c.s+clamp(c.u*.4,-6,19),c.d)
  lagPitch=damp(lagPitch,c.grade*.76+ahead.grade*.24,11,dt)
  let chase=cam<2||look||abs(orbit)>.01,near=cam===1

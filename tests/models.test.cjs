@@ -32,7 +32,7 @@ test('Blender-Exporte enthalten Händlerstudio, Startampel, sieben Fahrer und R�
     for(let i=0;i<position.count;i++)assert.equal(uv.getY(i),position.getY(i),name)
   }
 })
-for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X'],['Falken','Falken-S92'],['Briston','Briston-Seven']]){
+for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X'],['Falken','Falken-S92'],['Briston','Briston-Seven'],['Akari','Akari-RX-8R']]){
   test(name+' wechselt zwischen Serie und Blender-Anbauteilen an Karosserie und allen vier Rädern',async()=>{
     const [scene,kit]=await Promise.all([load(name,source),load('Fitments','Anbauteile')])
     const root=scene.getObjectByName(name),body=root.getObjectByName('Coachwork')
@@ -164,4 +164,16 @@ test('Briston · offene Radträger, Gelenke und Arme folgen Lenkung und Federweg
  road.exports.driverCamera(root,camera)
  assert.ok(!get('Helmet').visible)
  assert.ok(camera.position.toArray().every(Number.isFinite))
+})
+
+test('Akari · Radstand, Spiegel und Kontaktflächen stimmen mit dem Fahrwerk überein',async()=>{
+ const root=(await load('Akari','Akari-RX-8R')).getObjectByName('Akari')
+ const wheel=id=>root.getObjectByName('Wheel'+id).position
+ assert.ok(Math.abs(wheel('RL').z-wheel('FL').z-2.67)<1e-5)
+ assert.ok(Math.abs(wheel('RR').x-wheel('RL').x-1.66)<1e-5)
+ assert.ok(Math.abs(wheel('FL').y-.329)<1e-5)
+ const finishes=new Set()
+ root.getObjectByName('Canopy').traverse(o=>{if(o.isMesh)finishes.add(o.material.name)})
+ assert.ok(finishes.has('Polished')&&finishes.has('Smoked'))
+ assert.ok(fs.statSync('blender/Akari-Teile.blend').size>0)
 })

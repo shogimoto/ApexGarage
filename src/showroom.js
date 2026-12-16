@@ -168,7 +168,7 @@ const fragment=studio+`
    #endif
  }`
 const finishes={
- Jade:[0x008963,1.15,.76],RacingGold:[0xffba16,.81,.43],Saddle:[0xad5026,.28,.05],Piping:[0xf5bc70,.31,.05],
+ Kurenai:[0xe50d48,1.16,.76],Jade:[0x008963,1.15,.76],RacingGold:[0xffba16,.81,.43],Saddle:[0xad5026,.28,.05],Piping:[0xf5bc70,.31,.05],
  Brightwork:[0xd4d8d5,1.52,1],SpeedGlass:[0x99cadf,1.8,.73],
  Ceramic:[0xfb4021,.76,.58],Oxide:[0x506fd6,1.52,1],GoldStripe:[0xffbf3d,.09,.19],WhiteStripe:[0xe6e9f4,.09,.19],AquaStripe:[0x57dbd5,.09,.19],
  Solar:[0xff951a,1.05,.73],Weave:[0x292f39,.57,.36],S92Red:[0xff4017,.42,.33],

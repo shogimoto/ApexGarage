@@ -12,7 +12,7 @@ new Function('module','exports',js)(data,data.exports)
 const sim=data.exports
 const {parts,part,readWorkshop,changeSetup,installed,prize,award,previewBuild,installBuild}=sim
 
-test('30 verschiedene Teile passen auf alle fünf Fahrzeuge und ändern Fahrwerte',()=>{
+test('30 verschiedene Teile passen auf alle sechs Fahrzeuge und ändern Fahrwerte',()=>{
  assert.equal(parts.length,30)
  assert.equal(new Set(parts.map(p=>p.id)).size,30)
  for(const stock of sim.vehicles){
@@ -269,4 +269,33 @@ test('Seven · alter Spielstand, eigener R4, unabhängige Teile und drei Setups'
  assert.equal(tuned.engine.limit,8600)
  assert.deepEqual(tuned.engine.headersMM,[540,540,540,540])
  assert.ok(tuned.ps>v.ps)
+})
+
+test('Akari · Kauf, Wankel-Teile und Drehzahllimit über alle drei Setups',()=>{
+ const stock=previewBuild('akari',[])
+ assert.deepEqual([stock.mass,stock.ps,stock.nm],[1090,290,222])
+ assert.equal(stock.engine.limit,9500)
+ assert.equal(stock.centreHeight,.385)
+ const save=readWorkshop({bristonPurchased:true,briston:{owned:['head'],setups:[['head']]}})
+ assert.equal(sim.ownsCar(save,'akari'),false)
+ assert.ok(sim.purchase(save,stock))
+ assert.equal(save.balance,1000)
+ assert.equal(sim.purchase(save,stock),false)
+ const list=sim.catalogue('akari')
+ assert.equal(list.length,30)
+ assert.equal(list.filter(o=>o.rotorTile!==undefined).length,5)
+ assert.ok(list.every(o=>!/Kolben|Nockenwelle|Zylinderkopf/i.test(o.name)))
+ save.balance=75000
+ assert.ok(changeSetup(save,'akari','select',1))
+ for(const id of ['pistons','ecu','cams','head','headers'])assert.ok(changeSetup(save,'akari','fit',id))
+ const loaded=readWorkshop(JSON.parse(JSON.stringify(save)))
+ assert.deepEqual(installed(loaded.briston),['head'])
+ const tuned=previewBuild('akari',installed(loaded.akari))
+ assert.equal(tuned.engine.limit,9500)
+ assert.ok(tuned.ps>stock.ps&&tuned.nm>stock.nm)
+ assert.ok(tuned.engine.inlet.open<stock.engine.inlet.open)
+ assert.ok(tuned.engine.outlet.areaMM2>stock.engine.outlet.areaMM2)
+ assert.deepEqual(tuned.engine.headersMM,[630,630])
+ assert.deepEqual(loaded.akari.setups[0],[])
+ assert.deepEqual(loaded.akari.setups[2],[])
 })

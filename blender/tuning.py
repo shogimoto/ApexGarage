@@ -3,6 +3,7 @@ Run with Blender 4.3 from the project root. Order follows src/tuning.js.
 """
 import bpy,sys
 kairo="--kairo" in sys.argv
+rotary="--akari" in sys.argv
 from math import sin,cos,pi,tau
 from mathutils import Vector,Matrix
 from pathlib import Path
@@ -20,11 +21,11 @@ scene.cycles.max_bounces=4
 scene.render.film_transparent=True
 scene.view_settings.view_transform='AgX'
 scene.view_settings.look='AgX - Medium High Contrast'
-scene.render.resolution_x=1440;scene.render.resolution_y=200 if kairo else 1200
+scene.render.resolution_x=1440;scene.render.resolution_y=200 if kairo or rotary else 1200
 scene.render.image_settings.file_format='WEBP'
 scene.render.image_settings.color_mode='RGBA'
 scene.render.image_settings.quality=95
-scene.render.filepath=str(base/'assets/textures'/('kairo.webp' if kairo else 'tuning.webp'))
+scene.render.filepath=str(base/'assets/textures'/('akari.webp' if rotary else 'kairo.webp' if kairo else 'tuning.webp'))
 look=Vector((.44,-1,.61)).normalized().to_track_quat('Z','Y')
 right=look@Vector((1,0,0));up=look@Vector((0,1,0));front=look@Vector((0,0,1))
 cache={}
@@ -278,17 +279,81 @@ def kairo_part(i):
         ring(blue,(0,-1.413,0),.457,.093,Y)
         box(black,(0,.02,1.04),(1.1,.89,.41))
 
-names=['Boost ECU','Twins','Intercooler','Downpipes','Centre diff'] if kairo else ['ECU','Forged pistons','Cams','Head','Turbo','Air filter','Intake','Headers','Catalyst','Exhaust','Limited slip','Short gears','Long gears','Clutch','Flywheel','Springs','Coilovers','Front stabilizer','Rear stabilizer','Steering','Brake pads','Ceramic brake','Sport','Slick','Rain','Carbon','Rims','Splitter','Diffuser','Wing']
+def akari_part(i):
+    if i==0:
+        render_part(0)
+        for x in [-.82,.82]:
+            box(red,(x,.03,.424),(.21,1.52,.109))
+    elif i in [1,2,3]:
+        # Rotor, epitrochoidal port liner and machined side housing.
+        count=120
+        def outline(a):
+            if i==1:
+                return (1+.118*cos(3*a))*cos(a),(1+.118*cos(3*a))*sin(a)
+            if i==2:return cos(a)+.143*cos(3*a),sin(a)+.143*sin(3*a)
+            return 1.22*cos(a),sin(a)
+        loops=[]
+        for z,r,bore in [(-.29,1,0),(.23,1,0),(.28,.965,0),(.28,.92,0),
+                          (.255,.9,0),(.255,.854,0),(.279,.834,0),(.279,.54,1),(-.29,.54,1)]:
+            row=[]
+            for j in range(count):
+                a=tau*j/count
+                x,y=(cos(a),sin(a)) if bore else outline(a)
+                row.append((r*x,r*y,z))
+            loops.append(row)
+        mesh=bpy.data.meshes.new('Shell')
+        rings=len(loops)
+        faces=[]
+        for k in range(rings):
+            for j in range(count):
+                faces.append([u*count+v for u,v in [(k,j),(k,(j+1)%count),((k+1)%rings,(j+1)%count),((k+1)%rings,j)]])
+        mesh.from_pydata([v for row in loops for v in row],[],faces)
+        for m in [iron,alloy,gold,steel,black]:mesh.materials.append(m)
+        for k,f in enumerate(mesh.polygons):
+            f.material_index=[0,1,3,4,2 if i==1 else 4,1,3,0,0][k//count]
+            f.use_smooth=k//count in (0,7)
+        o=bpy.data.objects.new('Machined face',mesh);collection.objects.link(o)
+        ring(alloy,(0,0,.276),.535,.023)
+        if i==1:
+            for j in range(30):
+                a=tau*j/30
+                box(steel,(.513*cos(a),.513*sin(a),.01),(.091,.059,.52),(0,0,a))
+            for j in range(3):
+                a=tau*j/3
+                box(gold,(1.11*cos(a),1.11*sin(a),0),(.038,.062,.56),(0,0,a))
+                cyl(black,(.76*cos(a),.76*sin(a),.28),.103,.013)
+        else:
+            for j in range(12):
+                a=tau*j/12;x,y=outline(a)
+                cyl(black,(x*.945,y*.945,.28),.035,.023)
+            for x in [-1,1]:
+                for y in [-1,1]:
+                    p=(x*.757,y*.23,.282)
+                    solid('Barrel',gold if i==2 else alloy,p,(.129,.15,.02))
+                    solid('Barrel',black,(*p[:2],.296),(.11,.132,.013))
+        if i==3:
+            for j in range(5):box(alloy,(0,-.887,.16-j*.093),(1.21,.16,.029))
+    else:
+        for x in [-.67,.67]:
+            box(steel,(x,.5,.5),(.74,.135,.82))
+            pipe(alloy,.246,[(x,.48,.5),(x,-.21,.49),(x*.77,-.694,.10),(x*.32,-.975,-.29)])
+            for z in [.189,.807]:
+                for dx in [-.287,.287]:cyl(black,(x+dx,.421,z),.055,.046,Y)
+        cyl(steel,(0,-1.23,-.29),.39,.76,Y)
+        cyl(black,(0,-1.63,-.29),.345,.025,Y)
+        ring(gold,(0,-1.626,-.29),.389,.043,Y)
+
+names=['Ignition ECU','Rotors','Street port','Side plates','Collector'] if rotary else ['Boost ECU','Twins','Intercooler','Downpipes','Centre diff'] if kairo else ['ECU','Forged pistons','Cams','Head','Turbo','Air filter','Intake','Headers','Catalyst','Exhaust','Limited slip','Short gears','Long gears','Clutch','Flywheel','Springs','Coilovers','Front stabilizer','Rear stabilizer','Steering','Brake pads','Ceramic brake','Sport','Slick','Rain','Carbon','Rims','Splitter','Diffuser','Wing']
 for i,name in enumerate(names):
     collection=bpy.data.collections.new(f'{i+1:02d} {name}');scene.collection.children.link(collection)
-    (kairo_part if kairo else render_part)(i)
+    (akari_part if rotary else kairo_part if kairo else render_part)(i)
     bpy.context.view_layer.update()
     pts=[o.matrix_world@Vector(p) for o in collection.objects for p in o.bound_box]
     def bounds(v):
         a=[v.dot(p) for p in pts];return (min(a)+max(a))/2,max(a)-min(a)
     cx,w=bounds(right);cy,h=bounds(up)
     k=min(2.53/w,1.72/h)
-    centre=right*((i%5-2)*2.88-cx*k)+up*((0 if kairo else 2.5-i//5)*2-cy*k)
+    centre=right*((i%5-2)*2.88-cx*k)+up*((0 if kairo or rotary else 2.5-i//5)*2-cy*k)
     for o in collection.objects:
         o.scale*=k;o.location=o.location*k+centre
 for pos,power,tint,sz in [((-8,-7,11),2700,(1,.96,.89),8),((7,3,7),3200,(.72,.84,1),6),((3,-8,2),760,(.76,.86,1),4)]:
@@ -298,5 +363,5 @@ for pos,power,tint,sz in [((-8,-7,11),2700,(1,.96,.89),8),((7,3,7),3200,(.72,.84
 cam=bpy.data.cameras.new('Parts catalogue');cam.type='ORTHO';cam.ortho_scale=14.4
 o=bpy.data.objects.new('Catalogue',cam);scene.collection.objects.link(o)
 o.location=front*30;o.rotation_euler=look.to_euler();scene.camera=o
-bpy.ops.wm.save_as_mainfile(filepath=str(base/'blender'/('Kairo-Teile.blend' if kairo else 'Tuning.blend')),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(base/'blender'/('Akari-Teile.blend' if rotary else 'Kairo-Teile.blend' if kairo else 'Tuning.blend')),compress=True)
 bpy.ops.render.render(write_still=True)
