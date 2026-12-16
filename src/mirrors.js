@@ -1,4 +1,5 @@
 import {asset} from './models'
+import {renderMain} from './graphics'
 import * as T from 'three'
 import {course,car} from './physics'
 import {paintCity} from './tokyo'
@@ -179,8 +180,7 @@ export function renderViews(time,budget,showCentre,showWings,force){
  }else for(const v of wings)v.stamp=-Infinity
  moveSky(camera)
  if(course.id==='tokyo')paintCity(camera,car.s,budget,true)
- else renderer.render(scene,camera)
- if(course.id==='canyon')heatHaze()
+ else renderMain(scene,camera,{heat:course.id==='canyon'?heatHaze:null})
  if(showCentre){
    shadows.autoUpdate=false
    if(centreDue&&!(split&&wingUpdated)){

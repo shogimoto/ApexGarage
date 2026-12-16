@@ -421,6 +421,18 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 | Kamera zurücksetzen | Rechten Stick drücken | R oder Doppelklick |
 | Einstellungen direkt öffnen | Menü | P |
 
+### Grafik und Bildrate
+
+Öffne **Einstellungen** in der Garage oder das Pausenmenü auf der Strecke mit **P** oder der **Menütaste** am Xbox-Controller. Unter **Grafik** kannst du die Kantenglättung jederzeit ändern. Die Auswahl wird sofort übernommen und gespeichert.
+
+| Kantenglättung | Wirkung |
+| --- | --- |
+| Aus | Spart Rechenleistung. An schrägen Kanten sind Stufen sichtbar. |
+| FXAA | Glättet das fertige Bild. Feine Details können weicher wirken. |
+| MSAA | Glättet die Kanten der 3D-Modelle mit bis zu vier Abtastungen pro Pixel. Die Anzeige nennt die vom Gerät unterstützte Stufe. |
+
+Das Spiel wählt zunächst **MSAA**, bei fehlender Unterstützung **FXAA**. Mit **FPS im HUD anzeigen** blendest du während der Fahrt links oben die Bilder pro Sekunde ein. Die Anzeige ist anfangs ausgeschaltet. Sie aktualisiert sich etwa zweimal pro Sekunde. Nach dem Start und nach einer Pause erscheint bis zur ersten Messung ein Strich.
+
 ## Offline spielen
 
 [**Spiel herunterladen · ZIP (28,37 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
@@ -511,7 +523,7 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
 
-Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin`, `assets/nero-probes.bin`, `assets/tokyo-probes.bin` und `assets/silver-probes.bin` dienen den Reflexionen auf Lack und Glas.
+Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin`, `assets/nero-probes.bin`, `assets/tokyo-probes.bin`, `assets/silver-probes.bin` und `assets/canyon-probes.bin` dienen den Reflexionen auf Lack und Glas.
 
 ### Händlerstudio, Velora, Anbauteile und Rennbetrieb
 

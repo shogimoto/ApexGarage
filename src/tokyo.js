@@ -1,3 +1,4 @@
+import {renderMain,graphics,samples} from './graphics'
 import * as T from 'three'
 import {scene,renderer,moveSky,basic,lit,paving} from './scene'
 import {race} from './race'
@@ -152,7 +153,7 @@ function reflect(eye,s,width,height){
 // Compose a small bright-pass pyramid in linear light. Draw the rear-view
 // overlay and HUD afterwards so the gauges are never caught by the glow.
 const size=new T.Vector2(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2)
-const frame=new T.WebGLRenderTarget(1,1,{colorSpace:T.SRGBColorSpace,samples:4})
+const frame=new T.WebGLRenderTarget(1,1,{colorSpace:T.SRGBColorSpace,samples})
 const bright=new T.WebGLRenderTarget(1,1,{colorSpace:T.SRGBColorSpace,depthBuffer:false,
  generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
 function pass(code){
@@ -195,12 +196,17 @@ export function paintCity(eye,s,budget,driving=false){
  reflect(eye,s,w,h)
  wetLook.wetPass.value=1
  try{
-  if(slow){renderer.render(scene,eye);return}
+  if(slow){renderMain(scene,eye);return}
+  // The city already renders to a texture for bloom. Resolve MSAA here once.
+  const msaa=graphics.aa==='msaa'?samples:0
+  if(frame.samples!==msaa){frame.dispose();frame.samples=msaa}
   frame.setSize(size.x,size.y)
   bright.setSize(w,h)
   renderer.setRenderTarget(frame);renderer.render(scene,eye)
   renderer.setRenderTarget(bright);renderer.render(high,ortho)
-  renderer.setRenderTarget(null);renderer.render(bloom,ortho)
+  renderer.setRenderTarget(null)
+  if(graphics.aa==='fxaa')renderMain(bloom,ortho)
+  else renderer.render(bloom,ortho)
  }finally{
   wetLook.wetPass.value=0
   renderer.setRenderTarget(null)

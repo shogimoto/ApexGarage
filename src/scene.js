@@ -5,7 +5,8 @@ import {growTrees} from './grove.js'
 import {rangeMaterial} from './ranges'
 import {course,track,at,locate,length,step,N,wrap,sin,cos,abs,min,max,mix,PI,clamp} from './physics'
 export const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,3500)
-export const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
+import {renderer,coverage} from './graphics'
+export {renderer}
 document.body.prepend(renderer.domElement)
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -49,7 +50,8 @@ let cloud=tex(512,512,(g,w,h,c)=>{
 cloud.wrapS=cloud.wrapT=T.MirroredRepeatWrapping;cloud.colorSpace=T.NoColorSpace
 initDay(scene,cloud)
 export const mountains=rangeMaterial(rangeImages)
-export const grove=growTrees(groveImage,!!renderer.getContext().getContextAttributes()?.antialias)
+export const grove=growTrees(groveImage)
+coverage(grove.material)
 let sky
 export function initSky(){
 sky=new T.Mesh(asset('SkyDome').geometry,new T.ShaderMaterial({

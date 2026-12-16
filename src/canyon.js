@@ -68,15 +68,13 @@ export function dressCanyon(world){
  })
 }
 
-// A shallow layer of hot air follows the actual road. Read a strip of the
-// finished main view and refract it through the existing depth buffer. Nearby
-// cars occlude the layer. The HUD, mirrors and the other courses skip it.
+// Use the resolved depth of the main camera to keep the mirage behind
+// nearby cars. All three AA modes share the same depth and UV coordinates.
 let mirage
 function heatLayer(road){
- const size=new T.Vector2(),origin=new T.Vector2()
- const uniforms={frame:{value:null},origin:{value:origin},time:weather.elapsed,dusk:weather.dusk}
+ const uniforms={frame:{value:null},depth:{value:null},time:weather.elapsed,dusk:weather.dusk}
  const mat=new T.ShaderMaterial({
-  uniforms,depthWrite:false,side:T.DoubleSide,
+  uniforms,depthTest:false,depthWrite:false,side:T.DoubleSide,
   vertexShader:`
    varying float distanceM,sideM;
    void main(){
@@ -87,37 +85,30 @@ function heatLayer(road){
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
    }`,
   fragmentShader:`
-   uniform sampler2D frame;
-   uniform vec2 origin;
+   uniform sampler2D frame,depth;
    uniform float time,dusk;
    varying float distanceM,sideM;
    void main(){
     vec2 size=vec2(textureSize(frame,0));
-    vec2 p=gl_FragCoord.xy-origin;
-    if(p.y<3.||p.y>size.y-3.||distanceM<42.||distanceM>290.)discard;
+    vec2 uv=gl_FragCoord.xy/size;
+    if(uv.y<.4||uv.y>.82||distanceM<42.||distanceM>290.)discard;
+    if(gl_FragCoord.z>texture2D(depth,uv).r)discard;
     float heat=smoothstep(42.,95.,distanceM)*(1.-smoothstep(165.,290.,distanceM));
     heat*=smoothstep(0.,.21,min(sideM,1.-sideM))*(1.-dusk*.82);
-    vec2 q=p*420./size.y;
+    vec2 q=(uv-vec2(0.,.4))*1000.;
     float wave=sin(q.x*.32+q.y*.63+time*8.)+sin(q.y*1.24+time*5.+sin(q.x*.21-time*4.));
     vec2 shift=vec2(.23*sin(q.x*.16+time*7.),.62*wave);
-    gl_FragColor=texture2D(frame,(p+heat*shift*size.y/420.)/size);
+    gl_FragColor=texture2D(frame,uv+heat*shift/1000.);
+    #include <colorspace_fragment>
    }`
  })
  const layer=new T.Mesh(road,mat)
- return ()=>{
-  renderer.getDrawingBufferSize(size)
-  const w=size.x,h=Math.max(1,Math.floor(size.y*.42))
-  origin.set(0,Math.floor(size.y*.4))
-  let frame=uniforms.frame.value
-  if(!frame||frame.image.width!==w||frame.image.height!==h){
-   frame?.dispose()
-   uniforms.frame.value=frame=new T.FramebufferTexture(w,h)
-   frame.magFilter=frame.minFilter=T.LinearFilter
-  }
-  renderer.copyFramebufferToTexture(frame,origin)
+ return target=>{
+  uniforms.frame.value=target.texture
+  uniforms.depth.value=target.depthTexture
   const clear=renderer.autoClear
   renderer.autoClear=false
   try{renderer.render(layer,camera)}finally{renderer.autoClear=clear}
  }
 }
-export function heatHaze(){mirage()}
+export function heatHaze(target){mirage(target)}

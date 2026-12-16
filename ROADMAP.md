@@ -22,6 +22,18 @@ Red Canyon ist als fünfter Rundkurs in die Streckenauswahl integriert. Die [Off
 - [Szene](blender/RedCanyon.blend) · Der [Generator](blender/red_canyon.py) baut drei offene Felstore, Tankstellen und Motels. Die [Modelltests](tests/models.test.cjs) prüfen die komplette Asphaltbreite, die UV-Naht, das Garagenschild und die Panoramen.
 - **Nächste Fahrtests** · Mit einem echten Xbox-Controller Bremspunkte vor Kurve 10 und den Kurven 12 und 13 vergleichen. Die Sicht durch das erste Tor bei tief stehender Sonne und das Hitzeflimmern bei unterschiedlichen Auflösungen prüfen. Die Schwierigkeit von drei Sternen nach den Fahrtests bewerten.
 
+### Red Canyon in Blender
+
+Die [Szene](blender/RedCanyon.blend) enthält 1.564 Mesh-Objekte mit 51 verschiedenen Netzen. Der Abgleich mit dem GLB und dem gepackten Spielmodell ergab dieselbe Zahl an Objekten einschließlich der Instanzen. Startampel und zentraler Rückspiegel stammen aus [Rennbetrieb.blend](blender/Rennbetrieb.blend), das Boxenschild aus [Garage.blend](blender/Garage.blend). Staub und Hitzeflimmern entstehen im Spiel.
+
+Für einen späteren Ausbau bieten sich diese Abschnitte an. Die Meterangaben folgen dem Streckenparameter `s` im [Generator](blender/red_canyon.py).
+
+| Abschnitt | Bestand und mögliche Ergänzung |
+| --- | --- |
+| Start und Ziel bei 0–40 m | Das Startportal steht bei 31 m. Eine kleine Rennleitung und eine Zuschauertribüne fehlen hier im Vergleich zu Silver Valley. |
+| Motels bei 79 und 4.690 m, Tankstellen bei 110 und 2.202 m | Gebäude, Schilder, Stellplätze und Zapfsäulen sind modelliert. Auf den freien Stellplätzen könnten Pick-ups und Reiseanhänger stehen. |
+| Nach dem dritten Felstor bei 2.770 m bis zum Motel bei 4.690 m | Felsen, Wüstenpflanzen und Kurvenschilder prägen den Abschnitt. Ein markanter Wasserturm oder ein Streckenposten könnte vor der Rückkehr zur Startgeraden die Orientierung erleichtern. |
+
 ## Offene Entscheidungen und mögliche Folgearbeiten
 
 - **Karrierezuordnung.** Die V8-Regel in [career.js](src/career.js) nennt bei B3 und I3 explizit Orsini und Falken. Vor einer Öffnung für den 876-PS-Venom die gewünschte Leistungsbalance klären. Der Motor allein gewährt derzeit keine Teilnahme.

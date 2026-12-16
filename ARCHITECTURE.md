@@ -34,11 +34,15 @@ Apex Garage läuft als eine HTML-Datei im Browser. JavaScript-Module teilen sich
 
 | Bereich | Einstieg und Daten |
 | --- | --- |
-| Gemeinsame Szene | [scene.js](src/scene.js) erstellt Renderer und Schatten. [coupe.js](src/coupe.js) verwaltet Welten, Spielerwagen und Feld. `ensureWorld()` speichert den Ladevorgang je Strecke. `selectWorld()` schaltet Sichtbarkeit, aktive Route und Beleuchtung um. |
+| Gemeinsame Szene | [scene.js](src/scene.js) bindet den Renderer aus [graphics.js](src/graphics.js) ein und konfiguriert die Schatten. [coupe.js](src/coupe.js) verwaltet Welten, Spielerwagen und Feld. `ensureWorld()` speichert den Ladevorgang je Strecke. `selectWorld()` schaltet Sichtbarkeit, aktive Route und Beleuchtung um. |
 | Materialien | [lighting.js](src/lighting.js) verbindet Himmel, Licht, Tunnel und vorberechnete Panoramen. [pavement.js](src/pavement.js) und [traces.js](src/traces.js) teilen sich die Streckenkoordinaten. [architecture.js](src/architecture.js) behandelt Gebäudematerialien. |
 | Reflexionen | Lack und Glas nutzen Panoramen entlang der Route. [mirrors.js](src/mirrors.js) rendert echte Rückansichten. [tokyo.js](src/tokyo.js) zeichnet für die nasse Straße eine eigene Spiegelansicht. Die Auflösung und Aktualisierung hängen vom Pixelbudget ab. |
-| Wüste | [canyon.js](src/canyon.js) bricht einen Ausschnitt der Hauptansicht über der Fahrbahn. Der Tiefenpuffer spart nahe Fahrzeuge aus. [drift.js](src/drift.js) berechnet für jedes Hinterrad den Versatz zur Straße und zeichnet ab 8,15 m Sandstaub. |
+| Wüste | [canyon.js](src/canyon.js) liest für das Hitzeflimmern die Farb- und Tiefentextur der Hauptkamera. Der Tiefenvergleich spart nahe Fahrzeuge aus. [drift.js](src/drift.js) berechnet für jedes Hinterrad den Versatz zur Straße und zeichnet ab 8,15 m Sandstaub. |
 | Garage und Händler | [showroom.js](src/showroom.js) erstellt die Präsentationsmodelle und Vorschaubilder. [garage3d.js](src/garage3d.js) setzt das Auto in die Box, erzeugt ein Umgebungspanorama und spiegelt die Szene im Boden. [courseView.js](src/courseView.js) zeigt die echte Strecke aus drei Kamerapositionen. |
+
+[graphics.js](src/graphics.js) zeichnet die Hauptansicht über `renderMain()`. MSAA verwendet die höchste gemeinsame Abtastrate von Farb- und Tiefenpuffern bis 4×. FXAA verwendet den Shader aus Three.js. Neo Tokyo glättet die Geometrie vor dem Leuchteffekt mit MSAA oder das fertige Bild mit FXAA. Spiegel und HTML-Anzeigen bleiben getrennt. Garage und Händler geben bereits Farben im sRGB-Farbraum aus.
+
+[display.js](src/display.js) berechnet die Bildrate aus den Zeitstempeln von `requestAnimationFrame` für tatsächlich gezeichnete Fahrbilder. Die Messung dauert mindestens 500 ms und beginnt nach einer Pause neu. Startampel, Spiegelkameras und die festen Physikschritte zählen nicht mit.
 
 ## Motor und Akustik
 
@@ -55,6 +59,7 @@ Der Schlüssel im `localStorage` lautet `apex-costa-sol-v1`. Online- und Dateive
 | Daten | Regeln beim Laden und Speichern |
 | --- | --- |
 | `vehicle`, `course`, `paints`, `cfg`, `stats` | `main.js` prüft bekannte IDs und Besitz, liest Optionen und berücksichtigt `steeringVersion`. `homeCourse`, `previewRoute` und `stripOrigin` schützen die gewählte Strecke bei temporären Wechseln. |
+| `graphics` | `readGraphics()` akzeptiert `aa` mit `off`, `fxaa` oder `msaa` und `fps` als Wahrheitswert. Ältere Profile starten mit MSAA und ausgeschalteter Bildratenanzeige. Ohne MSAA wechselt die Vorgabe zu FXAA. |
 | `workshop` | [tuning.js](src/tuning.js) liest Guthaben, Kaufmerkmale und je Auto `owned`, `setups` und `active`. `installBuild()` übernimmt das aktive Setup. |
 | `times` und `tunedTimes` | Zeitfahrrekorde in Sekunden nach Strecke und Fahrzeug, getrennt für Serie und Tuning. Alte Küstenfelder wie `hillsBest` und `records` bleiben lesbar. Ein Zeitfahren nutzt `trial`. Bei einer Probefahrt verhindert zusätzlich `race.test` Rekorde und Prämien. |
 | `licenses` | [licenses.js](src/licenses.js) bewertet ein geliehenes Serienauto und speichert Bestzeiten in ganzen Millisekunden. [trainingTrack.js](src/trainingTrack.js) stellt die Hütchen auf. `assess()` prüft Fahrzeugmitte, Tore, Strecke und Haltezone unabhängig vom dargestellten Kegel. |

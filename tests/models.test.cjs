@@ -239,9 +239,17 @@ test('Red Canyon · Fahrbahnbreite, Lap-UVs, Felstore, Boxenschild und Panoramen
   const {execFileSync}=require('node:child_process')
   const route=JSON.parse(execFileSync(process.execPath,['tools/route.cjs','canyon']))
   const world=await load('RedCanyon','RedCanyon')
-  for(const name of ['Sunrise_Arch','Needle_Arch','Double_Rim','Gas_court','Motel_court','Canyon_Kerbs']){
+  for(const name of ['Sunrise_Arch','Needle_Arch','Double_Rim','Timing_gantry','Red_Canyon','Chevrons','Canyon_Kerbs']){
     assert.ok(geometry(world,name).attributes.color)
   }
+  for(const kind of ['Gas','Motel']){
+    for(const part of ['court','sign']){
+      const models=world.children.filter(o=>o.name.startsWith(kind+'_'+part))
+      assert.equal(models.length,2,kind+' '+part)
+      for(const model of models)assert.ok(model.geometry.attributes.color)
+    }
+  }
+  for(let i=0;i<route.N;i+=100)geometry(world,'Rail_'+String(i).padStart(4,'0'))
   geometry(await load('Garage','Garage'),'Canyon_sign_Ink')
   const {position,uv}=geometry(world,'Canyon_Asphalt').attributes
   const samples=new Set()
@@ -257,7 +265,7 @@ test('Red Canyon · Fahrbahnbreite, Lap-UVs, Felstore, Boxenschild und Panoramen
   assert.equal(fs.statSync('assets/canyon-probes.bin').size,192*96*48*4)
 })
 
-test('Red Canyon · Felsen sind geschlossen, nach außen orientiert und im Gelände verankert',async()=>{
+test('Red Canyon · geschlossene Felsen, korrekte Flächenrichtung und Bodenkontakt der Fundamente',async()=>{
   const {Vector3,Ray,Triangle}=await import('three')
   const world=await load('RedCanyon','RedCanyon')
   world.updateMatrixWorld(true)
@@ -288,6 +296,22 @@ test('Red Canyon · Felsen sind geschlossen, nach außen orientiert und im Gelä
   const rocks={Mesa:0,Scree:0}
   world.traverse(mesh=>{
     if(!mesh.isMesh)return
+    // At the motels and fuel stations the terrain can dip between corners.
+    if(/^(Motel|Gas)_court/.test(mesh.name)){
+      mesh.geometry.computeBoundingBox()
+      const floor=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld).min.y
+      let found=false
+      triangles(mesh,(a,b,c)=>{
+        if([a,b,c].some(p=>p.y!==floor))return
+        found=true
+        for(const [p,q] of [[a,b],[b,c],[c,a]]){
+          const steps=Math.ceil(p.distanceTo(q)*2)
+          for(let i=0;i<steps;i++)assert.ok(buried(p.clone().lerp(q,i/steps)),mesh.name+' · Lücke unter der Bodenplatte')
+        }
+      })
+      assert.ok(found,mesh.name+' · fehlende Bodenplatte')
+      return
+    }
     const kind=['Mesa','Scree'].find(name=>mesh.name.startsWith(name))
     if(!kind&&mesh.material.name!=='Sandstone')return
     // The GLB splits vertices at colour and shading seams. Match by position.

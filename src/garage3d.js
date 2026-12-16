@@ -1,3 +1,4 @@
+import {renderMain} from './graphics'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {renderer} from './scene'
@@ -174,5 +175,5 @@ export function renderGarage(id,colour,angle,height,zoom,free,preview=null,route
  renderer.setRenderTarget(null)
  floor.visible=true
  aim(1)
- renderer.render(hall,eye)
+ renderMain(hall,eye,{studio:true})
 }

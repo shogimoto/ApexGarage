@@ -1,3 +1,4 @@
+import {coverage} from './graphics'
 import {asset} from './models'
 import * as T from 'three'
 
@@ -56,7 +57,8 @@ export function spruceModels(){
     position.setXYZ(i,x*height,position.getY(i)*height*1.14-1.42,z*height)
    }
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide,map:needles(791+templates.size*41),
-     color:[0xd2eeee,0xc0dfef,0xeaf0be,0xd1e4dc][templates.size%4],alphaTest:.39,alphaToCoverage:true})
+     color:[0xd2eeee,0xc0dfef,0xeaf0be,0xd1e4dc][templates.size%4],alphaTest:.39})
+   coverage(mat)
    mat.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n if(!gl_FrontFacing)normal=-normal;')
    }

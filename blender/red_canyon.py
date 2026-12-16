@@ -127,6 +127,8 @@ def forecourt(s,side,kind):
     def box(col,u,d,h,w,t,length):
         b.post(col,s+u,d*side,h,w,t,length)
     box('86706a',0,33,-.28,43,.62,64)
+    # The first four corners are the underside of the concrete slab.
+    b.v[:4]=foundation(b.v[:4])
     box('bd9981',0,33,.036,42,.06,63)
     gas=kind=='Gas'
     c=coral if gas else '118285'
@@ -167,7 +169,6 @@ def forecourt(s,side,kind):
     ink.add([point(u,d+v*side,h) for v,h in [(2.4,4.18),(4.36,5.32),(2.4,6.46)]],[(0,1,2)],coral)
     b.done('03 | Highway',kind+' court','Enamel')
     ink.done('03 | Highway',kind+' sign','Neon')
-for site in sites:forecourt(*site)
 
 # Closely spaced boundary rows hold the shoulder below the asphalt. In the
 # hinterland, blend neighbouring heights instead of stepping at the watershed.
@@ -205,6 +206,19 @@ def terrain():
     colors=[rgb('ce895e' if f<-.5 else 'de9d6d' if f<.9 else 'e6ad76') for f in wash]
     return LinearNDInterpolator(tri,h),tri,np.column_stack((x,h,z)),np.array(colors)
 ground,basin,sand,sand_color=terrain()
+triangles=sand[basin.simplices]
+lo,hi=triangles.min(axis=1),triangles.max(axis=1)
+def foundation(ring):
+    # Include every terrain triangle that could cross the footprint, even
+    # when its lowest point lies between two corners of the base.
+    x0,y0,z0=np.min(ring,axis=0)
+    x1,_,z1=np.max(ring,axis=0)
+    overlap=(hi[:,0]>=x0)&(lo[:,0]<=x1)&(hi[:,2]>=z0)&(lo[:,2]<=z1)
+    floor=min(y0,lo[overlap,1].min()-1)
+    return [(x,floor,z) for x,_,z in ring]
+
+for site in sites:forecourt(*site)
+
 # Soft contact shading outside the moving shadow map. Project the talus
 # footprint onto the actual triangulation before writing vertex colours.
 exposure=np.ones(len(sand))
@@ -250,17 +264,6 @@ arch(2770,56,52,16,'Double Rim')
 
 # Layered, wind-eroded buttes. Broad talus slopes support a near-vertical
 # fluted tower, a recessed softer bed and a broken cap of resistant rock.
-triangles=sand[basin.simplices]
-lo,hi=triangles.min(axis=1),triangles.max(axis=1)
-def foundation(ring):
-    # Include every terrain triangle that could cross the footprint, even
-    # when its lowest point lies between two corners of the rock.
-    x0,y0,z0=np.min(ring,axis=0)
-    x1,_,z1=np.max(ring,axis=0)
-    overlap=(hi[:,0]>=x0)&(lo[:,0]<=x1)&(hi[:,2]>=z0)&(lo[:,2]<=z1)
-    floor=min(y0,lo[overlap,1].min()-1)
-    return [(x,floor,z) for x,_,z in ring]
-
 rock=Batch()
 def butte(x,z,rx,rz,h,y,detail=18):
     global rock

@@ -1,3 +1,5 @@
+import {graphics,setAA,samples} from './graphics'
+import {readGraphics,frameRate} from './display'
 import {home,finishes,colourOf} from './home'
 import {school} from './school'
 import {driverCamera} from './roadster'
@@ -48,9 +50,10 @@ let paused=false,cam=0,look=false,orbit=0,follow=0,lagPitch=0,changed=true,start
 let keys=new Set(),gamepad=null,buttons=[],padStatus='',lastRumble=0,disabled=false
 const input={lt:0,rt:0,stick:0,analog:false,hand:0}
 let laps=3,level=1,lighting=0,mirror=true,previousBest=0
-function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,tunedTimes,licenses,career,workshop,course:homeCourse||(previewRoute?initial:stripOrigin||course.id),paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}));return true}catch{return false}}
+function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,tunedTimes,licenses,career,workshop,course:homeCourse||(previewRoute?initial:stripOrigin||course.id),paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror,graphics}));return true}catch{return false}}
 try{
  let rec=JSON.parse(localStorage.getItem('apex-costa-sol-v1'))
+ Object.assign(graphics,readGraphics(rec?.graphics,samples))
  workshop=readWorkshop(rec?.workshop)
  licenses=readLicenses(rec?.licenses)
  career=readCareer(rec?.career,workshop,licenses)
@@ -88,6 +91,31 @@ prepare(false,laps,level)
 $('aiChoice').value=String(level);$('lapChoice').value=String(laps)
 $('mirror').checked=mirror
 $('mirror').onchange=()=>{mirror=$('mirror').checked;changed=true;save()}
+const antiAlias=$('antiAlias'),showFps=$('showFps'),measure=frameRate()
+const aaLabel={
+ off:'Zeigt die Bildkanten ungeglättet. Spart Grafikleistung.',
+ fxaa:'Glättet das fertige Bild. Feine Details wirken etwas weicher.',
+ msaa:'Glättet die Kanten der 3D-Modelle. Benötigt mehr Grafikleistung.'
+}
+const multi=antiAlias.querySelector('[value="msaa"]')
+if(samples<2)multi.remove()
+else multi.textContent='MSAA '+samples+'×'
+function resetFPS(){
+ measure(null)
+ $('fps').hidden=!graphics.fps
+ $('fpsValue').textContent='–'
+}
+function applyAA(){
+ setAA(antiAlias.value)
+ $('aaHint').textContent=aaLabel[graphics.aa]
+ resetFPS()
+ changed=true
+}
+antiAlias.value=graphics.aa
+showFps.checked=graphics.fps
+applyAA()
+antiAlias.onchange=()=>{applyAA();save()}
+showFps.onchange=()=>{graphics.fps=showFps.checked;resetFPS();save()}
 const lightChoice=$('lighting')
 lightChoice.value=String(lighting)
 lightChoice.onchange=()=>{lighting=Number(lightChoice.value);changed=true;save()}
@@ -294,6 +322,7 @@ function pause(on,title='PAUSE'){
  changed=true
  $('hud').inert=on; $('home').inert=on
  paused=on;$('overlay').hidden=!on;$('dialogtitle').textContent=title
+ resetFPS()
  keys.clear();prevTS=0;accum=0;audioFrame(paused||home.open,listener())
  if(on){
   const el=$(title==='RENNOPTIONEN'?'lapChoice':'continue')
@@ -483,7 +512,7 @@ addEventListener('blur',blur)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)blur()})
 function menuInput(edge){
  const controls=['continue','toHome','lapChoice','aiChoice','otherMode','restart','shopPause',
-  'lighting','mirror','dead','sensitivity','volume','tractionMode','assist','rumble'].map($).filter(el=>!el.closest('[hidden]'))
+  'lighting','mirror','antiAlias','showFps','dead','sensitivity','volume','tractionMode','assist','rumble'].map($).filter(el=>!el.closest('[hidden]'))
  const active=controls.indexOf(document.activeElement)
  if(edge(1)){pause(false);return}
  if(edge(12)||edge(13)){
@@ -503,7 +532,7 @@ function menuInput(edge){
    el.value=Number(el.value)+dir*Number(el.step);el.oninput()
   }else el.click()
  }else if(edge(0)){
-  if(el.tagName==='SELECT')$(el===lightChoice||el.id==='tractionMode'?'continue':'restart').focus()
+  if(el.tagName==='SELECT')$(el.closest('#setupFields')?'restart':'continue').focus()
   else if(el.type==='range')controls[wrap(active+1,controls.length)].focus()
   else el.click()
  }
@@ -722,7 +751,13 @@ function frame(now){
  rumble(now)
  }
  if(changed||started&&!paused){
- if(changed||race.phase!=='count'||race.signal!==lastSignal)draw(paused?0:dt)
+ if(changed||race.phase!=='count'||race.signal!==lastSignal){
+  draw(paused?0:dt)
+  if(graphics.fps&&started&&!paused&&race.phase!=='count'){
+   const fps=measure(now)
+   if(fps!==null)$('fpsValue').textContent=fps===0?'<1':String(fps)
+  }
+ }
  lastSignal=race.signal;hud(camera,best)
  if(run)school.hud(run,started)
  changed=false

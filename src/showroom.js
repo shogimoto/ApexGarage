@@ -1,4 +1,5 @@
 import {loadModel} from './models'
+import {renderMain} from './graphics'
 import * as T from 'three'
 import {renderer} from './scene'
 import {vehicles} from './physics'
@@ -259,7 +260,7 @@ export function displayCar(id,angle){
  eye.fov=Math.atan(size.y/(16*scale))*360/Math.PI
  eye.aspect=ratio;eye.updateProjectionMatrix()
  eye.projectionMatrix.elements[8]=1-2*x;eye.projectionMatrix.elements[9]=2*y-1
- renderer.render(stage,eye)
+ renderMain(stage,eye,{studio:true})
 }
 let thumbnailsDone=false
 export function thumbnails(){

@@ -1,6 +1,7 @@
+import {renderMain} from './graphics'
 import * as T from 'three'
 import {course,at} from './physics'
-import {scene,renderer,moveSky,light} from './scene'
+import {scene,moveSky,light} from './scene'
 import {paintCity} from './tokyo'
 import {selectWorld,gridVisible,garage} from './coupe'
 
@@ -40,7 +41,7 @@ export function previewCourse(route,index){
   eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
   light({...p,s,yaw:p.a,steer:0,brake:0},{time:0,laps:1},route.id==='canyon'&&index===0?3:0,2211840)
   if(route.id==='tokyo')paintCity(eye,s,2211840)
-  else {moveSky(eye);renderer.render(scene,eye)}
+  else {moveSky(eye);renderMain(scene,eye)}
  }finally{
   Object.values(garage).forEach((g,i)=>g.root.visible=visibility[i])
   selectWorld(saved)

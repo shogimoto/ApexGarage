@@ -28,14 +28,14 @@ function breeze(shader){
   vGrove=vec3(leaf,tone,blade);
  `)
 }
-export function growTrees(image,coverage){
+export function growTrees(image){
  const atlas=new T.Texture(image)
  atlas.flipY=false
  atlas.colorSpace=T.SRGBColorSpace
  atlas.anisotropy=4
  atlas.needsUpdate=true
  const props={map:atlas,alphaTest:.395,side:T.DoubleSide}
- const material=trackFinish(new T.MeshLambertMaterial({...props,vertexColors:true,alphaToCoverage:coverage}))
+ const material=trackFinish(new T.MeshLambertMaterial({...props,vertexColors:true}))
  material.shadowSide=T.DoubleSide
  const lit=material.onBeforeCompile
  material.customProgramCacheKey=()=>'mediterranean-grove'
