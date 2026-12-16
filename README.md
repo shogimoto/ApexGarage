@@ -4,6 +4,42 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## Scuderia Veloce · V10 auf Costa Sol
+
+[**Kostenlose Probefahrt auf Costa Sol öffnen**](https://shogimoto.github.io/ApexGarage/?probe=veloce&strecke=costa) · [V10 anhören · MP3](https://raw.githubusercontent.com/shogimoto/ApexGarage/main/docs/audio/Veloce-V10.mp3) · [Blender-Modell herunterladen](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/blender/Scuderia-Veloce.blend)
+
+![Der gelbe Scuderia Veloce vor der Tribüne von Costa Sol](docs/screenshots/Veloce-CostaSol.jpg)
+
+Der italienische Mittelmotor-Sportwagen wiegt **1.280 kg**. Seine Carbon-Karosserie trägt ein sichtbares Gewebemuster auf dem Dach. 42 % des Gewichts ruhen auf der Vorderachse und 58 % auf der angetriebenen Hinterachse. Der **5,2-Liter-V10-Saugmotor** liefert **633 PS** und **540 Nm**. Bis zum Begrenzer bei 9.200 U/min berechnet die [Motorsimulation](src/motor.js) die zehn Zylinder einzeln. Alle 72° Kurbelwinkel zündet abwechselnd eine der beiden Bänke. Je fünf Krümmer münden in einen Sammler. Die Ansauggeräusche kommen aus dem Motorraum hinter den Sitzen.
+
+Das Siebengang-Doppelkupplungsgetriebe schaltet in **55 ms** hoch und in **70 ms** zurück. Beim Händler kostet der Wagen **148.000 Cr.** Beide Probefahrten sind kostenlos.
+
+| Beim Händler | Xbox | Tastatur |
+| --- | --- | --- |
+| Freie Runden auf der gewählten Strecke | X | T |
+| Vmax-Test auf der Küstenbrücke von Costa Sol | Y | V |
+| Vom Test zurück zum Händler | B | H |
+
+### Aktive Aerodynamik ausprobieren
+
+Gib auf der Messgeraden mit **RT** oder **W** Vollgas. Oberhalb des Drehzahlmessers stehen der Betriebszustand und der Winkel des Heckflügels. Bei hohem Tempo legt sich das Profil flach. Bremse mit **LT** oder **S** aus über 200 km/h. Der Flügel fährt um knapp 20 cm aus und stellt sich als Luftbremse auf **59°**. In schnellen Kurven erhöhen die Frontklappen und der Heckflügel den Abtrieb. [Die Fahrphysik](src/aero.js) berechnet die Kräfte aus Staudruck und aktueller Stellung der Flächen.
+
+![Messfahrt im siebten Gang bei 338,6 km/h](docs/screenshots/Veloce-Vmax.jpg)
+
+| Messung im Spiel mit Serienabstimmung | Ergebnis |
+| --- | ---: |
+| 0–100 km/h | 3,06 s |
+| 0–200 km/h | 7,88 s |
+| 0–300 km/h | 21,97 s |
+| 0–320 km/h | 31,65 s |
+| Höchstgeschwindigkeit auf ebener Strecke | **338,6 km/h** |
+
+Die Messung beginnt mit dem ersten Gasstoß aus dem Stand. **X** oder **R** startet den Versuch neu. Die Brücke zählt keine Runden, vergibt keine Prämien und ändert deine gewählte Rennstrecke nicht.
+
+In der Werkstatt kannst du **30 Teile** über drei Setups vergleichen. Die Renn-Doppelkupplung verkürzt das Hochschalten auf 35 ms. Das Carbon-Paket spart 36 kg. Der breitere Corsa-Flügel wiegt zusätzlich 3 kg und behält die aktive Verstellung bei.
+
+[Händler](docs/screenshots/Veloce-Haendler.jpg) · [Heckansicht](docs/screenshots/Veloce-Heck.jpg) · [Luftbremse](docs/screenshots/Veloce-Luftbremse.jpg) · [Werkstatt](docs/screenshots/Veloce-Werkstatt.jpg) · [Bei Nacht in Neo Tokyo](docs/screenshots/Veloce-NeoTokyo.jpg)
+
 ## Akari RX-8R · Driften in Neo Tokyo
 
 [**Kostenlose Probefahrt öffnen**](https://shogimoto.github.io/ApexGarage/?probe=akari&strecke=tokyo) · [Wankelmotor anhören · MP3](https://raw.githubusercontent.com/shogimoto/ApexGarage/main/docs/audio/Akari-RX-8R.mp3) · [Blender-Modell herunterladen](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/blender/Akari-RX-8R.blend)
@@ -158,7 +194,7 @@ Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.00
 
 ## Modelle in Blender öffnen
 
-[**Alle 17 Blender-Szenen herunterladen · ZIP (32,92 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
+[**Alle 19 Blender-Szenen herunterladen · ZIP (34,01 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -167,7 +203,8 @@ Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer
 | Blender-Datei | Inhalt |
 | --- | --- |
 | [Showroom.blend](blender/Showroom.blend) | Händlerstudio mit Drehteller, Lichtfeldern, Wandlamellen und Apex-Logo |
-| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend), [Falken-S92.blend](blender/Falken-S92.blend), [Briston-Seven.blend](blender/Briston-Seven.blend), [Akari-RX-8R.blend](blender/Akari-RX-8R.blend) | Die sechs spielbaren Autos mit separaten Radgruppen und Karosserien |
+| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend), [Falken-S92.blend](blender/Falken-S92.blend), [Briston-Seven.blend](blender/Briston-Seven.blend), [Akari-RX-8R.blend](blender/Akari-RX-8R.blend), [Scuderia-Veloce.blend](blender/Scuderia-Veloce.blend) | Die sieben spielbaren Autos mit separaten Radgruppen und Karosserien |
+| [CostaSol-Vmax.blend](blender/CostaSol-Vmax.blend) | Küstenbrücke mit Fahrbahn, Schrägseilen, Messportal und Leuchtturminsel |
 | [Anbauteile.blend](blender/Anbauteile.blend) | Modellspezifische Frontsplitter, Heckflügel, Diffusoren und Endrohre sowie gemeinsame Schmiedefelgen, Keramikbremsen und drei Reifensätze |
 | [Tuning.blend](blender/Tuning.blend), [Kairo-Teile.blend](blender/Kairo-Teile.blend) und [Akari-Teile.blend](blender/Akari-Teile.blend) | Einzelmodelle für die Werkstatt mit je fünf zusätzlichen Teilen für Kairo und Akari |
 | [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
@@ -325,7 +362,7 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (23,55 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (24,18 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -345,6 +382,7 @@ Für eine freie Probefahrt öffnest du den **Händler** in der Garage oder in de
 | Falken S92 | 4,0 l V8 | 425 PS | 396 Nm | 1.490 kg |
 | Briston Seven | 2,0 l R4 | 221 PS | 202 Nm | 565 kg |
 | Akari RX-8R | 1,3 l Zweischeiben-Wankel | 290 PS | 222 Nm | 1.090 kg |
+| Scuderia Veloce | 5,2 l V10 | 633 PS | 540 Nm | 1.280 kg |
 
 ![Kostenlose Probefahrt mit dem Kairo auf Costa Sol](docs/screenshots/Kairo-Probefahrt.jpg)
 
@@ -359,6 +397,7 @@ In der Startaufstellung kommst du mit **B** oder **Esc** zurück in die Garage. 
 | Modell wechseln | ← / → | Steuerkreuz links / rechts |
 | Modell drehen | Ziehen oder A / D | Rechter Stick |
 | Testfahrt starten | T | X |
+| Vmax-Test beim Händler mit dem Veloce starten | V | Y |
 | Zurück zum Händler | H | B |
 | Fahrzeug auswählen oder Kauf bestätigen | Eingabe | A |
 | Beschleunigen | W / ↑ | RT |
@@ -384,7 +423,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle vier Strecken, die Menüeingaben, alle sechs Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle vier Strecken, die Menüeingaben, alle sieben Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, die Pokalwertung, die Wiederaufnahme einer Serie, Preisautos und Sternboni.
 - [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
@@ -402,10 +441,10 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src/tuning.js](src/tuning.js) und [src/buildCar.js](src/buildCar.js) | Teilekatalog, Käufe, Setups, Prämien und Berechnung der Fahrzeugdaten |
 | [src/career.js](src/career.js) und [src/careerMenu.js](src/careerMenu.js) | Rennkalender, Zulassung, Meisterschaften, Sterne und Preisautos |
 | [src/licenses.js](src/licenses.js), [src/school.js](src/school.js) und [src/trainingTrack.js](src/trainingTrack.js) | Prüfungen, Bewertung, Fahrschule und temporäre 3D-Markierungen |
-| [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für R4, V6, V8, R6 Biturbo und Zweischeiben-Wankel |
+| [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für R4, V6, V8, V10, R6 Biturbo und Zweischeiben-Wankel |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Alle 17 Szenen und die Python-Skripte für Blender |
+| [blender](blender/) | Alle 19 Szenen und die Python-Skripte für Blender |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
@@ -427,7 +466,23 @@ npm run build
 
 [fitments.py](blender/fitments.py) übernimmt den Velora aus Costa Sol, trennt seinen Serienflügel ab und erzeugt `Velora.glb` und `Fitments.glb`. [trackside.py](blender/trackside.py) liest die Fahrer aus [race.js](src/race.js) und verwendet den separaten Velora für die Aufstellung. Der Export `Trackside.glb` enthält nur die benötigten Vorlagen und Kennzeichen. [showroom.py](blender/showroom.py) erzeugt `Showroom.glb`.
 
-Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen sechs Fahrzeugen.
+Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen sieben Fahrzeugen.
+
+### Scuderia Veloce in Blender bearbeiten
+
+[Scuderia-Veloce.blend](blender/Scuderia-Veloce.blend) enthält das Modell für [Veloce.glb](assets/models/Veloce.glb). Bewahre beim Export die Knoten `WingPivot`, `WingRams` und `FrontFlaps` sowie die benutzerdefinierte Eigenschaft `restHeight` des Flügeldrehpunkts. Beim Einbau des Corsa-Flügels übernimmt dieser Drehpunkt das neue Profil.
+
+[CostaSol-Vmax.blend](blender/CostaSol-Vmax.blend) enthält einen 384 Meter langen Brückenabschnitt. [speedway.js](src/speedway.js) wiederholt das Modul während der Fahrt. Für die Reflexionen prüft das Blender-Skript die Fahrbahn und berechnet 96 Panoramen in Abständen von vier Metern. Die Befehle erzeugen die Modelle und Bilder neu. Sichere manuelle Änderungen vorher.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/veloce.py
+blender -b --factory-startup --python-exit-code 1 -P blender/fitments.py -- --kits-only
+blender -b --factory-startup --python-exit-code 1 -P blender/strada.py
+blender -b blender/CostaSol-Vmax.blend --python-exit-code 1 -P blender/nero_probes.py
+python3 tools/pack_blender.py
+npm test
+npm run build
+```
 
 ### Akari RX-8R in Blender bearbeiten
 
@@ -503,7 +558,7 @@ blender -b blender/SilverValley.blend --python-exit-code 1 -P blender/nero_probe
 npm run build
 ```
 
-Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 17 Szenen.
+Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 19 Szenen.
 
 ### Neo Tokyo in Blender bearbeiten
 

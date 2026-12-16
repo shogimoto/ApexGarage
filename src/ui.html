@@ -30,6 +30,11 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:
 #buttons #connect{font-size:15px;padding:0 17px}
 #connect svg{width:26px;height:26px}
 .connected{color:#b4ff95}
+#sprintBox{position:absolute;bottom:var(--edgeY);left:var(--edge);background:#091222d9;padding:.72em 1em;color:white;border-left:.18em solid var(--accent);font:italic 600 clamp(13px,min(1.48vw,2.61vh),24px)/1.44 barlow-condensed;font-variant-numeric:tabular-nums}
+#sprintBox b{color:var(--accent);letter-spacing:.08em;font-size:.81em}
+#sprintBox div{display:flex;gap:1.55em;justify-content:space-between}
+#sprintBox span{color:#c7e5ff}
+@media(max-width:590px){#sprintBox{bottom:62px}}
 #mapblock{position:absolute;left:var(--edge);bottom:var(--edgeY);text-align:left}
 #map{display:block;width:clamp(170px,18vw,345px);margin:0 0 12px -8px;filter:drop-shadow(0 2px 3px #0f141da8)}
 #location{display:flex;gap:9px;align-items:center;font:italic 700 clamp(19px,1.7vw,32px)/1 barlow-condensed;letter-spacing:.06em}
@@ -225,7 +230,7 @@ output{text-align:right;font:700 16px barlow-condensed}
 #category i:first-child{opacity:.42}
 #category i:nth-child(2){opacity:.7}
 #category i:last-of-type{margin-right:.64em}
-#carNumber{border-left:1px solid #e8f4ff66;padding-left:1em;margin-left:.93em;color:#c4d2e3;letter-spacing:.095em}
+#carNumber{white-space:nowrap;border-left:1px solid #e8f4ff66;padding-left:1em;margin-left:.93em;color:#c4d2e3;letter-spacing:.095em}
 #carInfo h2{margin:2.5vh 0 2.4vh -.04em;font:italic 800 min(7.5vw,12vh)/.87 barlow-condensed;text-transform:uppercase;letter-spacing:-.02em}
 #variant{display:block;color:var(--accent);font-size:.77em;letter-spacing:-.01em;margin-top:.06em}
 #engineSpec{font:600 clamp(13px,1.22vw,23px) barlow;display:flex;gap:.62em;align-items:center;white-space:nowrap}
@@ -298,7 +303,7 @@ output{text-align:right;font:700 16px barlow-condensed}
 }
 @media(max-width:690px){#setup{padding:0 9px}#showDealer{font-size:15px}#showDealer kbd{display:none}#start{font-size:15px;padding:0 .7em}#driveBar{top:calc(var(--edgeY) + 46px);padding:6px 9px;gap:5px}}
 @media(max-width:510px){#driveBar kbd,#start kbd{display:none}#driveBar{font-size:13px}#setup{padding:0 7px}}
-@media(max-width:740px) and (min-aspect-ratio:94/100){#dealer #dealerActions button kbd,.choice canvas{display:none}#dealer nav .choice{justify-content:center;padding:0;min-width:13vw}#figures small{font-size:10px}#engineSpec{font-size:11px;gap:4px}}
+@media(max-width:740px) and (min-aspect-ratio:94/100){#dealer #dealerActions button kbd{display:none}#dealer nav .choice{justify-content:center;padding:0;min-width:13vw}#figures small{font-size:10px}#engineSpec{font-size:11px;gap:4px}}
 
 /*GARAGECSS*/
 /*TUNECSS*/
@@ -307,8 +312,7 @@ output{text-align:right;font:700 16px barlow-condensed}
 /*CAREERCOVERS*/
 #workshop .thumb.rotor{background-image:url("data:image/webp;base64,/*ROTORPARTS*/");background-size:500% 100%}
 #workshop .thumb.r6{background-image:url("data:image/webp;base64,/*KAIPARTS*/");background-size:500% 100%}
-#dealer nav .choice{min-width:0;width:8.84vw;gap:.1vw;padding:0 .18vw;font-size:clamp(10px,1.04vw,22px)}
-#dealer nav .choice canvas{width:4.71vw}
+#dealer nav .choice{min-width:0}
 #dealer #dealerActions button{padding:0 1.15vw;gap:.55em;font-size:min(1.59vw,3.8vh)}
 #dealer #selectCar:disabled{background:#324355;color:#e3eefa;cursor:default}
 #offer{display:flex;align-items:center;gap:1em;font:italic 700 min(1.38vw,2.52vh) barlow-condensed;text-transform:uppercase;letter-spacing:.045em;color:#d4e4f7;margin-top:2.4vh}
@@ -323,31 +327,43 @@ output{text-align:right;font:700 16px barlow-condensed}
 #purchase button:focus{outline:2px solid white;outline-offset:3px}
 #purchase #confirmDeal{background:var(--accent);color:#09162a}
 @media(min-aspect-ratio:94/100) and (max-width:970px){
- #dealer nav .choice{width:8.7vw}
- #dealer nav .choice canvas{width:4.1vw}
  #dealer #dealerActions button{font-size:1.8vw}
 }
 @media(max-aspect-ratio:94/100){
- #dealer nav{gap:1vw}
- #dealer nav .choice{flex-direction:column;gap:0;line-height:1;height:10vh;font-size:min(2.85vw,2.1vh)}
+ #dealer nav{gap:.63vw}
+ #dealer nav .choice{flex-direction:column;gap:0;line-height:1;height:10vh;font-size:min(2.42vw,1.91vh)}
  #dealer nav .choice canvas{width:min(100%,11vh)}
  #dealer nav .choice b{display:block;font-size:1em}
  #dealer #dealerActions button{font-size:clamp(14px,3.5vw,24px)}
  #offer{margin-top:1.35vh;justify-content:center;font-size:min(3.55vw,2vh)}
 }
 @media(min-aspect-ratio:94/100) and (max-width:740px){
- #dealer nav .choice{width:8.85vw;padding:0;justify-content:center}
- #dealer #dealerActions button{font-size:min(2.42vw,4.1vh)}
+ #category{font-size:min(1.75vw,3vh);letter-spacing:.09em}
+ #dealer #dealerActions button{font-size:min(2.18vw,4.1vh)}
 }
 @media(min-aspect-ratio:94/100){
  #dealer nav{gap:.43vw}
  #dealer nav .choice span{white-space:nowrap;letter-spacing:0}
  #dealer nav .choice i{top:.14em;right:.28em}
 }
+#dealer #vmaxTest{position:absolute;z-index:2;right:var(--gutter);bottom:19%;gap:.72em;border:1px solid #ffffff59;background:#0a1422e6;font:italic 700 clamp(14px,1.4vw,25px) barlow-condensed;text-transform:uppercase;padding:.57em .82em}
+#vmaxTest kbd{color:var(--accent);margin:0;font:700 .95em barlow-condensed}
+#dealer #vmaxTest:hover{border-color:var(--accent)}
+@media(min-aspect-ratio:94/100){
+ #dealer nav .choice{width:7.54vw;gap:.12vh;flex-direction:column;justify-content:center;text-align:center;padding:0 .12vw;font-size:min(1.05vw,1.94vh)}
+ #dealer nav .choice canvas{width:min(6.6vw,13.2vh)}
+ #dealer nav .choice b{display:inline;font-size:1em}
+ #dealer nav .choice span{line-height:1}
+}
 @media(min-aspect-ratio:94/100) and (max-width:970px){
- #dealer nav .choice{flex-direction:column;justify-content:center;text-align:center;gap:0}
- #dealer nav .choice canvas{width:5.65vw}
- #dealer nav .choice b{font-size:1.04em}
+ #dealer nav .choice{font-size:min(1.31vw,2.4vh)}
+ #dealer nav .choice canvas{width:min(5.8vw,10vh)}
+ #dealer nav .choice b{display:block}
+ #dealer #vmaxTest{bottom:20%}
+}
+@media(max-aspect-ratio:94/100){
+ #dealer #vmaxTest{bottom:34.5%;right:auto;left:var(--gutter);font-size:min(3.2vw,2.05vh)}
+ #spin>span{display:none}
 }
 #workshop .thumb{background-image:url("data:image/webp;base64,/*TUNEATLAS*/")}
 </style></head>
@@ -425,6 +441,11 @@ output{text-align:right;font:700 16px barlow-condensed}
  <button id="audio" aria-label="Ton einschalten" title="Ton (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path id="wave" d="M17 10l5 5m0-5-5 5"/></svg></button>
  <button id="pause" aria-label="Pause und Einstellungen" title="Pause (Esc)"><svg viewBox="0 0 24 24" style="stroke-width:3.7"><path d="M8 5v14m8-14v14"/></svg></button>
  </div>
+ <section id="sprintBox" aria-label="Beschleunigung aus dem Stand" hidden>
+  <b>COSTA SOL · SPRINT</b>
+  <div>0 – 100 <span>–</span></div><div>0 – 200 <span>–</span></div>
+  <div>0 – 300 <span>–</span></div><div>0 – 320 <span>–</span></div>
+ </section>
  <section id="mapblock">
  <canvas id="map" width="600" height="396"></canvas>
  <div id="profile" aria-label="Höhenprofil der Strecke">
@@ -458,7 +479,7 @@ output{text-align:right;font:700 16px barlow-condensed}
  <section id="carInfo" aria-live="polite">
   <div id="category"><i></i><i></i><i></i> <span id="dealerClass">Sportcoupé</span> <span id="carNumber"></span></div>
   <h2><span id="marque"></span> <em id="variant"></em></h2>
-  <div id="engineSpec"><span id="litres"></span> <i></i> <span id="layout"></span> <i></i> 6 Gänge</div>
+  <div id="engineSpec"><span id="litres"></span> <i></i> <span id="layout"></span> <i></i> <span id="transmission">6 Gänge</span></div>
   <div id="figures">
    <div><small>Leistung</small><span id="power"></span><b> PS</b></div>
    <div><small>Drehmoment</small><span id="torque"></span><b> Nm</b></div>
@@ -467,6 +488,7 @@ output{text-align:right;font:700 16px barlow-condensed}
   <p id="description"></p>
   <div id="offer" hidden></div>
  </section>
+ <button id="vmaxTest" hidden>Vmax-Test <kbd id="vmaxKey">V</kbd></button>
  <div id="spin" aria-label="Fahrzeugansicht drehen">
   <span><svg viewBox="0 0 30 22"><path d="M10 5C-3 6-2 16 15 16s18-10 5-11M11 12l5 4-5 4"/></svg><span id="spinHelp">Ziehen zum Drehen</span></span>
  </div>
@@ -479,6 +501,7 @@ output{text-align:right;font:700 16px barlow-condensed}
    <button class="choice" data-car="falken"><canvas width="320" height="144"></canvas><span>Falken <b>S92</b></span><i>✓</i></button>
    <button class="choice" data-car="briston"><canvas width="320" height="144"></canvas><span>Briston <b>Seven</b></span><i>✓</i></button>
    <button class="choice" data-car="akari"><canvas width="320" height="144"></canvas><span>Akari <b>RX-8R</b></span><i>✓</i></button>
+   <button class="choice" data-car="veloce"><canvas width="320" height="144"></canvas><span>Scuderia <b>Veloce</b></span><i>✓</i></button>
    <button id="nextCar" aria-label="Nächstes Fahrzeug"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </nav>
   <div id="dealerActions">
@@ -552,6 +575,9 @@ output{text-align:right;font:700 16px barlow-condensed}
 <script type="application/octet-stream" id="velora">/*VELORA*/</script>
 <script type="application/octet-stream" id="briston">/*BRISTON*/</script>
 <script type="application/octet-stream" id="akari">/*AKARI*/</script>
+<script type="application/octet-stream" id="strada">/*STRADA*/</script>
+<script type="application/octet-stream" id="vmax-panoramas">/*VMAXPROBES*/</script>
+<script type="application/octet-stream" id="veloce">/*VELOCE*/</script>
 <script type="application/octet-stream" id="falken">/*FALKEN*/</script>
 <script type="application/octet-stream" id="kairo">/*KAIRO*/</script>
 <script type="application/octet-stream" id="orsini">/*ORSINI*/</script>

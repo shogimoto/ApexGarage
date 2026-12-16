@@ -37,12 +37,13 @@ def part(m,key,finish,bevel=0,hub=False):
     assets.append(o)
     return o
 
-# The five coupé bodies have distinct rear overhangs, attachment points and valances.
+# The six coupé bodies have distinct rear overhangs, attachment points and valances.
 for i,(car,front,back,z,span) in enumerate([('velora',2.30,2.25,.875,1.016),
         ('orsini',2.39,2.346,1.023,1.039),('kairo',2.38,2.31,.992,1.014),
-        ('falken',2.29,2.27,.974,1.035),('akari',2.22,2.155,.923,1.004)]):
+        ('falken',2.29,2.27,.974,1.035),('akari',2.22,2.155,.923,1.004),
+        ('veloce',2.49,2.023,.922,1.019)]):
     col=collection('0%d | %s'%(i+1,car.title()))
-    root=mount('Kit_'+car,col,((i-2.5)*3.16,0,0));assets.append(root)
+    root=mount('Kit_'+car,col,((i-3)*3.04,0,0));assets.append(root)
     m=Mesh();bars=Mesh();trim=Mesh()
     # Full depth shaped carbon lip with raised end fences and tension struts.
     a=seq(-1,1,44)
@@ -72,33 +73,47 @@ for i,(car,front,back,z,span) in enumerate([('velora',2.30,2.25,.875,1.016),
     part(m,'floor','Graphite');part(strip,'floor','Gunmetal')
     # Hollow airfoil, two machined hangers, side plates and anodised fasteners.
     m=Mesh();bracket=Mesh();edge=Mesh()
-    def wing(t,y,h):return (t*1.033,-back+.174+.095*t*t+y,1.343+.043*t**4+h)
-    m.grid([[wing(t,y,h) for y,h in [(-.17,.071),(-.171,.051),(-.101,.007),
-            (.021,-.021),(.15,-.012),(.177,.004),(.171,.016),(.06,.018),(-.07,.041)]] for t in a],True)
-    edge.grid([[wing(t,-.173,h)for h in (.056,.068)]for t in a])
-    for s in sides:
-        plate=[(-.236,.134),(-.231,-.053),(-.146,-.119),(.122,-.077),(.207,.006),(.172,.084)]
-        rows=[[wing(s*u,y,h) for y,h in plate] for u in [.991,1.007]]
-        m.grid(rows,True,False)
-        for row in rows:m.face(row)
-        for y in [-.114,.094]:
-            edge.tube(wing(s*1.006,y,.018),wing(s*1.012,y,.018),.012,10)
-        x=s*.511
-        bracket.box((x,-back+.259,z+.012),(.132,.285,.031))
-        for y0,y1 in [(.14,.258),(.349,.106)]:
-            bracket.beam((x,-back+y0,z+.014),(x,-back+y1,1.343),.046,.058)
-        bracket.box((x,-back+.176,1.32),(.086,.251,.029))
-        for d in [.158,.322]:edge.tube((x,-back+d,z+.026),(x,-back+d,z+.035),.016,6)
-    part(m,'wing','Carbon');part(edge,'wing','Champagne');part(bracket,'wing','Graphite')
+    if car=='veloce':
+        # The replacement blade moves on the factory actuators. Its local
+        # origin is the hinge, also used to attach the two meshes in game.
+        def profile(t,y,h):return (1.014*t,y+.052*t**4,h+.015*t*t)
+        m.grid([[profile(t,y,h)for y,h in [(-.185,.071),(-.187,.046),(-.06,.006),(.095,-.006),
+           (.139,.008),(.127,.038),(.034,.045),(-.073,.053)]]for t in a],True)
+        edge.grid([[profile(t,-.188,h) for h in (.05,.068)]for t in a])
+        for side in sides:
+            for x in [.986,1.002]:
+                m.face([profile(side*x,y,h)for y,h in [(-.209,.123),(-.208,-.021),(.106,-.025),(.156,.051)]])
+        for piece in [part(m,'wing','Carbon'),part(edge,'wing','Champagne')]:
+            piece.location=(0,-1.88,z)
+    else:
+        def wing(t,y,h):return (t*1.033,-back+.174+.095*t*t+y,1.343+.043*t**4+h)
+        m.grid([[wing(t,y,h) for y,h in [(-.17,.071),(-.171,.051),(-.101,.007),
+                (.021,-.021),(.15,-.012),(.177,.004),(.171,.016),(.06,.018),(-.07,.041)]] for t in a],True)
+        edge.grid([[wing(t,-.173,h)for h in (.056,.068)]for t in a])
+        for s in sides:
+            plate=[(-.236,.134),(-.231,-.053),(-.146,-.119),(.122,-.077),(.207,.006),(.172,.084)]
+            rows=[[wing(s*u,y,h) for y,h in plate] for u in [.991,1.007]]
+            m.grid(rows,True,False)
+            for row in rows:m.face(row)
+            for y in [-.114,.094]:
+                edge.tube(wing(s*1.006,y,.018),wing(s*1.012,y,.018),.012,10)
+            x=s*.511
+            bracket.box((x,-back+.259,z+.012),(.132,.285,.031))
+            for y0,y1 in [(.14,.258),(.349,.106)]:
+                bracket.beam((x,-back+y0,z+.014),(x,-back+y1,1.343),.046,.058)
+            bracket.box((x,-back+.176,1.32),(.086,.251,.029))
+            for d in [.158,.322]:edge.tube((x,-back+d,z+.026),(x,-back+d,z+.035),.016,6)
+        part(m,'wing','Carbon');part(edge,'wing','Champagne');part(bracket,'wing','Graphite')
     # Heat-coloured titanium sleeves fit the original outlets of each model.
     tips={'velora':[(s*x,y,.326,.095)for s in sides for x,y in [(.606,2.299),(.792,2.261)]],
           'orsini':[(s*.73,2.41,.257,.107)for s in sides],
           'falken':[(s*x,2.325,.251,.069)for s in sides for x in (.287,.43)],
+          'veloce':[(s*.139,2.126,.501,.11)for s in sides],
           'akari':[(s*.678,2.228,.233,.09)for s in sides],
           'kairo':[(-.788+.171*j,2.418,.245,.086)for j in range(2)]}
     lip=Mesh();metal=Mesh();inside=Mesh()
     for x,d,h,r in tips[car]:
-        def loop(offset,scale):return [(x+r*scale*cos(t),-d-offset,h+r*scale*sin(t))for t in seq(0,tau,28)[:-1]]
+        def loop(offset,scale):return [(x+r*scale*cos(t)*(1.23 if car=='veloce' else 1),-d-offset,h+r*scale*sin(t)*(.85 if car=='veloce' else 1))for t in seq(0,tau,28)[:-1]]
         metal.grid([loop(-.089,1),loop(.028,1)],True)
         lip.grid([loop(.025,1.006),loop(.065,1),loop(.068,.9),loop(.061,.86)],True)
         inside.grid([loop(.062,.86),loop(.003,.83)],True)
@@ -108,8 +123,8 @@ for i,(car,front,back,z,span) in enumerate([('velora',2.30,2.25,.875,1.016),
 # Compact splitter, abbreviated floor and braced blade for the Seven.
 # Its exhaust exits on the right, ahead of the rear wheel.
 car='briston'
-col=collection('06 | Briston')
-root=mount('Kit_briston',col,(7.68,0,0));assets.append(root)
+col=collection('07 | Briston')
+root=mount('Kit_briston',col,(9.12,0,0));assets.append(root)
 lip=Mesh();braces=Mesh()
 lip.grid([[(t*.582,1.694+d-.129*t**4,h+.045*t**8)for d,h in
            [(-.247,.097),(-.238,.133),(-.012,.118),(.066,.103),(.063,.089)]]
@@ -147,7 +162,7 @@ part(tip,'exhaust','Oxide')
 part(core,'exhaust','Blackout')
 
 # Wheel hardware is built around a hub at the origin. Share all four copies.
-col=collection('07 | Wheel and brake assemblies')
+col=collection('08 | Wheel and brake assemblies')
 root=mount('Kit_hub',col,(.0,-3.24,.44));assets.append(root)
 def ring(r,d,n=48):return [(d,r*cos(a),r*sin(a))for a in seq(0,tau,n)[:-1]]
 def spoke(r,t,d):return Vector((d,r*cos(t),r*sin(t)))
@@ -176,7 +191,7 @@ for k in sides:caliper.box((.095,-.146,k*.075),(.065,.067,.077),Matrix.Rotation(
 part(caliper,'ceramic','Ceramic',.009,True)
 # Interchangeable tyres, moulded circumferential grooves and identification bands.
 for j,(key,name) in enumerate([('sport','WhiteStripe'),('rain','AquaStripe'),('slick','GoldStripe')]):
-    col=collection('0%d | %s'%(j+8,key.title()))
+    col=collection('0%d | %s'%(j+9,key.title()))
     root=mount('Kit_'+key,col,((j-1)*1.03,-4.28,.393));assets.append(root)
     casing=Mesh();paint=Mesh()
     path=[(.24,-.14),(.316,-.142),(.341,-.124),(.351,-.105)]
@@ -192,6 +207,6 @@ for j,(key,name) in enumerate([('sport','WhiteStripe'),('rain','AquaStripe'),('s
                 a=q*tau/38
                 casing.grid([[spoke(.352,theta+off,dx*k)for off in [-.009,.009]]for theta,dx in [(a,.005),(a+.05,.066),(a+.062,.102)]],False,False)
     part(casing,key,'Rubber',hub=True);part(paint,key,name,hub=True)
-view((8,-12,8),(0,-.8,.61),19)
+view((8,-12,8),(0,-.8,.61),23)
 save('Anbauteile')
 export('Fitments',assets)

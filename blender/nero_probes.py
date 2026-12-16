@@ -5,9 +5,12 @@ from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 base=Path(__file__).resolve().parents[1]
-route={'PassoNero':'nero','NeoTokyo':'tokyo','SilverValley':'silver'}[Path(bpy.data.filepath).stem]
+route={'CostaSol-Vmax':'vmax','PassoNero':'nero','NeoTokyo':'tokyo','SilverValley':'silver'}[Path(bpy.data.filepath).stem]
 city=route=='tokyo'
-data=json.loads(subprocess.check_output(['node',str(base/'tools/route.cjs'),route],cwd=base))
+if route=='vmax':
+    data=dict(step=4,track=[dict(x=0,y=0,z=192-j*4,a=0) for j in range(96)])
+else:
+    data=json.loads(subprocess.check_output(['node',str(base/'tools/route.cjs'),route],cwd=base))
 track=data['track'];step=data['step']
 # Reuse triangulation of linked spruces and chalets. Keep geometry in Blender coordinates.
 cache={}
@@ -28,8 +31,9 @@ for obj in bpy.context.scene.objects:
     pts,faces,col=cache[m]
     transform=np.asarray(obj.matrix_world)
     geom=pts@transform[:3,:3].T+transform[:3,3]
-    polys.extend((faces+len(vertices)).tolist());vertices.extend(geom.tolist())
-    colors.extend(col);part.extend([obj.name]*len(faces))
+    for shift in ((-384,0,384) if route=='vmax' else (0,)):
+        polys.extend((faces+len(vertices)).tolist());vertices.extend((geom+[0,shift,0]).tolist())
+        colors.extend(col);part.extend([obj.name]*len(faces))
 print('Faces',len(polys),flush=True)
 bvh=BVHTree.FromPolygons(vertices,polys,all_triangles=True)
 del vertices,polys
@@ -42,7 +46,7 @@ for i,p in enumerate(track):
 print('Clearance errors',len(errors),errors[:12],flush=True)
 assert not errors
 if '--check' in sys.argv:sys.exit(0)
-W,H,N=96,48,192
+W,H,N=96,48,(96 if route=='vmax' else 192)
 dirs=[]
 for y in range(H):
     elev=((y+.5)/H-.5)*math.pi

@@ -56,8 +56,10 @@ function gridDriver(id,trial){
  }
  return a
 }
+const milestones=[100,200,300,320]
 export function prepare(trial=false,laps=3,level=1){
  updateCurvature()
+ race.sprint=course.straight?{peak:0,times:[]}:null
  Object.assign(race,{trial,laps,level,time:0,phase:trial?'trial':'grid',countdown:0,signal:0,
      events:[],wrong:0,finishDelay:0,complete:false,lapBest:0})
  race.field=(trial?[player]:drivers.map((_,i)=>i)).map(i=>gridDriver(i,trial))
@@ -257,10 +259,17 @@ export function simulateRace(h,input){
  race.time+=h
  if(race.signal===6&&race.time>1.12)race.signal=0
  for(const a of race.field)a.prev=a.dist
- const old=car.s
+ const old=car.s,before=car.u*3.6
  tick(h,input)
  me.dist+=delta(car.s,old)
  syncPlayer(me)
+ if(race.sprint){
+   const run=race.sprint,now=car.u*3.6
+   run.peak=max(run.peak,now)
+   const next=milestones[run.times.length]
+   if(before<next&&now>=next)run.times.push(race.time-h*(now-next)/(now-before))
+   return
+ }
  race.wrong=me.u< -2?race.wrong+h:0
  for(const b of race.rivals)drive(b,h)
  for(let i=0;i<race.field.length;i++)for(let j=i+1;j<race.field.length;j++)resolve(race.field[i],race.field[j])

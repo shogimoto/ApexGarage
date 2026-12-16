@@ -26,7 +26,9 @@ const unlocked=v=>ownsCar(workshop,v.id)
 const times=Object.fromEntries(courses.map(c=>[c.id,blankCars()]))
 const tunedTimes=Object.fromEntries(courses.map(c=>[c.id,blankCars()]))
 let records=times.costa,initial='costa',workshop=readWorkshop(),tuneTest=false
+let stripOrigin=null
 function recordsFor(v){
+ if(course.straight)return blankCars()
  return v.parts.length?tunedTimes[course.id]:times[course.id]
 }
 function selectRecords(){
@@ -46,7 +48,7 @@ let paused=false,cam=0,look=false,orbit=0,follow=0,lagPitch=0,changed=true,start
 let keys=new Set(),gamepad=null,buttons=[],padStatus='',lastRumble=0,disabled=false
 const input={lt:0,rt:0,stick:0,analog:false,hand:0}
 let laps=3,level=1,lighting=0,mirror=true,previousBest=0
-function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,tunedTimes,licenses,career,workshop,course:homeCourse||(previewRoute?initial:course.id),paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}));return true}catch{return false}}
+function save(){try{localStorage.setItem('apex-costa-sol-v1',JSON.stringify({best:previousBest,hillsBest:times.costa.velora,records:times.costa,times,tunedTimes,licenses,career,workshop,course:homeCourse||(previewRoute?initial:stripOrigin||course.id),paints,stats,vehicle:owned,cfg,steeringVersion:2,laps,level,lighting,mirror}));return true}catch{return false}}
 try{
  let rec=JSON.parse(localStorage.getItem('apex-costa-sol-v1'))
  workshop=readWorkshop(rec?.workshop)
@@ -134,7 +136,14 @@ function showCalendar(event){
  audioFrame(true,cam)
  calendar.show(event,preferred)
 }
+function restoreStrip(){
+ if(!stripOrigin)return
+ const route=stripOrigin
+ stripOrigin=null
+ applyCourse(route)
+}
 function toGarage(){
+ restoreStrip()
  if(entry){showCalendar(entry.event);return}
  if(backEvent){
   const target=backEvent;backEvent=null
@@ -299,6 +308,7 @@ function openDealer(preview){
  if(!ready||shop.open||race.phase==='finish')return
  if(paused&&!race.trial)applyOptions()
  const fromTest=race.test
+ restoreStrip()
  if(!fromTest)shopOrigin=home.open||backEvent?'home':paused?'pause':'grid'
  if(home.open)home.close()
  if(fromTest)preview=vehicle.id
@@ -327,7 +337,11 @@ function exitShop(action){
  const id=lastViewed=shop.id
  shop.close();$('hud').hidden=false
  changed=true;prevTS=0;accum=0;keys.clear()
- if(action==='test'){
+ if(action==='vmax'&&chosen.activeAero){
+   stripOrigin=course.id
+   applyCourse('vmax')
+   drive(id,true)
+ }else if(action==='test'){
    drive(id,true)
  }else if(shopOrigin==='home'){
    if(action==='pick')commit(id)
@@ -344,6 +358,7 @@ $('showDealer').onclick=$('shopPause').onclick=$('driveBar').onclick=()=>openDea
 $('leaveShop').onclick=()=>exitShop()
 $('cancelDeal').onclick=()=>shop.cancel()
 $('confirmDeal').onclick=()=>exitShop('pick')
+$('vmaxTest').onclick=()=>exitShop('vmax')
 $('tryCar').onclick=()=>exitShop('test')
 $('selectCar').onclick=()=>exitShop('pick')
 function restart(trial=race.trial,test=race.test&&trial){
@@ -357,10 +372,12 @@ function restart(trial=race.trial,test=race.test&&trial){
  started=false;paused=false;accum=0;prevTS=0;follow=car.yaw;lagPitch=car.grade;changed=true
  $('toast').className=''
  pause(false)
- if(test)toast('Testfahrt · '+vehicle.name+' '+vehicle.model,1900)
+ if(course.straight)toast('Costa Sol · Vmax-Test',1800)
+ else if(test)toast('Testfahrt · '+vehicle.name+' '+vehicle.model,1900)
  else if(trial&&!run)toast('Zeitfahren · Freie Runden',1600)
 }
 function recover(){
+ if(course.straight){restart(true,true);return}
  if(run){resetExam();return}
  if(!['run','trial'].includes(race.phase))return
  recoverCar();follow=car.yaw;lagPitch=car.grade;changed=true;toast('Zurück auf der Strecke',1050)
@@ -413,8 +430,9 @@ addEventListener('keydown',e=>{
    if(e.repeat)return
    if(['Escape','KeyH'].includes(e.code))exitShop()
    else if(e.code==='KeyT')exitShop('test')
+   else if(e.code==='KeyV'&&shop.id==='veloce')exitShop('vmax')
    else if(e.code==='Enter'||e.code==='NumpadEnter'){
-    if(['tryCar','leaveShop','prevCar','nextCar'].includes(document.activeElement?.id))document.activeElement.click()
+    if(['tryCar','vmaxTest','leaveShop','prevCar','nextCar'].includes(document.activeElement?.id))document.activeElement.click()
     else exitShop('pick')
    }
    else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
@@ -526,6 +544,7 @@ function poll(dt){
   if(rotation)shop.rotate(rotation*dt*2.35)
   if(edge(1)||edge(9))exitShop()
   else if(edge(2))exitShop('test')
+  else if(edge(3)&&shop.id==='veloce')exitShop('vmax')
   else if(edge(0))exitShop('pick')
   else if(edge(14)||edge(4)||edge(12))shop.step(-1)
   else if(edge(15)||edge(5)||edge(13))shop.step(1)

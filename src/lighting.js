@@ -144,9 +144,14 @@ export function selectLighting(){
 export function reflectionSet(){
   const local={fromProbe:{value:new T.Vector4()},toProbe:{value:new T.Vector4()},blendProbe:{value:0}}
   return {local,move(s){
-    const t=wrap(s,length)*frames.length/length,i=Math.floor(t)
+    const u=course.straight?s-course.pylon+length/2:s
+    const t=wrap(u,length)*frames.length/length,i=Math.floor(t)
     local.fromProbe.value.copy(frames[i])
     local.toProbe.value.copy(frames[(i+1)%frames.length])
+    if(course.straight){
+      local.fromProbe.value.z=-s+(t-i)*step
+      local.toProbe.value.z=local.fromProbe.value.z-step
+    }
     local.blendProbe.value=ease(t-i)
   }}
 }

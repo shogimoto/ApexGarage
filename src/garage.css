@@ -125,11 +125,11 @@
  #home.routes #garageName{font-size:min(5.5vw,3.6vh)}
  #vista{bottom:8.6%;left:var(--gutter);font-size:min(3.65vw,2.27vh)}
 }
-/* Driver profile with four or five cars and all race statistics. */
-#garageStats:has(>div:nth-child(9)) div{font-size:min(1.28vw,2.1vh);padding:.16em 0}
+/* Driver profile with up to seven cars and all race statistics. */
+#garageStats:has(>div:nth-child(9)) div{font-size:min(1.28vw,1.99vh);padding:.13em 0}
 @media(max-aspect-ratio:10999/10000){
- #garagePanel:has(#garageStats>div:nth-child(9)):has(#garageDetails:not([hidden])){top:51%}
+ #garagePanel:has(#garageStats>div:nth-child(9)):has(#garageDetails:not([hidden])){top:50%}
  #garageDetails:has(#garageStats>div:nth-child(9)) h2{font-size:min(6.7vw,3.2vh);margin-bottom:.14em}
- #garageStats:has(>div:nth-child(9)) div{font-size:min(3.35vw,1.49vh);padding:.085em 0}
+ #garageStats:has(>div:nth-child(9)) div{font-size:min(3.35vw,1.42vh);padding:.045em 0}
  #garageStats:has(>div:nth-child(9))~#garageActions{margin-top:1vh}
 }

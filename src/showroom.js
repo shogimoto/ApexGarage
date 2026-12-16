@@ -168,6 +168,7 @@ const fragment=studio+`
    #endif
  }`
 const finishes={
+ Giallo:[0xffce08,1.1,.71],Verde:[0x03915f,.46,.17],Rosso:[0xf01f0b,.68,.45],
  Kurenai:[0xe50d48,1.16,.76],Jade:[0x008963,1.15,.76],RacingGold:[0xffba16,.81,.43],Saddle:[0xad5026,.28,.05],Piping:[0xf5bc70,.31,.05],
  Brightwork:[0xd4d8d5,1.52,1],SpeedGlass:[0x99cadf,1.8,.73],
  Ceramic:[0xfb4021,.76,.58],Oxide:[0x506fd6,1.52,1],GoldStripe:[0xffbf3d,.09,.19],WhiteStripe:[0xe6e9f4,.09,.19],AquaStripe:[0x57dbd5,.09,.19],
@@ -254,7 +255,7 @@ export function displayCar(id,angle){
  uniforms.azimuth.value=angle
  uniforms.compact.value=+(id==='briston')
  uniforms.centre.value.set(x,1-y)
- eye.position.set(0,1.65,7.943);eye.lookAt(0,id==='briston'?.59:.697,0)
+ eye.position.set(0,1.65,7.943);eye.lookAt(0,id==='veloce'?.597:id==='briston'?.59:.697,0)
  eye.fov=Math.atan(size.y/(16*scale))*360/Math.PI
  eye.aspect=ratio;eye.updateProjectionMatrix()
  eye.projectionMatrix.elements[8]=1-2*x;eye.projectionMatrix.elements[9]=2*y-1

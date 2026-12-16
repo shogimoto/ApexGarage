@@ -13,6 +13,7 @@ let summit,circuit,scale,originX,originY,profilePos=-1
 const mapX=p=>originX-p.z*scale,mapY=p=>originY+p.x*scale
 const plotY=h=>33-28*h/summit
 export function rebuildMap(){
+ if(course.straight)return
  profilePos=-1
  $('location').childNodes[1].textContent=course.name.toUpperCase()
  $('dist').textContent=(length/1000).toFixed(2).replace('.',',')+' KM'
@@ -81,7 +82,7 @@ function drawDial(){
  let v=Math.round(Math.hypot(car.u,car.v)*3.6),rpm=Math.min(1,car.rpm/scale)
  const drift=vehicle.drift&&car.u>4?Math.round(-Math.atan2(car.v,car.u)*180/PI):0
  const shaft=Math.round(car.rpm/10)*10
- const key=[vehicle.id,v,drift,vehicle.drift?shaft:0,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
+ const key=[vehicle.id,v,car.aero?.mode,Math.round(car.aero?.angle??0),drift,vehicle.drift?shaft:0,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
  if(key===lastDial)return
  lastDial=key
  g.setTransform(2,0,0,2,360,360);g.clearRect(-180,-180,360,288)
@@ -100,7 +101,12 @@ function drawDial(){
  g.save();g.translate(0,-65);g.transform(1,0,-.1,1,0,0);g.fillStyle=accent;g.beginPath();g.roundRect(-18,-17,36,35,5);g.fill();label(car.gear<0?'R':car.gear,0,12,34,'#0d1624',700,false);g.restore()
  label(v,-3,40,107,white,800)
  label('KM/H',0,67,19,'#fffeff')
- $('telemetry').hidden=!car.turbo&&!vehicle.drift
+ $('telemetry').hidden=!car.turbo&&!vehicle.drift&&!car.aero
+ if(car.aero){
+   $('telemetry').ariaLabel='Aktive Aerodynamik und Flügelwinkel'
+   write($('boost'),car.aero.mode==='RUHE'?'AERO':car.aero.mode)
+   write($('split'),'FLÜGEL '+Math.round(car.aero.angle)+'°')
+ }
  if(vehicle.drift){
    $('telemetry').ariaLabel='Drehzahl und Driftwinkel'
    write($('boost'),shaft.toLocaleString('de-DE')+' U/MIN')
@@ -167,6 +173,7 @@ function markers(camera){
    placed.push(item)
  }
 }
+const sprintTimes=$('sprintBox').querySelectorAll('span')
 export function hud(camera,best){
  const r=race,me=r.me,grid=r.phase==='grid'
  const time=me.next>0?(me.finished??r.time)-me.lapStart:0
@@ -176,7 +183,15 @@ export function hud(camera,best){
  $('signals').hidden=!grid&&!r.signal
  $('wrongway').hidden=r.wrong<.9
  $('hint').style.opacity=abs(car.u)>4||r.phase==='count'?'0':'1'
- if(r.trial){
+ $('mapblock').hidden=!!r.sprint
+ $('sprintBox').hidden=!r.sprint
+ if(r.sprint){
+   write($('mode'),'VMAX-TEST')
+   write($('lap'),Math.round(car.s).toLocaleString('de-DE')+' m')
+   write($('time'),clock(r.time));write($('bestLabel'),'VMAX')
+   write($('best'),r.sprint.peak.toFixed(1).replace('.',',')+' km/h')
+   sprintTimes.forEach((span,i)=>write(span,r.sprint.times[i]?r.sprint.times[i].toFixed(2).replace('.',',')+' s':'–'))
+ }else if(r.trial){
    write($('mode'),r.test?'TESTFAHRT':'ZEITFAHREN');write($('lap'),'RUNDE '+pad(me.times.length+1));write($('time'),clock(time));write($('best'),r.test?vehicle.name+' '+vehicle.model:best?clock(best):'--:--.---');write($('bestLabel'),r.test?'MODELL':vehicle.parts.length?'TUNING':'BESTZEIT')
  }else{
    write($('rank'),me.rank);write($('lapNo'),min(me.times.length+1,r.laps))
@@ -199,7 +214,8 @@ export function hud(camera,best){
    write($('go'),r.signal===6?'LOS!':'')
    markers(camera)
  }
- drawMap();drawHills();drawDial()
+ if(!r.sprint){drawMap();drawHills()}
+ drawDial()
 }
 export function results(){
  const r=race,me=r.me

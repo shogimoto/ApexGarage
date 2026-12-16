@@ -1,5 +1,6 @@
+import {activeAero,stowed,actuate} from './aero'
 import {buildCar} from './buildCar'
-import {velora,orsini,kairo,falken,briston,akari,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
+import {velora,orsini,kairo,falken,briston,akari,veloce,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
 const stock=[
  {id:'velora',name:'Velora',model:'GT-S',engine:velora,litres:'3,5 l V6',mass:1340,
   color:'#ff4322',description:'Kurzer Radstand und wenig Gewicht für schnelle Richtungswechsel.',
@@ -33,7 +34,15 @@ const stock=[
   rearTrack:1.66,revCeiling:9500,
   chassis:{turnIn:1.078,steering:1.04,steerRate:22,roll:.68,transfer:.86,centreHeight:.385,
    rearStiffness:12.45,powerSlip:.85,slipFalloff:.105,stability:1.42,yawDamping:1.1,
-   drift:{counterLock:.53,axleInertia:2.24},shiftUp:.135,shiftDown:.098,aero:.00033}}
+   drift:{counterLock:.53,axleInertia:2.24},shiftUp:.135,shiftDown:.098,aero:.00033}},
+ {id:'veloce',name:'Scuderia',model:'Veloce',engine:veloce,litres:'5,2 l V10',mass:1280,price:148000,
+  color:'#ffce08',description:'V10-Sauger hinter den Sitzen und Carbon-Monocoque. Der Heckflügel stellt sich beim Bremsen auf und legt sich auf der Geraden flach.',
+  final:4.12,gears:[3.28,3.54,2.53,1.937,1.529,1.244,1.021,.837],up:9050,down:5720,
+  front:1.572,rear:1.138,load:1.138/2.71,inertia:1.34,resistance:.000354,traction:.755,radius:.352,launch:3420,
+  rearTrack:1.78,revCeiling:9200,
+  chassis:{turnIn:1.105,steering:1.032,steerRate:22,roll:.62,transfer:.805,centreHeight:.427,
+   rearStiffness:14.5,yawDamping:.78,stability:1.16,activeAero,shiftUp:.055,shiftDown:.07,
+   dry:1.13,wet:1.02,braking:1.08,aero:.000365}}
 ]
 export const vehicles=stock.map(v=>buildCar(v))
 export let vehicle=vehicles[0],engineProfile=vehicle.engine
@@ -134,13 +143,18 @@ export const courses=[
  [[390,0,0],[877,20,115],[1830,94,120],[2250,63,96],
   [2690,32,98],[3170,32,90],[3600,51,110],[4010,33,83],[4450,62,92],[5110,0,110]])
 ]
+// The dealer's straight has no lap, unlock or best-time record. Only
+// regular circuits belong to the garage selector and the save format.
+export const runway={id:'vmax',name:'Costa Sol · Vmax',straight:true,rise:0,pylon:100,length:384,N:96,step:4,
+ tunnels:[],track:Array.from({length:96},(_,i)=>({x:0,y:0,z:192-4*i,a:0,grade:0,bend:0,turnRate:0}))}
 export let course,track,length,step,N
 export function useCourse(id){
- course=courses.find(c=>c.id===id)||courses[0]
+ course=id===runway.id?runway:courses.find(c=>c.id===id)||courses[0]
  ;({track,length,step,N}=course)
 }
 useCourse('costa')
 export function at(s,d=0,h=0){
+ if(course.straight)return {x:d,z:-s,y:h,a:0,grade:0,bend:0}
  const f=wrap(s/step,N), i=Math.floor(f),p=track[i],q=track[(i+1)%N],k=f-i
  const a=p.a+k*atan2(sin(q.a-p.a),cos(q.a-p.a))
  const angle=mix(p.grade,q.grade,k),rate=mix(p.turnRate,q.turnRate,k)
@@ -150,6 +164,7 @@ export function at(s,d=0,h=0){
    bend:mix(p.bend,q.bend,k)*cos(angle)**2/scale**2}
 }
 export function locate(x,z,near){
+ if(course.straight)return {...at(-z,x),d:x,s:-z}
  let best=Infinity,idx=0,start=near==null?0:Math.round(near/step)-6
  for(let j=start;j<start+(near==null?N:13);j++){
  let i=wrap(j,N),p=track[i],r=(x-p.x)**2+(z-p.z)**2
@@ -174,9 +189,9 @@ export const cfg={sensitivity:1.3,dead:0.09,rumble:true,volume:0.36,assist:true}
 export const car={s:0}
 export function reset(s=0){
  const p=at(s)
- Object.assign(car,{turbo:engineProfile.twins?new TwinTurbo(engineProfile.twins):null,
+ Object.assign(car,{aero:vehicle.activeAero?stowed():null,turbo:engineProfile.twins?new TwinTurbo(engineProfile.twins):null,
    hand:false,wheelSlip:0,
-   coupling:vehicle.awd?.preload||0,split:vehicle.awd?.preload||0,frontDrive:0,rearDrive:0,...p,s:wrap(s,length),yaw:p.a,u:0,v:0,w:0,turn:0,steer:0,d:0,gear:1,rpm:engineProfile.idle,cut:false,shift:0,reverse:0,g:0,ax:0,ay:0,roll:0,tilt:p.grade,slip:0,bump:0,brake:0,gas:0,impact:0,skid:0})
+   coupling:vehicle.awd?.preload||0,split:vehicle.awd?.preload||0,frontDrive:0,rearDrive:0,...p,s:course.straight?s:wrap(s,length),yaw:p.a,u:0,v:0,w:0,turn:0,steer:0,d:0,gear:1,rpm:engineProfile.idle,cut:false,shift:0,reverse:0,g:0,ax:0,ay:0,roll:0,tilt:p.grade,slip:0,bump:0,brake:0,gas:0,impact:0,skid:0})
 }
 reset()
 
@@ -205,7 +220,7 @@ export function tick(h,input){
  let rpm=s*ratio[max(0,c.gear)]*rpmPerMS
  c.shift=max(0,c.shift-h)
  if(!rev&&c.shift<=0){
- if(rpm>vehicle.up&&c.gear<6){c.gear++;c.shift=vehicle.shiftUp}
+ if(rpm>vehicle.up&&c.gear<ratio.length-1){c.gear++;c.shift=vehicle.shiftUp}
  else if(c.gear>1&&rpm<(th>.6?vehicle.down:vehicle.down*.73)&&s*ratio[c.gear-1]*rpmPerMS<vehicle.up-380){c.gear--;c.shift=vehicle.shiftDown}
  }
  const motor=engineProfile
@@ -217,7 +232,10 @@ export function tick(h,input){
  // Normal load drops over a crest, and rises through compression.
  const heading=c.yaw-c.a,along=u*cos(heading)-v*sin(heading)
  const normalG=clamp(9.81*cos(c.grade)+along*along*c.bend,5.3,14.7)
- const mu=grass?.49:kerb?.91:1.12,grip=mu*(course.grip??1)*(course.wet?vehicle.wet:vehicle.dry)*(normalG+s*s*vehicle.aero)
+ if(c.aero)actuate(c.aero,c,vehicle,s,Math.max(bt,hand),h)
+ const normalLoad=normalG+s*s*vehicle.aero
+ const extraLoad=(c.aero?.downforce??0)/mass
+ const mu=grass?.49:kerb?.91:1.12,grip=mu*(course.grip??1)*(course.wet?vehicle.wet:vehicle.dry)*(normalLoad+extraLoad)
  let crankTorque=torqueAt(dyno,c.rpm,c.cut?0:th)
  if(c.turbo){
    const t=motor.twins,boost=c.turbo.step(h,c.rpm,th,c.cut)
@@ -233,7 +251,9 @@ export function tick(h,input){
  const wheelTorque=ratio[max(0,c.gear)]*final*.9*crankTorque*(c.shift>0?.2:1)
  const height=vehicle.centreHeight
  const transfer=height?(height-vehicle.drop)/((fa+ra)*normalG):.017*vehicle.transfer
- const load=clamp(vehicle.load+vehicle.balance*min(1,s*s/2200)-c.ax*transfer,.32,.72)
+ const staticLoad=vehicle.load+vehicle.balance*min(1,s*s/2200)
+ const frontLoad=c.aero?(normalLoad*staticLoad+c.aero.frontForce/mass)/(normalLoad+extraLoad):staticLoad
+ const load=clamp(frontLoad-c.ax*transfer,.32,.72)
  const demand=max(0,wheelTorque/(radius*mass))
  // On slip-sensitive rear-drive cars, regulate torque under lateral load
  // only when the optional aid is on. The unassisted setup can saturate
@@ -272,7 +292,7 @@ export function tick(h,input){
    c.split=drive>0?c.frontDrive/drive:c.coupling
  }else c.rearDrive=drive
  if(rev)drive=-drive
- const drag=vehicle.resistance*s*s+(grass?2.45:.16)+coupling*max(0,-wheelTorque)/(radius*mass)
+ const drag=vehicle.resistance*s*s+(c.aero?.drag??0)/mass+(grass?2.45:.16)+coupling*max(0,-wheelTorque)/(radius*mass)
  const resist=drag+grip*bt*.97*vehicle.braking+(hand?3.9:0)
  let acc=drive-9.81*sin(c.grade)*cos(heading)
  let forward=u+h*acc

@@ -47,7 +47,10 @@ function metrics(before,after,p){
   pads:['Bremskraft','%',v=>percent(v.braking)],
   ceramic:['Bremskraft','%',v=>percent(v.braking)],
   tyres:[course.wet?'Nassgrip':'Trockengrip','%',v=>percent(course.wet?v.wet:v.dry)],
-  aero:['Abtrieb bei 180','kg',v=>Math.round(v.aero*2500*v.mass/9.81)]
+  aero:[before.activeAero?'Kurve · 180 km/h':'Abtrieb bei 180','kg',v=>{
+    const a=v.activeAero
+    return Math.round((v.aero*v.mass+(a?.5*1.225*(a.wingArea+a.flapArea):0))*2500/9.81)
+  }]
  }
  if(before.awd){
   fourth.diff=['Allrad vorn max.','%',v=>percent(v.awd.maxFront)]

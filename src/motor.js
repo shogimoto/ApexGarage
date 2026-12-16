@@ -50,6 +50,22 @@ export const falken={
   intake:[[.206,.143,319,.135],[.324,.084,299,.11]]
 }
 
+// 72-degree rear-mid V10. The alternating banks keep separate 5-into-1
+// collectors and short, hot tail pipes. There is no boost on the base car.
+export const veloce={
+  name:'Scuderia Veloce 5.2 V10',midEngine:true,
+  boreMM:94,strokeMM:75,rodMM:146,compression:13.1,
+  idle:1040,limit:9200,flywheelKgM2:.164,
+  order:[1,6,5,10,2,7,3,8,4,9],firingDegrees:[0,72,144,216,288,360,432,504,576,648],
+  inlet:{open:338,close:606,areaMM2:1780},outlet:{open:126,close:379,areaMM2:1390},
+  sparkAdvance:22.5,burnDegrees:58,fuelJkg:43.5e6,airFuel:13.05,heatFraction:.82,
+  headersMM:[574,550,531,508,485,569,553,526,505,489],headerDiameterMM:45,
+  banks:[[1,2,3,4,5],[6,7,8,9,10]],bankPipes:[[.42,.066,895,.04],[.45,.066,886,.044]],
+  exhaust:[[.312,.089,812,.047],[.383,.151,718,.18],[.294,.096,625,.048]],
+  inletRunnerMM:[225,218,212,206,202,225,218,212,206,202],inletDiameterMM:49,
+  intake:[[.182,.154,317,.115],[.247,.097,299,.087]]
+}
+
 // 1,998 cm³ naturally aspirated inline four. The two pairs of cylinders
 // in the 4-2-1 manifold fire 360 degrees apart before the side silencer.
 export const briston={
@@ -498,7 +514,9 @@ export class Engine{
         this.front.place(1.12,.425,-.019)
       }else{
         this.rear.place(x,y,.014)
-        this.front.place(h,.59,-.045)
+        // The V10 airbox sits behind the driver under the engine cover.
+        const inletDistance=this.p.midEngine?([5.67,4.27,1.94,3.54,7.23][cam]??h):h
+        this.front.place(inletDistance,this.p.midEngine?.36:.59,-.045)
       }
     }
   }

@@ -40,7 +40,7 @@ function measure(base,fit){
  }
  if(fit.has('headers')){
   p.headerDiameterMM+=4
-  if(!t)p.headersMM.fill(p.rotary?630:base.id==='velora'?525:base.id==='falken'?580:base.id==='briston'?540:780)
+  if(!t)p.headersMM.fill(p.rotary?630:p.midEngine?510:base.id==='velora'?525:base.id==='falken'?580:base.id==='briston'?540:780)
   p.outlet.areaMM2*=1.1;p.filling+=.011
  }
  if(fit.has('cat')){p.exhaust[0][3]*=.55;p.exhaust[0][1]*=1.12;p.filling+=.012}
@@ -62,7 +62,7 @@ function measure(base,fit){
  return result
 }
 export function buildCar(base,ids=[]){
- const fit=new Set(ids),light=base.id==='briston',low=light||!!base.engine.rotary
+ const fit=new Set(ids),light=base.id==='briston',low=light||!!base.chassis?.centreHeight
  const v={...base,...measure(base,fit),baseTraction:base.traction,parts:[...fit],
   shiftUp:.17,shiftDown:.12,flywheel:1,braking:1,dry:1,wet:1,
   turnIn:1,steering:1,roll:1,transfer:1,drop:0,ride:1,
@@ -77,7 +77,7 @@ export function buildCar(base,ids=[]){
  }
  if(fit.has('short'))v.final*=1.12
  if(fit.has('long'))v.final*=.9
- if(fit.has('clutch')){v.shiftUp=.085;v.shiftDown=.074}
+ if(fit.has('clutch')){v.shiftUp=v.activeAero?.035:.085;v.shiftDown=v.activeAero?.049:.074}
  if(fit.has('flywheel')){
   v.flywheel=.7;v.mass-=4;v.launch+=210
   v.engine={...v.engine,flywheelKgM2:v.engine.flywheelKgM2*v.flywheel}
@@ -95,11 +95,16 @@ export function buildCar(base,ids=[]){
  if(fit.has('sport')){v.dry*=1.075;v.wet*=1.045}
  if(fit.has('slick')){v.dry*=1.16;v.wet*=.78}
  if(fit.has('rain')){v.dry*=.955;v.wet*=1.155}
- if(fit.has('carbon')){v.mass-=light?22:base.id==='velora'?84:106;v.inertia*=.945}
+ if(fit.has('carbon')){v.mass-=v.activeAero?36:light?22:base.id==='velora'?84:106;v.inertia*=.945}
  if(fit.has('rims')){v.mass-=light?6:14;v.inertia*=.976}
  if(fit.has('splitter')){v.aero+=.000205;v.balance+=.018;v.resistance*=1.023;v.mass+=3}
  if(fit.has('floor')){v.aero+=.000185;v.resistance*=.969;v.mass+=4}
- if(fit.has('wing')){v.aero+=.00039;v.balance-=.024;v.resistance*=1.094;v.mass+=6}
+ if(fit.has('wing')){
+  if(v.activeAero){
+   v.activeAero={...v.activeAero,wingArea:1.17,wingDrag:.245,brakeDrag:1.18}
+   v.mass+=3
+  }else{v.aero+=.00039;v.balance-=.024;v.resistance*=1.094;v.mass+=6}
+ }
  // Resistance is acceleration per (m/s)^2. Hold frontal area constant after weight changes.
  v.resistance*=base.mass/v.mass
  return v

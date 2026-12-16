@@ -89,7 +89,19 @@ const rotaryParts=parts.map(p=>{
   default:return p
  }
 })
-export const catalogue=id=>id==='akari'?rotaryParts:id==='briston'?lightweight:id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
+const v10Parts=parts.map(p=>{
+ switch(p.id){
+  case 'ecu':return {...p,name:'V10 Corsa-Steuergerät',description:'Mehr Füllung und früherer Zündzeitpunkt. Der Begrenzer bleibt bei 9.200 U/min.'}
+  case 'pistons':return {...p,name:'V10 Schmiedekolben',description:'Zehn leichtere Kolben mit höherer Verdichtung verbessern das Drehmoment.'}
+  case 'headers':return {...p,name:'5-in-1-Fächerkrümmer',description:'Zehn gleich lange Rohre mit je 510 mm bündeln die Abgaspulse beider Zylinderbänke.'}
+  case 'intake':return {...p,name:'V10 Carbon-Airbox',description:'Kürzere Ansaugwege über dem Mittelmotor verbessern die Füllung bei hoher Drehzahl.'}
+  case 'carbon':return {...p,name:'Carbon-Leichtbaupaket',description:'Leichtere Türen, Sitzschalen und Träger ergänzen das Carbon-Monocoque. Spart 36 kg.'}
+  case 'clutch':return {...p,name:'Renn-Doppelkupplung',description:'Verkürzt das Hochschalten von 55 auf 35 ms und das Zurückschalten von 70 auf 49 ms.'}
+  case 'wing':return {...p,name:'Aktiver Corsa-Flügel',description:'Breiteres Profil für mehr Abtrieb in Kurven und stärkere Luftbremse. Die aktive Verstellung bleibt erhalten.'}
+  default:return p
+ }
+})
+export const catalogue=id=>id==='veloce'?v10Parts:id==='akari'?rotaryParts:id==='briston'?lightweight:id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
 const byId=new Map(parts.map(p=>[p.id,p]))
 export const part=id=>byId.get(id)
 export const credits=n=>n.toLocaleString('de-DE')+' Cr.'
@@ -103,7 +115,7 @@ export function fitted(ids,id){
 function valid(value,max){
  return Number.isSafeInteger(value)&&value>=0&&value<=max
 }
-const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased'],['briston','bristonPurchased'],['akari','akariPurchased']])
+const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased'],['briston','bristonPurchased'],['akari','akariPurchased'],['veloce','velocePurchased']])
 export const ownsCar=(state,id)=>!purchaseFlags.has(id)||state[purchaseFlags.get(id)]===true
 export function readWorkshop(raw){
  const state={balance:valid(raw?.balance,999999999)?raw.balance:45000}

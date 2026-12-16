@@ -31,7 +31,9 @@ export const shop={
  choose(index){
   model=wrap(index,vehicles.length);angle=2.31;changed=true
   const v=vehicles[model]
-  if(!$('dealerClass').textContent.startsWith('Testfahrt'))$('dealerClass').textContent=v.id==='briston'?'Roadster':'Sportcoupé'
+  if(!$('dealerClass').textContent.startsWith('Testfahrt'))$('dealerClass').textContent=v.id==='veloce'?'Supersportwagen':v.id==='briston'?'Roadster':'Sportcoupé'
+  $('vmaxTest').hidden=!v.activeAero
+  $('transmission').textContent=(v.gears.length-1)+' Gänge'
   const locked=!available(v),missing=v.price-wallet.balance
   $('offer').hidden=!locked
   $('offer').innerHTML=locked?'<b>'+credits(v.price)+'</b> Guthaben '+credits(wallet.balance):''
@@ -52,7 +54,7 @@ export const shop={
   if(changed||force){thumbnails();displayCar(this.id,angle);changed=false}
  },
  controls(pad){
-  for(const [id,value] of Object.entries({dealerKey:pad?'RB':'H',backKey:pad?'B':'Esc',driveKey:pad?'X':'T',
+  for(const [id,value] of Object.entries({dealerKey:pad?'RB':'H',backKey:pad?'B':'Esc',driveKey:pad?'X':'T',vmaxKey:pad?'Y':'V',
     pickKey:pad?'A':'↵',returnKey:pad?'B':'H',spinHelp:pad?'RS · Drehen':'Ziehen zum Drehen'}))$(id).textContent=value
   $('shopPause').lastChild.textContent=pad?'RB':'H'
  },

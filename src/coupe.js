@@ -1,3 +1,5 @@
+import {setupSpeedway,speedway,moveSpeedway} from './speedway'
+import {poseAero} from './aero'
 import {steerRoadster} from './roadster'
 import {makeTrim,fitTrim} from './trim'
 import {architecture} from './architecture'
@@ -15,6 +17,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {roadMaterial,oceanMaterial,mountains,grove,paving} from './scene'
 import {localStone,softenStone} from './ranges'
 const materials={
+ Giallo:metal(0xffce08,-1),Verde:lit(0x059666),Rosso:metal(0xf01f0b,.134),
  Kurenai:metal(0xe50d48,-1),Jade:metal(0x008963,-1),RacingGold:metal(0xffba16,.116),Saddle:lit(0xad5026,{side:T.DoubleSide}),
  Piping:lit(0xf5bc70),Brightwork:metal(0xd4d8d5,.55),Rubber:lit(0x191b21,{side:T.DoubleSide}),
  SpeedGlass:lit(0x9ac9df,{transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}),
@@ -58,7 +61,7 @@ function register(root,id){
  root.traverse(o=>{if(o.isMesh)o.userData.finish=o.material.name})
  garage[id]={root,body,wheels}
 }
-export const bodyFinish={velora:'Vermilion',orsini:'Azzurro',kairo:'Indigo',falken:'Solar',briston:'Jade',akari:'Kurenai'}
+export const bodyFinish={velora:'Vermilion',orsini:'Azzurro',kairo:'Indigo',falken:'Solar',briston:'Jade',akari:'Kurenai',veloce:'Giallo'}
 export function setBodyColour(id,colour){
  materials[bodyFinish[id]].color.set(colour)
 }
@@ -90,6 +93,7 @@ export function ensureWorld(id){
 }
 export function selectWorld(id){
  useCourse(id)
+ speedway.visible=id==='vmax'
  coast.visible=id==='costa'
  for(const [key,world] of Object.entries(worlds))if(world.scene)world.scene.visible=id===key
  selectLighting()
@@ -99,19 +103,21 @@ export function gridVisible(visible){
 }
 export async function loadBlender(){
  initSky();initBezel()
- const [world,panoramas,velora,orsini,kairo,falken,briston,akari,kit]=await Promise.all([
-   loadModel('costa-sol'),unpack('panoramas'),loadModel('velora'),loadModel('orsini'),loadModel('kairo'),loadModel('falken'),loadModel('briston'),loadModel('akari'),loadModel('fitments')])
+ const [world,panoramas,velora,orsini,kairo,falken,briston,akari,veloce,kit,strada,bridgeShots]=await Promise.all([
+   loadModel('costa-sol'),unpack('panoramas'),loadModel('velora'),loadModel('orsini'),loadModel('kairo'),loadModel('falken'),loadModel('briston'),loadModel('akari'),loadModel('veloce'),loadModel('fitments'),loadModel('strada'),unpack('vmax-panoramas')])
+ setupSpeedway(strada,bridgeShots)
  loadProbes(panoramas,courses[0]);selectLighting()
  // The original, untuned Velora in Costa Sol supplies the shared race grid.
  // The player version has a removable wing and a separate Blender source.
  const template=world.getObjectByName('Velora')
  const gridBody=template.getObjectByName('Coachwork')
  const gridHubs=['FL','FR','RL','RR'].map(s=>template.getObjectByName('Wheel'+s))
- world.add(velora,orsini,kairo,falken,briston,akari)
+ world.add(velora,orsini,kairo,falken,briston,akari,veloce)
  register(velora.getObjectByName('Velora'),'velora')
  register(world.getObjectByName('Orsini'),'orsini')
  register(world.getObjectByName('Kairo'),'kairo')
  register(falken.getObjectByName('Falken'),'falken')
+ register(veloce.getObjectByName('Veloce'),'veloce')
  register(akari.getObjectByName('Akari'),'akari')
  register(briston.getObjectByName('Briston'),'briston')
  ;({root,body,wheels}=garage.velora)
@@ -173,6 +179,7 @@ export function updateCar(dt){
  const c=car
  recordTraces(c,race.me)
  updateWake(c,race.me,dt)
+ if(speedway.visible)moveSpeedway(c)
  local.move(c.s)
  root.position.set(c.x,c.y+c.bump*.26,c.z)
  align(root,c)
@@ -183,6 +190,7 @@ export function updateCar(dt){
    wheels[i].rotation.x-=speed*dt/wheels[i].position.y
    if(i<2)calipers[i].rotation.y=wheels[i].rotation.y=-c.steer
  }
+ if(c.aero)poseAero(body,c.aero)
  if(vehicle.id==='briston')steerRoadster(garage.briston,c,vehicle)
  materials.Brake.color.set(c.brake>.09?0xffefe0:0xff6047)
  materials.Ruby.color.set(c.brake>.09?0xff2911:0xb6060b)

@@ -12,7 +12,7 @@ new Function('module','exports',js)(data,data.exports)
 const sim=data.exports
 const {parts,part,readWorkshop,changeSetup,installed,prize,award,previewBuild,installBuild}=sim
 
-test('30 verschiedene Teile passen auf alle sechs Fahrzeuge und ändern Fahrwerte',()=>{
+test('30 verschiedene Teile passen auf alle sieben Fahrzeuge und ändern Fahrwerte',()=>{
  assert.equal(parts.length,30)
  assert.equal(new Set(parts.map(p=>p.id)).size,30)
  for(const stock of sim.vehicles){
@@ -298,4 +298,29 @@ test('Akari · Kauf, Wankel-Teile und Drehzahllimit über alle drei Setups',()=>
  assert.deepEqual(tuned.engine.headersMM,[630,630])
  assert.deepEqual(loaded.akari.setups[0],[])
  assert.deepEqual(loaded.akari.setups[2],[])
+})
+
+test('Veloce · Kauf, aktive Anbauteile und Schaltzeiten bleiben pro Setup getrennt',()=>{
+ const stock=previewBuild('veloce',[])
+ assert.deepEqual([stock.mass,stock.ps,stock.nm],[1280,633,540])
+ assert.deepEqual([stock.shiftUp,stock.shiftDown,stock.engine.limit],[.055,.07,9200])
+ assert.ok(Math.abs(stock.load-.42)<.001)
+ const old={akariPurchased:true,akari:{owned:['head'],setups:[['head']]}}
+ const save=readWorkshop(old)
+ assert.equal(sim.purchase(save,stock),false)
+ save.balance=213000
+ assert.ok(sim.purchase(save,stock))
+ assert.equal(save.balance,65000)
+ assert.equal(sim.purchase(save,stock),false)
+ assert.ok(changeSetup(save,'veloce','select',2))
+ for(const id of ['wing','clutch','carbon','headers'])assert.ok(changeSetup(save,'veloce','fit',id))
+ const loaded=readWorkshop(JSON.parse(JSON.stringify(save)))
+ assert.ok(sim.ownsCar(loaded,'akari')&&sim.ownsCar(loaded,'veloce'))
+ assert.deepEqual(installed(loaded.akari),['head'])
+ const tuned=previewBuild('veloce',installed(loaded.veloce))
+ assert.equal(previewBuild('veloce',['carbon']).mass,1244)
+ assert.deepEqual([tuned.shiftUp,tuned.shiftDown,tuned.mass],[.035,.049,1244+3])
+ assert.ok(tuned.activeAero.wingArea>stock.activeAero.wingArea)
+ assert.deepEqual(tuned.engine.headersMM,Array(10).fill(510))
+ assert.deepEqual(loaded.veloce.setups.slice(0,2),[[],[]])
 })

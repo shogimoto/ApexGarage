@@ -38,7 +38,7 @@ function steer() {
   }
 }
 
-for (const [id, units] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken', 8], ['briston', 4], ['akari', 2]]) {
+for (const [id, units] of [['velora', 6], ['orsini', 8], ['kairo', 6], ['falken', 8], ['briston', 4], ['akari', 2], ['veloce', 10]]) {
   test(id + ' · Motorprofil, Beschleunigung und Audio', () => {
     sim.useVehicle(id)
     sim.prepare(true)
@@ -106,7 +106,7 @@ for (const [id,name,metres,height,tunnels] of [
   assert.ok(Math.abs(Math.max(...sim.track.map(p=>p.y))-height)<.001)
   assert.equal(sim.track.length,sim.N)
   assert.equal(sim.at(0).z,sim.at(sim.length).z)
-  for(const carId of ['velora','orsini','kairo','falken','briston','akari']){
+  for(const carId of ['velora','orsini','kairo','falken','briston','akari','veloce']){
     sim.useVehicle(carId)
     sim.prepare(false,1,1)
     sim.launch()
@@ -298,5 +298,69 @@ test('Akari · dosierbarer Heckschlupf auf nassem Asphalt und Rückkehr zum Gera
  }finally{
    cfg.assist=previous.assist
    sim.useCourse(previous.course);sim.useVehicle(previous.car);sim.prepare(false,3,1)
+ }
+})
+
+test('Veloce · V10, Sprintzeiten, siebter Gang und Luftbremse auf der Küstenbrücke',()=>{
+ sim.useCourse('vmax');sim.useVehicle('veloce')
+ try{
+  sim.prepare(true)
+  const {car,race,engineProfile:p}=sim
+  assert.ok(p.midEngine&&!p.twins)
+  assert.deepEqual(p.firingDegrees,p.order.map((_,i)=>72*i))
+  assert.equal(new Set(p.order).size,10)
+  assert.ok(p.order.every((n,i)=>(n<=5)===(i%2===0)))
+  assert.equal(car.aero.angle,0)
+  run(fullThrottle,4)
+  assert.equal(car.aero.mode,'ABTRIEB')
+  run(fullThrottle,100)
+  assert.equal(car.gear,7)
+  assert.ok(car.rpm<=9200)
+  assert.ok(car.u*3.6>320&&car.u*3.6<345)
+  assert.equal(car.aero.mode,'VMAX')
+  assert.ok(car.aero.angle<2)
+  const sprint=race.sprint
+  assert.ok(sprint.peak>=car.u*3.6)
+  assert.equal(sprint.times.length,4)
+  for(const [i,t] of [3.06,7.88,21.97,31.65].entries())assert.ok(Math.abs(sprint.times[i]-t)<.13)
+  assert.ok(car.s>8000&&Math.abs(car.s+car.z)<1e-6)
+  assert.deepEqual(race.me.times,[])
+  assert.deepEqual(race.events,[])
+  const drag=car.aero.drag
+  run({...fullThrottle,rt:0,lt:1},.32)
+  assert.equal(car.aero.angle,59)
+  assert.ok(car.aero.drag>drag*10)
+  assert.equal(car.aero.mode,'LUFTBREMSE')
+  assert.ok(sprint.peak>car.u*3.6+20)
+  sim.prepare(true)
+  assert.deepEqual(race.sprint,{peak:0,times:[]})
+ }finally{
+  sim.useCourse('costa');sim.prepare(true)
+  assert.equal(sim.race.sprint,null)
+  assert.equal(sim.courses.length,4)
+ }
+})
+
+test('Veloce · Abtrieb in Kurven und geringerer Bremsweg mit aktiven Flächen',()=>{
+ sim.useCourse('vmax')
+ const stock=sim.previewBuild('veloce',[])
+ const braking=active=>{
+   sim.useVehicle('veloce',active?stock:{...stock,activeAero:null})
+   sim.prepare(true)
+   Object.assign(sim.car,{u:70,gear:6})
+   for(let n=0;n<1200&&sim.car.u>.2;n++)sim.tick(dt,{...fullThrottle,rt:0,lt:1})
+   return sim.car.s
+ }
+ try{
+  assert.ok(braking(true)<braking(false)-5)
+  sim.useVehicle('veloce');sim.prepare(true)
+  Object.assign(sim.car,{u:70,gear:6})
+  run(fullThrottle,1)
+  const low=sim.car.aero.downforce
+  run({...fullThrottle,stick:.32},.55)
+  assert.equal(sim.car.aero.mode,'ABTRIEB')
+  assert.ok(sim.car.aero.downforce>low*3)
+ }finally{
+  sim.useCourse('costa');sim.prepare(true)
  }
 })

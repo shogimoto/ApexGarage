@@ -1,3 +1,4 @@
+import {poseAero,stowed} from './aero'
 import {poseRoadster} from './roadster'
 import * as T from 'three'
 
@@ -46,7 +47,7 @@ export function makeTrim(model,id,materials,library){
  library.traverse(o=>{
    if(!o.isMesh)return
    const {vehicle,slot}=o.userData
-   if(vehicle===id)attach(o,body)
+   if(vehicle===id)attach(o,id==='veloce'&&slot==='wing'?body.getObjectByName('WingPivot'):body)
    if(vehicle!=='hub')return
    const brake=slot==='ceramic'&&o.material.name==='Ceramic'
    wheels.forEach((hub,i)=>attach(o,brake?model.calipers[i]:hub,Math.sign(hub.position.x)))
@@ -60,6 +61,7 @@ export function fitTrim(model,build){
   if(o.name==='Coachwork'){
    o.position.y=-build.drop
    if(build.id==='briston')poseRoadster(o)
+   if(build.id==='veloce')poseAero(o,stowed())
   }
   if(o.userData.kit)o.visible=parts.includes(o.userData.kit)
   if(o.userData.stockRim)o.visible=!parts.includes('rims')

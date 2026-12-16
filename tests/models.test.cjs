@@ -32,7 +32,7 @@ test('Blender-Exporte enthalten Händlerstudio, Startampel, sieben Fahrer und R�
     for(let i=0;i<position.count;i++)assert.equal(uv.getY(i),position.getY(i),name)
   }
 })
-for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X'],['Falken','Falken-S92'],['Briston','Briston-Seven'],['Akari','Akari-RX-8R']]){
+for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['Kairo','Kairo-R34-X'],['Falken','Falken-S92'],['Briston','Briston-Seven'],['Akari','Akari-RX-8R'],['Veloce','Scuderia-Veloce']]){
   test(name+' wechselt zwischen Serie und Blender-Anbauteilen an Karosserie und allen vier Rädern',async()=>{
     const [scene,kit]=await Promise.all([load(name,source),load('Fitments','Anbauteile')])
     const root=scene.getObjectByName(name),body=root.getObjectByName('Coachwork')
@@ -48,7 +48,8 @@ for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['
       if(o.userData.stockRim||o.userData.stockBrake||o.userData.stockTyre)stock.push(o)
     })
     for(const slot of ['splitter','wing','floor','exhaust']){
-      assert.ok(added.some(o=>o.parent===body&&o.userData.kit===slot&&o.name.startsWith(name.toLowerCase()+'_')),slot)
+      const mount=name==='Veloce'&&slot==='wing'?body.getObjectByName('WingPivot'):body
+      assert.ok(added.some(o=>o.parent===mount&&o.userData.kit===slot&&o.name.startsWith(name.toLowerCase()+'_')),slot)
     }
     const spoiler=root.getObjectByName('DeckSpoiler')
     if(name!=='Orsini')assert.ok(spoiler)
@@ -65,13 +66,13 @@ for(const [name,source] of [['Velora','Velora-GT-S'],['Orsini','Orsini-500R'],['
     }
     for(const tyre of ['sport','rain','slick']){
       const parts=['splitter','wing','floor','exhaust','ceramic','rims',tyre]
-      fitTrim(root,{parts,drop:.03})
+      fitTrim(root,{id:name.toLowerCase(),parts,drop:.03})
       for(const o of added)assert.equal(o.visible,parts.includes(o.userData.kit),o.name)
       assert.ok(stock.every(o=>!o.visible))
       if(spoiler)assert.equal(spoiler.visible,false)
       assert.equal(body.position.y,-.03)
     }
-    fitTrim(root,{parts:[],drop:0})
+    fitTrim(root,{id:name.toLowerCase(),parts:[],drop:0})
     assert.ok(stock.every(o=>o.visible))
     assert.ok(added.every(o=>!o.visible))
     if(spoiler)assert.equal(spoiler.visible,true)
@@ -176,4 +177,25 @@ test('Akari · Radstand, Spiegel und Kontaktflächen stimmen mit dem Fahrwerk ü
  root.getObjectByName('Canopy').traverse(o=>{if(o.isMesh)finishes.add(o.material.name)})
  assert.ok(finishes.has('Polished')&&finishes.has('Smoked'))
  assert.ok(fs.statSync('blender/Akari-Teile.blend').size>0)
+})
+
+test('Veloce · beide Flügel, Aktuatoren und Fahrbahn stammen aus den Blender-Szenen',async()=>{
+ const root=(await load('Veloce','Scuderia-Veloce')).getObjectByName('Veloce')
+ const body=root.getObjectByName('Coachwork'),pivot=body.getObjectByName('WingPivot')
+ assert.ok(body.getObjectByName('CarbonCell'))
+ assert.equal(body.getObjectByName('DeckSpoiler').parent,pivot)
+ const {poseAero,stowed}=await import('../src/aero.js')
+ poseAero(body,{angle:59,raise:.196,flaps:1})
+ assert.ok(Math.abs(pivot.position.y-1.118)<1e-5)
+ assert.ok(Math.abs(pivot.rotation.x+59*Math.PI/180)<1e-5)
+ assert.ok(body.getObjectByName('WingRams').scale.y>2)
+ assert.ok(body.getObjectByName('FrontFlaps').rotation.x<0)
+ poseAero(body,stowed())
+ assert.equal(pivot.position.y,pivot.userData.restHeight)
+ const span=await load('Strada','CostaSol-Vmax')
+ const road=span.getObjectByName('Ponte').getObjectByName('Tarmac').geometry
+ road.computeBoundingBox()
+ assert.equal(road.boundingBox.max.z-road.boundingBox.min.z,384)
+ assert.equal(road.boundingBox.max.y,0)
+ assert.equal(fs.statSync('assets/vmax-probes.bin').size,96*96*48*4)
 })
