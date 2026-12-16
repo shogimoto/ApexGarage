@@ -53,6 +53,8 @@ Für den Ton wird dieselbe `motor.js` zusätzlich als Quelltext in `#apex-engine
 
 `Chamber` berechnet die Zylinder- bzw. Kammerprozesse, `PipeNetwork` koppelt die Einlass- und Auslasskanäle, `Radiation` liefert das Stereosignal. [acoustics.js](src/acoustics.js) ergänzt Wand- und Deckenreflexionen sowie einen gefalteten Nachhall. Wind, Reifen und Startsignale sind separate Klangquellen.
 
+Beim [Luma E](VEHICLE_GUIDE.md#elektroantrieb-des-luma-e) berechnet `makeTorqueMap()` das Drehmoment aus Motorstrom- und Leistungsgrenze sowie dem Schubmoment für die Rekuperation. Die Fahrphysik begrenzt die Zugkraft an der Vorderachse und liefert die Radleistung in `car.motorKW`. Bei einem elektrischen Profil verwendet `Engine` für den Ton das Getriebemodell `ReductionGear` im selben Audioprozessor.
+
 ## Spielstand und Wertung
 
 Der Schlüssel im `localStorage` lautet `apex-costa-sol-v1`. Online- und Dateiversionen können verschiedene Speicherbereiche haben. Beim Testen ein eigenes Browserprofil verwenden und bestehende Nutzerdaten erhalten.

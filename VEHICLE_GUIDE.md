@@ -20,7 +20,7 @@ Die Spalten für Leistung und Drehmoment stammen aus den Serienkennfeldern von [
 | `venom` | [Detroit Venom](blender/Detroit-Venom.blend) | `Venom` / `Plum` | 876 / 1.020 | 6.600 | Kompressor-V8 und dreistufige Traktionskontrolle |
 | `luma` | [Luma E](blender/Luma-E.blend) | `Luma` / `Mint` | 136 / 245 | 10.000 | Elektromotor, Frontantrieb, feste Übersetzung |
 
-### Elektroantrieb im Entwicklungsbuild
+### Elektroantrieb des Luma E
 
 [Generator](blender/luma.py) · [GLB](assets/models/Luma.glb) · Händler über `?probe=luma`. Das Profil `electric` verwendet ein strom- und leistungsbegrenztes Kennfeld mit negativem Schubmoment. Die Fahrphysik bindet die Motordrehzahl direkt an die Räder. `fwd` leitet die Zugkraft an die Vorderachse und schließt Heckantriebsrennen aus. `ReductionGear` bildet die Gehäuseantwort auf die Zahneingriffe ab. Das Modell benötigt keine Zylinder oder Abgasrohre.
 

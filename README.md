@@ -6,11 +6,17 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
-## In Entwicklung · Luma E
+## Luma E · Elektrischer Kleinwagen
 
-Der elektrische Fünftürer kostet im Entwicklungsbuild 24.000 Cr. Wähle im Händler **Luma E** und drücke **T** oder **X** für eine kostenlose Probefahrt. Bei 100 kW (136 PS) und 245 Nm zieht der Fronttriebler ohne Gangwechsel durch. Nimm vor der Kurve den Fuß vom Gas. Die Anzeige wechselt von der Radleistung zur Rekuperation. Der Prototyp simuliert die Bremswirkung ohne Akkustand oder Reichweitenlimit.
+[**Kostenlose Probefahrt öffnen**](https://shogimoto.github.io/ApexGarage/?probe=luma) · [Blender-Modell herunterladen](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/blender/Luma-E.blend)
 
-In der Werkstatt gibt es 15 Teile und drei Setups. Der Sport-Inverter erhöht die Leistung auf 115 kW und das Drehmoment auf 265 Nm. Die veröffentlichten Downloads und die Browserfassung bleiben auf dem vorherigen Stand.
+![Der mintgrüne Luma E im Fahrzeughandel](docs/screenshots/Luma-Haendler.jpg)
+
+Der Luma E ist das erste Elektroauto in Apex Garage. Der Fünftürer kostet **24.000 Cr.** und liefert **100 kW (136 PS)** und **245 Nm** an die Vorderräder. Drücke beim Händler **T** oder **X** für eine kostenlose Probefahrt. Die feste Übersetzung ermöglicht eine durchgehende Beschleunigung ohne Gangwechsel.
+
+Nimm vor der Kurve den Fuß vom Gas. Der Elektromotor bremst über die Vorderachse ab und das HUD zeigt die Rekuperationsleistung an. Das Spiel simuliert die Bremswirkung ohne Akkustand oder Reichweitenlimit.
+
+In der Werkstatt gibt es **15 Teile und drei Setups**. Der Sport-Inverter erhöht die Leistung auf 115 kW und das Drehmoment auf 265 Nm.
 
 ## Schwarzwaldring · Deutschland
 
@@ -262,7 +268,7 @@ Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.00
 
 ## Modelle in Blender öffnen
 
-[**Alle 23 Blender-Szenen herunterladen · ZIP (47,52 MiB)**](dist/ApexGarage-Blender.zip?raw=true)
+[**Alle 24 Blender-Szenen herunterladen · ZIP (48,57 MiB)**](dist/ApexGarage-Blender.zip?raw=true)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -271,7 +277,7 @@ Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer
 | Blender-Datei | Inhalt |
 | --- | --- |
 | [Showroom.blend](blender/Showroom.blend) | Händlerstudio mit Drehteller, Lichtfeldern, Wandlamellen und Apex-Logo |
-| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend), [Falken-S92.blend](blender/Falken-S92.blend), [Briston-Seven.blend](blender/Briston-Seven.blend), [Akari-RX-8R.blend](blender/Akari-RX-8R.blend), [Scuderia-Veloce.blend](blender/Scuderia-Veloce.blend), [Detroit-Venom.blend](blender/Detroit-Venom.blend) | Die acht spielbaren Autos mit separaten Radgruppen und Karosserien |
+| [Velora-GT-S.blend](blender/Velora-GT-S.blend), [Orsini-500R.blend](blender/Orsini-500R.blend), [Kairo-R34-X.blend](blender/Kairo-R34-X.blend), [Falken-S92.blend](blender/Falken-S92.blend), [Briston-Seven.blend](blender/Briston-Seven.blend), [Akari-RX-8R.blend](blender/Akari-RX-8R.blend), [Scuderia-Veloce.blend](blender/Scuderia-Veloce.blend), [Detroit-Venom.blend](blender/Detroit-Venom.blend), [Luma-E.blend](blender/Luma-E.blend) | Die neun spielbaren Autos mit separaten Radgruppen und Karosserien |
 | [CostaSol-Vmax.blend](blender/CostaSol-Vmax.blend) | Küstenbrücke mit Fahrbahn, Schrägseilen, Messportal und Leuchtturminsel |
 | [Anbauteile.blend](blender/Anbauteile.blend) | Modellspezifische Frontsplitter, Heckflügel, Diffusoren und Endrohre sowie gemeinsame Schmiedefelgen, Keramikbremsen und drei Reifensätze |
 | [Tuning.blend](blender/Tuning.blend), [Kairo-Teile.blend](blender/Kairo-Teile.blend) und [Akari-Teile.blend](blender/Akari-Teile.blend) | Einzelmodelle für die Werkstatt mit je fünf zusätzlichen Teilen für Kairo und Akari |
@@ -463,7 +469,7 @@ Das Spiel wählt zunächst **MSAA**, bei fehlender Unterstützung **FXAA**. Mit 
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (33,79 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (34,34 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle sechs Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -485,6 +491,7 @@ Für eine freie Probefahrt öffnest du den **Händler** in der Garage oder in de
 | Akari RX-8R | 1,3 l Zweischeiben-Wankel | 290 PS | 222 Nm | 1.090 kg |
 | Scuderia Veloce | 5,2 l V10 | 633 PS | 540 Nm | 1.280 kg |
 | Detroit Venom | 6,4 l Kompressor-V8 | 876 PS | 1.020 Nm | 1.820 kg |
+| Luma E | Elektromotor | 100 kW (136 PS) | 245 Nm | 1.500 kg |
 
 ![Kostenlose Probefahrt mit dem Kairo auf Costa Sol](docs/screenshots/Kairo-Probefahrt.jpg)
 
@@ -525,7 +532,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle sechs Strecken, die Menüeingaben, alle neun Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle sechs Strecken, die Menüeingaben, alle neun Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen die 30 Teile je Verbrenner und die 15 Teile des Luma E, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, die Pokalwertung, die Wiederaufnahme einer Serie, Preisautos und Sternboni.
 - [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
@@ -543,10 +550,10 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src/tuning.js](src/tuning.js) und [src/buildCar.js](src/buildCar.js) | Teilekatalog, Käufe, Setups, Prämien und Berechnung der Fahrzeugdaten |
 | [src/career.js](src/career.js) und [src/careerMenu.js](src/careerMenu.js) | Rennkalender, Zulassung, Meisterschaften, Sterne und Preisautos |
 | [src/licenses.js](src/licenses.js), [src/school.js](src/school.js) und [src/trainingTrack.js](src/trainingTrack.js) | Prüfungen, Bewertung, Fahrschule und Positionen der Hütchen |
-| [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für R4, V6, V8, V10, R6 Biturbo und Zweischeiben-Wankel |
+| [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für R4, V6, V8, V10, R6 Biturbo, Zweischeiben-Wankel und Elektromotor |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Alle 22 Szenen und die Python-Skripte für Blender |
+| [blender](blender/) | Alle 24 Szenen und die Python-Skripte für Blender |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
@@ -568,7 +575,7 @@ npm run build
 
 [fitments.py](blender/fitments.py) übernimmt den Velora aus Costa Sol, trennt seinen Serienflügel ab und erzeugt `Velora.glb` und `Fitments.glb`. [trackside.py](blender/trackside.py) liest die Fahrer aus [race.js](src/race.js) und verwendet den separaten Velora für die Aufstellung. In der Sammlung `05 | Driving school` teilen sich Gummifuß, orangefarbener Kegel und weiße Streifen den Ursprung am Boden. Das Spiel lädt sie aus `Trackside.glb` und richtet jedes Hütchen an der Neigung der Strecke aus. [showroom.py](blender/showroom.py) erzeugt `Showroom.glb`.
 
-Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen acht Fahrzeugen.
+Beim manuellen Export der Anbauteile müssen die benutzerdefinierten Eigenschaften `vehicle` und `slot` erhalten bleiben. Die Radteile sind um die Radnabe modelliert. Die übergeordneten Gruppen dienen der Anordnung in Blender. [trim.js](src/trim.js) befestigt die Bremssättel am Radträger, damit sie beim Lenken mitgehen und sich beim Fahren nur die Scheiben mit dem Rad drehen. Die Modelltests laden die GLB-Dateien und prüfen den Einbau sowie die Rückkehr zum Serienzustand bei allen neun Fahrzeugen.
 
 ### Detroit Venom in Blender bearbeiten
 
@@ -693,7 +700,7 @@ blender -b blender/SilverValley.blend --python-exit-code 1 -P blender/nero_probe
 npm run build
 ```
 
-Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 22 Szenen.
+Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 24 Szenen.
 
 ### Neo Tokyo in Blender bearbeiten
 

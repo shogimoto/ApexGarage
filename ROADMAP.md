@@ -4,21 +4,21 @@
 
 Der Schwarzwaldring ist als sechster Rundkurs in die Streckenauswahl integriert. Die [Offline-Fassung](dist/ApexGarage-CostaSol.zip) enthält den Kurs für freie Rennen, Zeitfahren und Probefahrten. Karriere und Fahrschule behalten ihre bisherigen Strecken.
 
-## Entwicklungsstand · Luma E
+## Luma E · Erprobung
 
-Der [Luma E](blender/Luma-E.blend) ergänzt den Fuhrpark lokal als neuntes Fahrzeug. Frontantrieb, Rekuperation, Händler und 15 Werkstattteile sind integriert. Vor der Veröffentlichung stehen die Erprobung mit physischem Controller, die Beurteilung des Getriebegeräuschs auf Lautsprechern und die Aktualisierung der Spielpakete an.
+Der [Luma E](blender/Luma-E.blend) ergänzt den Fuhrpark als neuntes Fahrzeug. [Die Probefahrt](https://shogimoto.github.io/ApexGarage/?probe=luma) öffnet den Händler. Frontantrieb, Rekuperation und 15 Werkstattteile sind integriert. Offen sind Fahrtests mit einem physischen Controller und die Beurteilung des Getriebegeräuschs auf Lautsprechern.
 
 ## Bereits veröffentlicht
 
 | Bereich | Bestand | Quelle |
 | --- | --- | --- |
 | Strecken | Costa Sol, Passo Nero, Neo Tokyo, Silver Valley, Red Canyon und Schwarzwaldring mit Höhenprofil und je drei Vorschaukameras. Die Vmax-Gerade ist eine eigene Händlerfahrt für den Veloce. | [Routen](src/physics.js) · [Kameras](src/courseView.js) |
-| Fuhrpark | Acht Fahrzeuge. Velora GT-S und Orsini 500 R gehören zur Startgarage. Sechs weitere Modelle sind über den Händler erhältlich. | [Fahrzeugübersicht](VEHICLE_GUIDE.md) · [Händler](src/dealer.js) |
-| Werkstatt | 45.000 Cr. Startguthaben, 30 Teile je Fahrzeug, drei Setups, Lackwahl und Probefahrten | [Katalog und Besitz](src/tuning.js) · [Garage](src/home.js) |
+| Fuhrpark | Neun Fahrzeuge. Velora GT-S und Orsini 500 R gehören zur Startgarage. Sieben weitere Modelle sind über den Händler erhältlich. | [Fahrzeugübersicht](VEHICLE_GUIDE.md) · [Händler](src/dealer.js) |
+| Werkstatt | 45.000 Cr. Startguthaben, 30 Teile je Verbrenner und 15 für den Luma E, drei Setups, Lackwahl und Probefahrten | [Katalog und Besitz](src/tuning.js) · [Garage](src/home.js) |
 | Fahren | Zeitfahren mit getrennten Bestzeiten für Serie und Tuning, Rennen gegen sieben KI-Fahrer, drei Schwierigkeitsgrade, Startampel und Rundenauswertung | [Rennen](src/race.js) · [Spielablauf](src/main.js) |
 | Fahrschule | 16 Prüfungen in B, A, I und S. Bronze, Silber und Gold, gestaffelte Prämien und orange-weiße Hütchen | [Prüfungen](src/licenses.js) · [Markierungen](src/trainingTrack.js) |
 | Karriere | Fünf Stufen, 20 Veranstaltungen, 29 Läufe, fünf Pokale und maximal 60 Sterne. Preisautos sind Falken S92 und Kairo R34-X. | [Kalender und Regeln](src/career.js) |
-| Auslieferung | Einzelne Offline-HTML, Spiel-ZIP, 22 bearbeitbare Blender-Szenen im Modellarchiv und eine Browserfassung über GitHub Pages | [Downloads](dist/) · [Veröffentlichung](ARCHITECTURE.md#spielversion-veröffentlichen) |
+| Auslieferung | Einzelne Offline-HTML, Spiel-ZIP, 24 bearbeitbare Blender-Szenen im Modellarchiv und eine Browserfassung über GitHub Pages | [Downloads](dist/) · [Veröffentlichung](ARCHITECTURE.md#spielversion-veröffentlichen) |
 
 ## Schwarzwaldring · Erprobung
 
@@ -28,7 +28,7 @@ Der [Luma E](blender/Luma-E.blend) ergänzt den Fuhrpark lokal als neuntes Fahrz
 
 ## Red Canyon · Erprobung
 
-- [Fahrlinie](src/physics.js) · `canyon` umfasst 4.800 m, 16 Kurven und 95 m Höhenunterschied. Die [Fahrtests](tests/driving.test.cjs) prüfen alle acht Fahrzeuge, sieben Gegner, die Startgerade, die Bergabpassage und Staub am Fahrbahnrand.
+- [Fahrlinie](src/physics.js) · `canyon` umfasst 4.800 m, 16 Kurven und 95 m Höhenunterschied. Die [Fahrtests](tests/driving.test.cjs) prüfen alle neun Fahrzeuge, sieben Gegner, die Startgerade, die Bergabpassage und Staub am Fahrbahnrand.
 - [Szene](blender/RedCanyon.blend) · Der [Generator](blender/red_canyon.py) baut drei offene Felstore, Tankstellen und Motels. Die [Modelltests](tests/models.test.cjs) prüfen die komplette Asphaltbreite, die UV-Naht, das Garagenschild und die Panoramen.
 - **Nächste Fahrtests** · Mit einem echten Xbox-Controller Bremspunkte vor Kurve 10 und den Kurven 12 und 13 vergleichen. Die Sicht durch das erste Tor bei tief stehender Sonne und das Hitzeflimmern bei unterschiedlichen Auflösungen prüfen. Die Schwierigkeit von drei Sternen nach den Fahrtests bewerten.
 
