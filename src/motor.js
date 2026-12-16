@@ -519,8 +519,46 @@ class Radiation{
   }
 }
 
+export const luma={electric:true,idle:0,limit:10000,watts:100000,torque:245,regen:55}
+
+// Jeder Zahneingriff regt das Getriebegehäuse an. Der Impuls verteilt
+// sich anteilig auf zwei Abtastwerte, die Gehäuseantwort klingt frei ab.
+class ReductionGear{
+  constructor(profile,fs){
+    this.map=makeTorqueMap(profile)
+    this.fs=fs
+    this.rpm=this.target=this.teeth=this.pending=this.last=this.previous=this.load=0
+    const decay=Math.exp(-3500/fs)
+    this.a=2*decay*Math.cos(2*Math.PI*1650/fs)
+    this.b=decay*decay
+  }
+  control(rpm,gas,cut,cam){
+    this.target=rpm
+    this.load=(cam===0?.65:1)*(.18+Math.abs(torqueAt(this.map,rpm,cut?0:gas))/245)
+  }
+  render(left,right){
+    for(let i=0;i<left.length;i++){
+      this.rpm+=(this.target-this.rpm)*90/this.fs
+      const step=this.rpm*13/(60*this.fs)
+      let impulse=this.pending
+      this.pending=0
+      this.teeth+=step
+      if(this.teeth>=1){
+        this.teeth-=1
+        const fraction=this.teeth/step
+        impulse+=fraction
+        this.pending=1-fraction
+      }
+      const y=this.a*this.last-this.b*this.previous+(impulse-step)*.009*this.load
+      this.previous=this.last
+      left[i]=right[i]=this.last=y
+    }
+  }
+}
+
 export class Engine{
   constructor(profile,sampleRate){
+    if(profile.electric)return new ReductionGear(profile,sampleRate)
     const g=geometry(profile)
     this.p=profile
     this.fs=sampleRate
@@ -649,6 +687,14 @@ export class Engine{
 // over its full cycle and subtracting a speed-dependent friction mean pressure.
 // Baking this grid decouples tire physics from audio callbacks and mute state.
 export function makeTorqueMap(p){
+  if(p.electric){
+    // Konstantmoment bis zur Leistungsgrenze, danach Feldschwächung.
+    return Array.from({length:Math.ceil(p.limit/600)},(_,i)=>{
+      const omega=(i+1)*600*Math.PI/30
+      const torque=Math.min(p.torque,p.watts/omega)
+      return [-Math.min(p.regen,30000/omega),torque*.25,torque*.5,torque*.75,torque]
+    })
+  }
   const g=geometry(p),count=p.order.length*g.faces
   const secondsPerRPM=g.cycle/6,shaftRadians=g.cycle*rad
   // Approximate the time-averaged runner pressure loss on the steady bench.

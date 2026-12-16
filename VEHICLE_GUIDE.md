@@ -18,6 +18,13 @@ Die Spalten für Leistung und Drehmoment stammen aus den Serienkennfeldern von [
 | `akari` | [Akari RX-8R](blender/Akari-RX-8R.blend) | `Akari` / `Kurenai` | 290 / 222 | 9.500 | Zwei Rotoren, zusätzlicher Lenkwinkel beim Gegenlenken |
 | `veloce` | [Scuderia Veloce](blender/Scuderia-Veloce.blend) | `Veloce` / `Giallo` | 633 / 540 | 9.200 | Mittelmotor, V10 und aktive Aerodynamik |
 | `venom` | [Detroit Venom](blender/Detroit-Venom.blend) | `Venom` / `Plum` | 876 / 1.020 | 6.600 | Kompressor-V8 und dreistufige Traktionskontrolle |
+| `luma` | [Luma E](blender/Luma-E.blend) | `Luma` / `Mint` | 136 / 245 | 10.000 | Elektromotor, Frontantrieb, feste Übersetzung |
+
+### Elektroantrieb im Entwicklungsbuild
+
+[Generator](blender/luma.py) · [GLB](assets/models/Luma.glb) · Händler über `?probe=luma`. Das Profil `electric` verwendet ein strom- und leistungsbegrenztes Kennfeld mit negativem Schubmoment. Die Fahrphysik bindet die Motordrehzahl direkt an die Räder. `fwd` leitet die Zugkraft an die Vorderachse und schließt Heckantriebsrennen aus. `ReductionGear` bildet die Gehäuseantwort auf die Zahneingriffe ab. Das Modell benötigt keine Zylinder oder Abgasrohre.
+
+`lumaPurchased` ist bei alten Spielständen zunächst falsch. Die 15 Teile nutzen vorhandene Einbauplätze und Radmodelle. `ecu` bezeichnet hier den Sport-Inverter. Zum Export nur `blender -b --factory-startup --python-exit-code 1 -P blender/luma.py` ausführen.
 
 ## 1. Motor und Fahrwerk festlegen
 
@@ -82,7 +89,7 @@ Der erste Schritt erzeugt [Detroit-Venom.blend](blender/Detroit-Venom.blend) und
 
 ## 4. Werkstatt und Tests
 
-`catalogue(id)` stellt 30 Teile in sechs Gruppen bereit. `slot` steuert, welche Teile einander ersetzen. Die drei Setups A, B und C teilen das Lager eines Autos. `previewBuild(id, ids)` berechnet eine Vorschau, `changeSetup()` verbucht den Kauf oder Wechsel und `installBuild()` übernimmt das Setup. Erhalte bestehende Teile-IDs. Beim Venom bezeichnet `turbo` die kleinere Kompressor-Riemenscheibe.
+Für Verbrenner stellt `catalogue(id)` 30 Teile in sechs Gruppen bereit. `slot` steuert, welche Teile einander ersetzen. Die drei Setups A, B und C teilen das Lager eines Autos. `previewBuild(id, ids)` berechnet eine Vorschau, `changeSetup()` verbucht den Kauf oder Wechsel und `installBuild()` übernimmt das Setup. Erhalte bestehende Teile-IDs. Beim Venom bezeichnet `turbo` die kleinere Kompressor-Riemenscheibe.
 
 [fitments.py](blender/fitments.py) benötigt die Maße der Anbauteile und die Endrohrpositionen. Erhalte beim Export die Eigenschaften `vehicle` und `slot` mit `export_extras=True`. Gemeinsame Radteile verwenden `vehicle = 'hub'`. [tuning.py](blender/tuning.py) liefert die separaten Teilebilder. Stimme neue Bildpositionen, Kennzahlen und Texte mit [workshop.js](src/workshop.js) und [ui.html](src/ui.html) ab.
 

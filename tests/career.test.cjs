@@ -141,3 +141,10 @@ test('Karriere · Punktgleichheit nach Siegen, dann nach dem letzten Lauf auflö
  assert.equal(classifyCup([heat(1),heat(2)])[0].id,0)
  assert.equal(classifyCup([heat(2),heat(1)])[0].id,player)
 })
+
+test('Luma E · Frontantrieb erfüllt weder Heck- noch Allradpflicht',()=>{
+ const v=previewBuild('luma',[])
+ assert.equal(data.exports.eligible({rear:true},v),false)
+ assert.equal(data.exports.eligible({awd:true},v),false)
+ assert.equal(data.exports.eligible({stock:true,limit:150},v),true)
+})

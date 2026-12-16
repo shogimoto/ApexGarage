@@ -82,7 +82,7 @@ function drawDial(){
  let v=Math.round(Math.hypot(car.u,car.v)*3.6),rpm=Math.min(1,car.rpm/scale)
  const drift=vehicle.drift&&car.u>4?Math.round(-Math.atan2(car.v,car.u)*180/PI):0
  const shaft=Math.round(car.rpm/10)*10
- const key=[vehicle.id,v,car.blower?.boost.toFixed(2),car.tc&&cfg.tractionMode,Math.round((car.tc?.reduction??0)*100),car.aero?.mode,Math.round(car.aero?.angle??0),drift,vehicle.drift?shaft:0,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
+ const key=[vehicle.id,v,Math.round(car.motorKW),car.blower?.boost.toFixed(2),car.tc&&cfg.tractionMode,Math.round((car.tc?.reduction??0)*100),car.aero?.mode,Math.round(car.aero?.angle??0),drift,vehicle.drift?shaft:0,Math.round(rpm*500),car.gear,car.gas,car.brake,Math.round(car.split*100),car.turbo?.boost.toFixed(2)].join()
  if(key===lastDial)return
  lastDial=key
  g.setTransform(2,0,0,2,360,360);g.clearRect(-180,-180,360,288)
@@ -98,10 +98,15 @@ function drawDial(){
  g.save();g.rotate(a0+span*rpm)
  g.beginPath();g.moveTo(164,0);g.lineTo(120,-4);g.lineTo(118,4);g.closePath();g.fillStyle=accent;g.fill();g.restore()
  g.textAlign='center'
- g.save();g.translate(0,-65);g.transform(1,0,-.1,1,0,0);g.fillStyle=accent;g.beginPath();g.roundRect(-18,-17,36,35,5);g.fill();label(car.gear<0?'R':car.gear,0,12,34,'#0d1624',700,false);g.restore()
+ g.save();g.translate(0,-65);g.transform(1,0,-.1,1,0,0);g.fillStyle=accent;g.beginPath();g.roundRect(-18,-17,36,35,5);g.fill();label(car.gear<0?'R':vehicle.engine.electric?'D':car.gear,0,12,34,'#0d1624',700,false);g.restore()
  label(v,-3,40,107,white,800)
  label('KM/H',0,67,19,'#fffeff')
- $('telemetry').hidden=!car.turbo&&!vehicle.drift&&!car.aero&&!car.blower
+ $('telemetry').hidden=!car.turbo&&!vehicle.drift&&!car.aero&&!car.blower&&!vehicle.engine.electric
+ if(vehicle.engine.electric){
+   $('telemetry').ariaLabel='Radleistung und Rekuperation'
+   write($('boost'),Math.abs(Math.round(car.motorKW))+' kW')
+   write($('split'),car.motorKW<-.5?'REKUPERATION':'FRONTANTRIEB')
+ }
  $('telemetry').classList.toggle('limiting',(car.tc?.reduction??0)>.015)
  if(car.blower){
    $('telemetry').ariaLabel='Kompressordruck und Eingriff der Traktionskontrolle'

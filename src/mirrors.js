@@ -27,9 +27,9 @@ let body,glass,vehicle,turn=0,slot=0,mirrorMaterial
 const distant=[],culled=[]
 export function installMirrors(root){
  vehicle=root
- const open=root.name==='Briston',mid=root.name==='Veloce',muscle=root.name==='Venom'
- const x=open?.745:mid?1.095:muscle?1.116:1.077,y=open?.899:mid?.902:muscle?1.039:.952
- wings.forEach((v,i)=>v.offset.set((i?1:-1)*x,y,open?.094:mid?-.744:muscle?-.507:-.51))
+ const compact=root.name==='Luma',open=root.name==='Briston',mid=root.name==='Veloce',muscle=root.name==='Venom'
+ const x=compact?.966:open?.745:mid?1.095:muscle?1.116:1.077,y=compact?1.071:open?.899:mid?.902:muscle?1.039:.952
+ wings.forEach((v,i)=>v.offset.set((i?1:-1)*x,y,compact?-.492:open?.094:mid?-.744:muscle?-.507:-.51))
  centre.offset.set(0,open?1.054:mid?1.081:muscle?1.27:1.23,open?.105:.32)
  body=root.getObjectByName('Coachwork')
  // Only the two silver lenses in the Canopy assembly. Do this after building
@@ -39,7 +39,7 @@ export function installMirrors(root){
  })
  glass.castShadow=false
  for(const lens of [...wings,centre])lens.stamp=-Infinity
- const lensBox=[x,y,open?.184:muscle?.23:.218,open?.092:muscle?.088:.078]
+ const lensBox=[x,y,compact?.206:open?.184:muscle?.23:.218,compact?.096:open?.092:muscle?.088:.078]
  if(mirrorMaterial){
    mirrorMaterial.uniforms.box.value.set(...lensBox)
    glass.material=mirrorMaterial;return

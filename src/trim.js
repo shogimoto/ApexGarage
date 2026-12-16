@@ -15,8 +15,8 @@ export function makeTrim(model,id,materials,library){
    mesh.castShadow=mesh.receiveShadow=true
    mesh.visible=false
    mesh.scale.x=side
-   const exposed=id==='briston'&&source.userData.vehicle==='hub'
-   if(exposed)mesh.scale.x*=(parent.position.z<0?.103:.12)/.141
+   const exposed=(id==='briston'||id==='luma')&&source.userData.vehicle==='hub'
+   if(exposed)mesh.scale.x*=(id==='luma'?.104:parent.position.z<0?.103:.12)/.141
    if(exposed||kit==='sport'||kit==='rain'||kit==='slick'){
      const radius=parent.position.y/.352
      mesh.scale.y=mesh.scale.z=radius

@@ -6,6 +6,12 @@
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
 
+## In Entwicklung · Luma E
+
+Der elektrische Fünftürer kostet im Entwicklungsbuild 24.000 Cr. Wähle im Händler **Luma E** und drücke **T** oder **X** für eine kostenlose Probefahrt. Bei 100 kW (136 PS) und 245 Nm zieht der Fronttriebler ohne Gangwechsel durch. Nimm vor der Kurve den Fuß vom Gas. Die Anzeige wechselt von der Radleistung zur Rekuperation. Der Prototyp simuliert die Bremswirkung ohne Akkustand oder Reichweitenlimit.
+
+In der Werkstatt gibt es 15 Teile und drei Setups. Der Sport-Inverter erhöht die Leistung auf 115 kW und das Drehmoment auf 265 Nm. Die veröffentlichten Downloads und die Browserfassung bleiben auf dem vorherigen Stand.
+
 ## Schwarzwaldring · Deutschland
 
 **6,80 km · 32 Kurven · 185 m Höhenunterschied · ★★★★★**
@@ -138,7 +144,7 @@ Aus der Verfolgeransicht gelangst du mit **viermal Y** oder **viermal C** ins Co
 
 ![Cockpit des Seven mit analogen Instrumenten und Spiegeln auf Passo Nero](docs/screenshots/Briston-Cockpit.jpg)
 
-Probiere in der Karriere **I2 · Leichtfüßig am Pass**. Der Seven liegt deutlich unter der Grenze von 1.400 kg. In der Werkstatt stehen pro Wagen 30 Teile und drei Setups zur Verfügung. Beim Seven kannst du unter anderem Einzeldrosselklappen, einen Titan-Seitenauspuff und leichtere Karosserieteile montieren.
+Probiere in der Karriere **I2 · Leichtfüßig am Pass**. Der Seven liegt deutlich unter der Grenze von 1.400 kg. In der Werkstatt stehen für jeden Verbrenner 30 Teile und drei Setups zur Verfügung. Beim Seven kannst du unter anderem Einzeldrosselklappen, einen Titan-Seitenauspuff und leichtere Karosserieteile montieren.
 
 [Seven beim Händler](docs/screenshots/Briston-Haendler.jpg) · [Verfolgeransicht im Bergdorf](docs/screenshots/Briston-Fahrt.jpg)
 
@@ -519,7 +525,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle sechs Strecken, die Menüeingaben, alle acht Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle sechs Strecken, die Menüeingaben, alle neun Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, die Pokalwertung, die Wiederaufnahme einer Serie, Preisautos und Sternboni.
 - [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.

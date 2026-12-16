@@ -1,7 +1,7 @@
 import {tractionState,tractionThrottle,rearAxle} from './traction'
 import {activeAero,stowed,actuate} from './aero'
 import {buildCar} from './buildCar'
-import {velora,orsini,kairo,falken,briston,akari,veloce,venom,Supercharger,beltPressure,beltTorque,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
+import {velora,orsini,kairo,falken,briston,akari,veloce,venom,luma,Supercharger,beltPressure,beltTorque,torqueAt,TwinTurbo,equilibrium,densityGain} from './motor'
 const stock=[
  {id:'velora',name:'Velora',model:'GT-S',engine:velora,litres:'3,5 l V6',mass:1340,
   color:'#ff4322',description:'Kurzer Radstand und wenig Gewicht für schnelle Richtungswechsel.',
@@ -51,7 +51,12 @@ const stock=[
   halfWidth:1.027,halfLength:2.49,rearTrack:1.742,revCeiling:6600,
   chassis:{axleInertia:3.32,centreHeight:.565,turnIn:.994,steerRate:15,roll:1.29,transfer:1.28,
    rearStiffness:12.65,powerSlip:.935,slipFalloff:.26,stability:1.37,yawDamping:.44,
-   dry:1.045,wet:.972,aero:.00019}}
+   dry:1.045,wet:.972,aero:.00019}},
+ {id:'luma',name:'Luma',model:'E',engine:luma,litres:'Elektromotor',mass:1500,price:24000,
+  color:'#16cfbc',description:'Volles Drehmoment ab dem ersten Meter. Lupfe vor der Kurve, um mit der Vorderachse Energie zurückzugewinnen.',
+  fwd:true,final:8.28,gears:[1,1],up:luma.limit,down:0,launch:0,
+  front:1.14,rear:1.45,load:1.45/2.59,inertia:1.57,resistance:.000286,traction:.46,radius:.319,
+  halfWidth:.87,halfLength:2.04,rearTrack:1.5,chassis:{centreHeight:.47,roll:1.09,aero:.0001}}
 ]
 export const vehicles=stock.map(v=>buildCar(v))
 export let vehicle=vehicles[0],engineProfile=vehicle.engine
@@ -255,7 +260,7 @@ export function reset(s=0){
  Object.assign(car,{blower:engineProfile.blower?new Supercharger(engineProfile):null,
    tc:vehicle.axleInertia?tractionState():null,inlet:0,aero:vehicle.activeAero?stowed():null,turbo:engineProfile.twins?new TwinTurbo(engineProfile.twins):null,
    hand:false,wheelSlip:0,
-   coupling:vehicle.awd?.preload||0,split:vehicle.awd?.preload||0,frontDrive:0,rearDrive:0,...p,s:course.straight?s:wrap(s,length),yaw:p.a,u:0,v:0,w:0,turn:0,steer:0,d:0,gear:1,rpm:engineProfile.idle,cut:false,shift:0,reverse:0,g:0,ax:0,ay:0,roll:0,tilt:p.grade,slip:0,bump:0,brake:0,gas:0,impact:0,skid:0})
+   coupling:vehicle.awd?.preload||0,split:vehicle.awd?.preload||0,frontDrive:0,rearDrive:0,motorKW:0,...p,s:course.straight?s:wrap(s,length),yaw:p.a,u:0,v:0,w:0,turn:0,steer:0,d:0,gear:1,rpm:engineProfile.idle,cut:false,shift:0,reverse:0,g:0,ax:0,ay:0,roll:0,tilt:p.grade,slip:0,bump:0,brake:0,gas:0,impact:0,skid:0})
 }
 reset()
 
@@ -293,7 +298,7 @@ export function tick(h,input){
  rpm=(s+c.wheelSlip)*ratio[max(0,c.gear)]*rpmPerMS
  const launch=motor.idle+th*vehicle.launch
  const coupling=clamp((rpm-motor.idle)/800,0,1)
- c.rpm=damp(c.rpm,clamp(max(rpm,launch),motor.idle,vehicle.revCeiling??(motor.limit+100)),20/vehicle.flywheel,h)
+ c.rpm=motor.electric?rpm:damp(c.rpm,clamp(max(rpm,launch),motor.idle,vehicle.revCeiling??(motor.limit+100)),20/vehicle.flywheel,h)
  c.cut=c.shift>Math.min(.065,vehicle.shiftUp*.4) || rpm>motor.limit || (th<.025 && c.rpm>1650) || (rev&&s>12)
  // Normal load drops over a crest, and rises through compression.
  const heading=c.yaw-c.a,along=u*cos(heading)-v*sin(heading)
@@ -303,6 +308,10 @@ export function tick(h,input){
  const extraLoad=(c.aero?.downforce??0)/mass
  const mu=grass?.49:kerb?.91:1.12,grip=mu*(course.grip??1)*(course.wet?vehicle.wet:vehicle.dry)*(normalLoad+extraLoad)
  let crankTorque=torqueAt(dyno,c.rpm,c.cut?0:th)
+ if(motor.electric){
+   // Smoothly approach the inverter speed limit without a cut/regen cycle.
+   crankTorque*=th>.025&&!c.cut?clamp((motor.limit-rpm)/150,0,1):1
+ }
  if(c.blower){
    const b=motor.blower,boost=c.blower.step(h,c.rpm,th,c.cut)
    // Interpolate gross indicated torque, then debit actual belt work once.
@@ -353,7 +362,12 @@ export function tick(h,input){
    const ceiling=max(0,motor.limit/(ratio[max(0,c.gear)]*rpmPerMS)-s)
    c.wheelSlip=min(ceiling,(c.wheelSlip+h*slipAccel)*Math.exp(-h*(excess>0?4.7:14)))
  }
- if(vehicle.awd){
+ if(vehicle.fwd){
+   const lateral=clamp(abs(c.ay)/grip,0,1)
+   drive=min(drive,grip*load*sqrt(1-.8*lateral*lateral)*vehicle.traction/vehicle.baseTraction)
+   c.frontDrive=drive
+   c.split=1
+ }else if(vehicle.awd){
    const centre=vehicle.awd
    const rearLimit=grip*(1-load)*vehicle.traction
    const frontLimit=grip*load*vehicle.traction
@@ -370,6 +384,10 @@ export function tick(h,input){
  if(rev)drive=-drive
  const engineBrake=coupling*max(0,-wheelTorque)/(radius*mass)
  if(c.tc)c.tc.braking=engineBrake
+ if(motor.electric){
+   c.motorKW=(abs(drive)-engineBrake)*mass*s/1000
+   c.frontDrive-=engineBrake
+ }
  const drag=vehicle.resistance*s*s+(c.aero?.drag??0)/mass+(grass?2.45:.16)+engineBrake
  const resist=drag+grip*bt*.97*vehicle.braking+(hand?3.9:0)
  let acc=drive-9.81*sin(c.grade)*cos(heading)

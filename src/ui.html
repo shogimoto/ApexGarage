@@ -357,7 +357,10 @@ output{text-align:right;font:700 16px barlow-condensed}
  #dealer #dealerActions button{font-size:min(2.18vw,4.1vh)}
 }
 @media(min-aspect-ratio:94/100){
- #dealer nav{gap:.43vw}
+ #dealer nav{flex:1;min-width:0;gap:.32vw}
+ #dealer nav .choice{flex:1;overflow:hidden}
+ #dealer nav .choice canvas{max-width:100%}
+ #dealerActions{flex-shrink:0}
  #dealer nav .choice span{white-space:nowrap;letter-spacing:0}
  #dealer nav .choice i{top:.14em;right:.28em}
 }
@@ -365,9 +368,9 @@ output{text-align:right;font:700 16px barlow-condensed}
 #vmaxTest kbd{color:var(--accent);margin:0;font:700 .95em barlow-condensed}
 #dealer #vmaxTest:hover{border-color:var(--accent)}
 @media(min-aspect-ratio:94/100){
- #dealer nav .choice{width:6.5vw;gap:.12vh;flex-direction:column;justify-content:center;text-align:center;padding:0 .12vw;font-size:min(.92vw,1.79vh)}
- #dealer nav .choice canvas{width:min(6.05vw,12.7vh)}
- #dealer nav .choice b{display:inline;font-size:1em}
+ #dealer nav .choice{width:5.7vw;gap:.12vh;flex-direction:column;justify-content:center;text-align:center;padding:0 .12vw;font-size:min(.87vw,1.79vh)}
+ #dealer nav .choice canvas{width:min(5.5vw,10vh)}
+ #dealer nav .choice b{display:block;font-size:1em}
  #dealer nav .choice span{line-height:1}
 }
 @media(min-aspect-ratio:94/100) and (max-width:970px){
@@ -518,6 +521,7 @@ output{text-align:right;font:700 16px barlow-condensed}
    <button class="choice" data-car="akari"><canvas width="320" height="144"></canvas><span>Akari <b>RX-8R</b></span><i>✓</i></button>
    <button class="choice" data-car="veloce"><canvas width="320" height="144"></canvas><span>Scuderia <b>Veloce</b></span><i>✓</i></button>
    <button class="choice" data-car="venom"><canvas width="320" height="144"></canvas><span>Detroit <b>Venom</b></span><i>✓</i></button>
+   <button class="choice" data-car="luma"><canvas width="320" height="144"></canvas><span>Luma <b>E</b></span><i>✓</i></button>
    <button id="nextCar" aria-label="Nächstes Fahrzeug"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </nav>
   <div id="dealerActions">
@@ -602,6 +606,7 @@ output{text-align:right;font:700 16px barlow-condensed}
 <script type="application/octet-stream" id="strada">/*STRADA*/</script>
 <script type="application/octet-stream" id="vmax-panoramas">/*VMAXPROBES*/</script>
 <script type="application/octet-stream" id="venom">/*VENOM*/</script>
+<script type="application/octet-stream" id="luma">/*LUMA*/</script>
 <script type="application/octet-stream" id="veloce">/*VELOCE*/</script>
 <script type="application/octet-stream" id="falken">/*FALKEN*/</script>
 <script type="application/octet-stream" id="kairo">/*KAIRO*/</script>

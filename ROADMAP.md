@@ -4,7 +4,11 @@
 
 Der Schwarzwaldring ist als sechster Rundkurs in die Streckenauswahl integriert. Die [Offline-Fassung](dist/ApexGarage-CostaSol.zip) enthält den Kurs für freie Rennen, Zeitfahren und Probefahrten. Karriere und Fahrschule behalten ihre bisherigen Strecken.
 
-## Bereits spielbar
+## Entwicklungsstand · Luma E
+
+Der [Luma E](blender/Luma-E.blend) ergänzt den Fuhrpark lokal als neuntes Fahrzeug. Frontantrieb, Rekuperation, Händler und 15 Werkstattteile sind integriert. Vor der Veröffentlichung stehen die Erprobung mit physischem Controller, die Beurteilung des Getriebegeräuschs auf Lautsprechern und die Aktualisierung der Spielpakete an.
+
+## Bereits veröffentlicht
 
 | Bereich | Bestand | Quelle |
 | --- | --- | --- |

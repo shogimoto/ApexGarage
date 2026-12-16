@@ -6,6 +6,7 @@ import {$} from './hud'
 let api,leave,pose,pad=false,group=0,index=0,preview=null,modal=null
 const model=()=>vehicles.find(v=>v.id===api.owned)
 const bay=()=>api.workshop[api.owned]
+const categories=()=>api.owned==='luma'?['Antrieb & Gewicht',groups[3],groups[4]]:groups
 const item=()=>catalogue(api.owned)[group*5+index]
 const buttons=id=>Array.from($(id).querySelectorAll('button'))
 const number=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2})
@@ -93,21 +94,25 @@ function refresh(){
  $('shelf').textContent=b.owned.length+' im Besitz  ·  '+active.length+' eingebaut'
  $('previewLabel').textContent=on?'Eingebaut':'Vorschau'
  $('previewCourse').textContent=course.name
- buttons('categories').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===group)))
+ buttons('categories').forEach((el,i)=>{
+  el.hidden=i>=categories().length
+  el.textContent=categories()[i]||''
+  el.setAttribute('aria-pressed',String(i===group))
+ })
  buttons('parts').forEach((el,i)=>{
   const o=parts[group*5+i],using=active.includes(o.id),stored=b.owned.includes(o.id)
   el.dataset.part=o.id
   el.setAttribute('aria-pressed',String(i===index))
   el.classList.toggle('mounted',using)
   const tile=o.venomTile!==undefined?'thumb v8':o.rotorTile!==undefined?'thumb rotor':o.tile===undefined?'thumb':'thumb r6'
-  el.innerHTML='<i class="'+tile+'" style="background-position:'+(o.venomTile??o.rotorTile??o.tile??i)*25+'% '+group*20+'%"></i><b>'+o.name+'</b><span>'+(using?'✓ Eingebaut':stored?'Im Lager':credits(o.price))+'</span>'
+  el.innerHTML='<i class="'+tile+'" style="background-position:'+(o.venomTile??o.rotorTile??o.tile??o.index)*25+'% '+o.group*20+'%"></i><b>'+o.name+'</b><span>'+(using?'✓ Eingebaut':stored?'Im Lager':credits(o.price))+'</span>'
  })
  buttons('tuneSlots').forEach((el,i)=>{
   el.setAttribute('aria-pressed',String(i===b.active))
   el.ariaLabel='Setup '+setupName(i)+' · '+b.setups[i].length+' Teile'
  })
  $('returnStock').disabled=!active.length
- $('partContext').textContent=on?'Setup '+setupName(b.active)+'  /  Eingebaut':other?'Ersetzt '+other.name:has?'Im Lager  /  Einbau kostenlos':'Vorschau  /  '+groups[group]
+ $('partContext').textContent=on?'Setup '+setupName(b.active)+'  /  Eingebaut':other?'Ersetzt '+other.name:has?'Im Lager  /  Einbau kostenlos':'Vorschau  /  '+categories()[group]
  $('partTitle').textContent=p.name
  $('partNotes').textContent=p.description
  $('fitPart').disabled=!has&&api.workshop.balance<p.price
@@ -146,7 +151,7 @@ function choose(){
  else ask('fit')
 }
 function browse(i){
- group=wrap(i,groups.length)
+ group=wrap(i,categories().length)
  index=0;refresh()
 }
 function move(i){

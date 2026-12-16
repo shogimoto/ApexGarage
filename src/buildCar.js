@@ -9,6 +9,10 @@ function measure(base,fit){
  const key=[base.id,...selected].join('/')
  if(benches.has(key))return benches.get(key)
  const p=JSON.parse(JSON.stringify(base.engine))
+ if(p.electric){
+  if(fit.has('ecu')){p.watts+=15000;p.torque+=20}
+  return {engine:p,dyno:makeTorqueMap(p),ps:Math.round(p.watts/735.499),nm:p.torque}
+ }
  p.filling=1
  if(fit.has('ecu')){p.sparkAdvance+=1.4;p.limit=Math.min(p.limit+240,base.revCeiling??Infinity);p.filling+=.025}
  if(fit.has('pistons'))p.compression+=p.rotary?.8:1.15

@@ -106,21 +106,21 @@ for (const [id,name,metres,height,tunnels] of [
   ['nero','Passo Nero',4234,145,2], ['tokyo','Neo Tokyo',3793,28,1],
   ['silver','Silver Valley',5774,94,1], ['canyon','Red Canyon',4800,95,0],
   ['wald','Schwarzwaldring',6800,185,0]
-]) test(name+' · Höhenprofil, acht Fahrzeuge, Tunnel und Wechsel zurück', () => {
+]) test(name+' · Höhenprofil, neun Fahrzeuge, Tunnel und Wechsel zurück', () => {
   const coast=sim.length
   sim.useCourse(id)
   assert.ok(Math.abs(sim.length-metres)<1)
   assert.ok(Math.abs(Math.max(...sim.track.map(p=>p.y))-height)<.001)
   assert.equal(sim.track.length,sim.N)
   assert.equal(sim.at(0).z,sim.at(sim.length).z)
-  for(const carId of ['velora','orsini','kairo','falken','briston','akari','veloce','venom']){
+  for(const carId of ['velora','orsini','kairo','falken','briston','akari','veloce','venom','luma']){
     sim.useVehicle(carId)
     sim.prepare(false,1,1)
     sim.launch()
     const {race}=sim
     const visited=new Set()
     run(fullThrottle,3.65)
-    for(let i=0;i<240*60 && race.phase!=='finish';i++){
+    for(let i=0;i<(carId==='luma'&&id==='wald'?320:240)*60 && race.phase!=='finish';i++){
       run(steer(),1/60)
       for(const t of sim.course.tunnels)if(sim.car.s>t.start&&sim.car.s<t.end)visited.add(t.name)
       assert.ok(Number.isFinite(sim.car.y)&&Math.abs(sim.car.d)<10.45)
@@ -508,4 +508,47 @@ test('Akari · Staub, Reifenrauch und Gischt bleiben beim Kurswechsel getrennt',
   }finally{
     sim.useVehicle(model);sim.useCourse(previous);sim.prepare(false,3,1)
   }
+})
+
+test('Luma E · Ampel, Frontantrieb, Rekuperation, Rückwärtsfahrt und Getriebegeräusch',()=>{
+ const previous=sim.course.id,model=sim.vehicle.id
+ try{
+  sim.useVehicle('luma')
+  sim.useCourse('costa')
+  sim.prepare(false,1,1)
+  sim.launch()
+  run(fullThrottle,1)
+  assert.equal(sim.car.rpm,0)
+  sim.useCourse('vmax')
+  sim.reset()
+  const {car,vehicle}=sim
+  const motor=new sim.Engine(vehicle.engine,48000)
+  const left=new Float32Array(4096),right=left.slice()
+  motor.control(0,1,false,0)
+  motor.render(left,right)
+  assert.ok(left.every(x=>x===0))
+  let sprint
+  for(let i=1;i<=3600;i++){
+   sim.tick(dt,fullThrottle)
+   if(!sprint&&car.u>=100/3.6)sprint=i*dt
+   assert.equal(car.gear,1)
+   assert.equal(car.rearDrive,0)
+   assert.ok(car.frontDrive>0)
+  }
+  assert.ok(sprint>9&&sprint<10)
+  assert.ok(car.u*3.6>143&&car.u*3.6<146)
+  motor.control(car.rpm,.8,false,0)
+  motor.render(left,right)
+  assert.ok(left.every(Number.isFinite)&&left.some(x=>Math.abs(x)>.001))
+  const speed=car.u
+  for(let i=0;i<120;i++)sim.tick(dt,{...fullThrottle,rt:0})
+  assert.ok(car.u<speed-1&&car.motorKW<0&&car.frontDrive<0)
+  sim.reset()
+  for(let i=0;i<120;i++)sim.tick(dt,{...fullThrottle,rt:0,lt:1})
+  assert.ok(car.gear===-1&&car.u<0&&car.motorKW>0)
+ }finally{
+  sim.useCourse(previous)
+  sim.useVehicle(model)
+  sim.reset()
+ }
 })

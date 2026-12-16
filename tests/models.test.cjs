@@ -385,3 +385,23 @@ test('Red Canyon · Streckengebäude, Tankstellen und Aufstandspunkte der gepark
     assert.ok(contacts.size>=8,model.name+' · vier Reifen mit jeweils zwei Kontaktpunkten')
   }
 })
+
+test('Luma E · Radstand, Spiegel und Rückbau der Sportreifen',async()=>{
+ const root=(await load('Luma','Luma-E')).getObjectByName('Luma')
+ const body=root.getObjectByName('Coachwork')
+ const wheels=['FL','FR','RL','RR'].map(s=>root.getObjectByName('Wheel'+s))
+ assert.ok(Math.abs(wheels[2].position.z-wheels[0].position.z-2.59)<1e-5)
+ const kit=await load('Fitments','Anbauteile'),materials={}
+ kit.traverse(o=>{if(o.isMesh)materials[o.material.name]=o.material})
+ root.traverse(o=>{if(o.isMesh)o.userData.finish=o.material.name})
+ assert.ok(body.getObjectByName('Canopy').getObjectByProperty('isMesh',true))
+ assert.ok(body.getObjectByName('Canopy').children.some(o=>o.userData.finish==='Polished'))
+ makeTrim({root,body,wheels},'luma',materials,kit)
+ for(const on of [true,false]){
+  fitTrim(root,{id:'luma',parts:on?['sport']:[],drop:0})
+  for(const wheel of wheels){
+   assert.equal(wheel.children.find(o=>o.userData.stockTyre).visible,!on)
+   assert.equal(wheel.children.find(o=>o.userData.kit==='sport').visible,on)
+  }
+ }
+})

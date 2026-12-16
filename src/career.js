@@ -63,7 +63,7 @@ export function requirement(book,licenses,e){
 }
 export function eligible(rule,v){
  return (!rule.stock||!v.parts.length)&&(!rule.id||v.id===rule.id)&&(!rule.cars||rule.cars.includes(v.id))
-  &&(!rule.awd||!!v.awd)&&(!rule.rear||!v.awd)&&(!rule.limit||v.ps<=rule.limit)&&(!rule.mass||v.mass<=rule.mass)
+  &&(!rule.awd||!!v.awd)&&(!rule.rear||(!v.awd&&!v.fwd))&&(!rule.limit||v.ps<=rule.limit)&&(!rule.mass||v.mass<=rule.mass)
 }
 export function choices(book,workshop,e,preferred){
  const current=book.series[e.id]

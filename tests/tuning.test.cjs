@@ -12,10 +12,10 @@ new Function('module','exports',js)(data,data.exports)
 const sim=data.exports
 const {parts,part,readWorkshop,changeSetup,installed,prize,award,previewBuild,installBuild}=sim
 
-test('30 verschiedene Teile passen auf alle acht Fahrzeuge und ändern Fahrwerte',()=>{
+test('30 verschiedene Teile passen auf alle acht Verbrenner und ändern Fahrwerte',()=>{
  assert.equal(parts.length,30)
  assert.equal(new Set(parts.map(p=>p.id)).size,30)
- for(const stock of sim.vehicles){
+ for(const stock of sim.vehicles.filter(v=>!v.engine.electric)){
   const before=JSON.stringify(stock)
   const {id}=stock
   const values=new Set()
@@ -94,7 +94,7 @@ test('Prämien hängen von Strecke, Runden, Klasse und Ergebnis ab, Probefahrten
 test('Tuning wirkt auf Beschleunigung, Bremsweg, Nasshaftung und Motorakustik',()=>{
  const h=1/120
  const run=(rt,lt)=>sim.tick(h,{rt,lt,stick:0,hand:0,analog:true})
- for(const {id} of sim.vehicles){
+ for(const {id} of sim.vehicles.filter(v=>!v.engine.electric)){
    sim.useVehicle(id)
    function sprint(ids){
      installBuild(id,ids);sim.reset(0)
@@ -370,5 +370,29 @@ test('Venom · mechanischer Antrieb, Bypass und zwei getrennte Abgasstränge',()
   assert.ok(m.rightBank&&m.rear!==m.rightBank)
   assert.ok(l.every(Number.isFinite)&&r.every(Number.isFinite))
   assert.ok(l.some((v,i)=>Math.abs(v-r[i])>.001))
+ }
+})
+
+test('Luma E · altes Profil, Kauf und drei unabhängige Setups',()=>{
+ const w=readWorkshop({velora:{owned:['turbo'],setups:[['turbo']]}})
+ const car=previewBuild('luma',[])
+ assert.deepEqual([car.ps,car.nm],[136,245])
+ assert.deepEqual(installed(w.velora),['turbo'])
+ assert.equal(sim.ownsCar(w,'luma'),false)
+ assert.ok(sim.purchase(w,car))
+ assert.equal(sim.purchase(w,car),false)
+ assert.equal(w.balance,21000)
+ assert.ok(changeSetup(w,'luma','select',1))
+ assert.ok(changeSetup(w,'luma','fit','ecu'))
+ assert.equal(changeSetup(w,'luma','fit','turbo'),false)
+ const loaded=readWorkshop(JSON.parse(JSON.stringify(w)))
+ assert.deepEqual(loaded.luma.setups,[[],['ecu'],[]])
+ const tuned=previewBuild('luma',installed(loaded.luma))
+ assert.deepEqual([tuned.ps,tuned.nm],[156,265])
+ assert.equal(sim.catalogue('luma').length,15)
+ for(const p of sim.catalogue('luma')){
+  const {parts,...build}=previewBuild('luma',[p.id])
+  const {parts:empty,...stock}=car
+  assert.notDeepEqual(build,stock,p.name)
  }
 })

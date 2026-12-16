@@ -112,7 +112,11 @@ const muscleParts=parts.map(p=>{
   default:return p
  }
 })
-export const catalogue=id=>id==='venom'?muscleParts:id==='veloce'?v10Parts:id==='akari'?rotaryParts:id==='briston'?lightweight:id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
+const electricParts=['ecu','diff','short','long','carbon'].map(id=>{
+ const p=parts.find(o=>o.id===id)
+ return id==='ecu'?{...p,name:'Sport-Inverter',description:'Erhöht den Motorstrom für 265 Nm und hebt die Leistungsgrenze auf 115 kW an.'}:p
+}).concat(parts.filter(p=>p.group===3||p.group===4))
+export const catalogue=id=>id==='luma'?electricParts:id==='venom'?muscleParts:id==='veloce'?v10Parts:id==='akari'?rotaryParts:id==='briston'?lightweight:id==='kairo'?kairoParts:id==='falken'?v8Parts:parts
 const byId=new Map(parts.map(p=>[p.id,p]))
 export const part=id=>byId.get(id)
 export const credits=n=>n.toLocaleString('de-DE')+' Cr.'
@@ -126,14 +130,14 @@ export function fitted(ids,id){
 function valid(value,max){
  return Number.isSafeInteger(value)&&value>=0&&value<=max
 }
-const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased'],['briston','bristonPurchased'],['akari','akariPurchased'],['veloce','velocePurchased'],['venom','venomPurchased']])
+const purchaseFlags=new Map([['kairo','kairoPurchased'],['falken','falkenPurchased'],['briston','bristonPurchased'],['akari','akariPurchased'],['veloce','velocePurchased'],['venom','venomPurchased'],['luma','lumaPurchased']])
 export const ownsCar=(state,id)=>!purchaseFlags.has(id)||state[purchaseFlags.get(id)]===true
 export function readWorkshop(raw){
  const state={balance:valid(raw?.balance,999999999)?raw.balance:45000}
  for(const flag of purchaseFlags.values())state[flag]=raw?.[flag]===true
  for(const id of ['velora','orsini',...purchaseFlags.keys()]){
   const data=raw?.[id]
-  const owned=Array.isArray(data?.owned)?[...new Set(data.owned.filter(key=>byId.has(key)))]:[]
+  const owned=Array.isArray(data?.owned)?[...new Set(data.owned.filter(key=>catalogue(id).some(p=>p.id===key)))]:[]
   const setups=[0,1,2].map(n=>{
    const ids=data?.setups?.[n]
    if(!Array.isArray(ids))return []

@@ -248,7 +248,7 @@ export function simulateRace(h,input){
  const me=race.me
  if(race.phase==='count'){
    race.countdown-=h
-   car.rpm=damp(car.rpm,engineProfile.idle+input.rt*3100,6,h)
+   car.rpm=engineProfile.electric?0:damp(car.rpm,engineProfile.idle+input.rt*3100,6,h)
    car.gas=car.inlet=input.rt
    // The clutch isolates the rear axle, but the crank still drives the blower.
    if(car.blower)car.blower.step(h,car.rpm,car.inlet,false)

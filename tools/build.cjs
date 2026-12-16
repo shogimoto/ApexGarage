@@ -64,6 +64,7 @@ function build() {
     VELORA: model(read('assets/models/Velora.glb')),
     STRADA: model(read('assets/models/Strada.glb')),
     VMAXPROBES: compressed(read('assets/vmax-probes.bin')),
+    LUMA: model(read('assets/models/Luma.glb')),
     VENOM: model(read('assets/models/Venom.glb')),
     VENOMPARTS: texture('venom.webp'),
     VELOCE: model(read('assets/models/Veloce.glb')),
