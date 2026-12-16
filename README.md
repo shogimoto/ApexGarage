@@ -130,15 +130,15 @@ Probiere in der Karriere **I2 · Leichtfüßig am Pass**. Der Seven liegt deutli
 
 [Seven beim Händler](docs/screenshots/Briston-Haendler.jpg) · [Verfolgeransicht im Bergdorf](docs/screenshots/Briston-Fahrt.jpg)
 
-## Karriere mit 20 Veranstaltungen
+## Karriere mit 25 Veranstaltungen
 
 [**Rennkalender öffnen**](https://shogimoto.github.io/ApexGarage/?karriere)
 
 Wähle in der Garage **Karriere**. Beim **Küstendebüt** fährst du eine Runde auf Costa Sol gegen sieben KI-Fahrer. Dein Velora GT-S und dein Orsini 500 R sind in Serie zugelassen. Wähle **Zum Start** mit **A** oder **Enter** und gib in der Startaufstellung mit **RT** oder **W** Gas.
 
-![Rennkalender mit Clubrennen, Startbedingungen und Prämien](docs/screenshots/Karriere-Kalender.jpg)
+![Clubrennen im Red Canyon mit dem Orsini 500 R](docs/screenshots/Karriere-Kalender.jpg)
 
-Die fünf Stufen umfassen **15 Einzelrennen und 5 Meisterschaften** mit insgesamt 29 Läufen. Für den Zieleinlauf gibt es einen Stern, fürs Podium zwei und für den Sieg drei. In Meisterschaften zählt dafür die Gesamtplatzierung. Du kannst Rennen beliebig oft wiederholen. Die reguläre Prämie gibt es für jeden Lauf, den Sternbonus nur bei einer Verbesserung. Insgesamt sind **60 Sterne und 5 Pokale** möglich.
+Die fünf Stufen umfassen **19 Einzelrennen und 6 Meisterschaften** mit insgesamt 35 Läufen auf allen fünf Rundkursen. Für den Zieleinlauf gibt es einen Stern, fürs Podium zwei und für den Sieg drei. In Meisterschaften zählt dafür die Gesamtplatzierung. Du kannst Rennen beliebig oft wiederholen. Die reguläre Prämie gibt es für jeden Lauf, den Sternbonus nur bei einer Verbesserung. Insgesamt sind **75 Sterne und 6 Pokale** möglich. Deine bisherigen Ergebnisse und laufenden Meisterschaften bleiben erhalten.
 
 | Stufe | Lizenz | Meisterschaft | Läufe | Je neuem Stern |
 | --- | --- | --- | ---: | ---: |
@@ -146,13 +146,27 @@ Die fünf Stufen umfassen **15 Einzelrennen und 5 Meisterschaften** mit insgesam
 | Regionalserie | B | Alpenpokal | 2 | 800 Cr. |
 | Sportwagen | A | Pazifikpokal | 3 | 1.200 Cr. |
 | International | I | Kontinentalpokal | 3 | 1.500 Cr. |
-| Elite | S | Apex-Weltfinale | 4 | 2.000 Cr. |
+| Elite | S | V10-Westpokal und Apex-Weltfinale | 2 und 4 | 2.000 Cr. |
 
-Mit **4 Sternen derselben Stufe** öffnest du die Meisterschaft. Für die nächste Stufe brauchst du **6 Sterne** in der aktuellen Stufe, ihre abgeschlossene Meisterschaft und die passende [Lizenz](https://shogimoto.github.io/ApexGarage/?lizenz). Bereits bestandene Prüfungen zählen. Bei gesperrten Veranstaltungen führt dich die gelbe Schaltfläche zur fehlenden Aufgabe.
+Mit **4 Sternen derselben Stufe** öffnest du ihre Meisterschaft. In der Elite schaltest du damit beide Pokale gleichzeitig frei. Du kannst sie unabhängig voneinander fahren. Für die nächste Stufe brauchst du **6 Sterne** in der aktuellen Stufe, ihre abgeschlossene Meisterschaft und die passende [Lizenz](https://shogimoto.github.io/ApexGarage/?lizenz). Bereits bestandene Prüfungen zählen. Bei gesperrten Veranstaltungen führt dich die gelbe Schaltfläche zur fehlenden Aufgabe.
 
 Beim ersten Gesamtpodium im **Alpenpokal** gewinnst du den **Falken S92**, im **Pazifikpokal** den **Kairo R34-X**. Besitzt du das jeweilige Auto bereits, erhältst du einmalig seinen Kaufpreis von 42.000 bzw. 65.000 Cr.
 
 ![Rennplan, Preisauto und Punkte im Alpenpokal](docs/screenshots/Karriere-Alpenpokal.jpg)
+
+### Fünf neue Veranstaltungen
+
+| Stufe | Veranstaltung | Strecke und Fahrzeug |
+| --- | --- | --- |
+| Club | C5 · Durch die Felstore | Eine Runde Red Canyon bei Mittagssonne mit bis zu 500 PS. Beide Startautos passen in Serie. |
+| B | B5 · Seven am Pass | Zwei Runden Passo Nero im leichten Briston Seven bei wechselndem Licht. |
+| A | A5 · Wankel bei Nacht | Eine Runde im Akari RX-8R auf dem nassen Asphalt von Neo Tokyo. |
+| I | I5 · Venom im Canyon | Zwei Runden Red Canyon in der Abendsonne mit dem Kompressor-V8 des Detroit Venom. |
+| S | S5 · V10-Westpokal | Im Scuderia Veloce je zwei Runden auf Silver Valley und bei Sonnenuntergang im Red Canyon. |
+
+Für **B5, A5, I5 und S5** bekommst du einen kostenlosen Serienleihwagen, wenn du das Modell noch nicht besitzt. Er steht dir nur für diese Veranstaltung zur Verfügung. Mit einem eigenen Auto kannst du zwischen Serie und aktivem Setup wählen. Die V8-Rennen **B3 und I3** bleiben dem Orsini 500 R und dem Falken S92 vorbehalten. Unter **Regeln & Wertung** findest du zu jedem neuen Lauf einen Fahrtipp.
+
+![Der V10-Westpokal im Rennkalender mit einem geliehenen Scuderia Veloce](docs/screenshots/Karriere-Westpokal.jpg)
 
 ### Rennkalender bedienen
 
@@ -435,7 +449,7 @@ Das Spiel wählt zunächst **MSAA**, bei fehlender Unterstützung **FXAA**. Mit 
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (28,53 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (29,62 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle fünf Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -498,7 +512,7 @@ npm run verify
 ```
 
 - `npm test` prüft alle fünf Strecken, die Menüeingaben, alle acht Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
-- [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, die Pokalwertung, die Wiederaufnahme einer Serie, Preisautos und Sternboni.
+- [Die Karrieretests](tests/career.test.cjs) prüfen alle Stufen, Fahrzeugvorgaben, Leihwagen, alte Spielstände, parallele Pokalserien, Preisautos und Sternboni.
 - [Die Lizenztests](tests/licenses.test.cjs) fahren alle 16 Aufgaben mit Gas, Bremse und Lenkung in der Spielphysik bis Gold. Sie prüfen außerdem Torüberfahrten, Fehlversuche, Medaillengrenzen, Prämien und Freischaltungen.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.

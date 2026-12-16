@@ -1,6 +1,12 @@
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
-const {readGraphics,frameRate}=require('../src/display.js')
+const {readGraphics,frameRate,lightNames}=require('../src/display.js')
+
+test('Licht · die letzte Einstellung passt im Kalender und im freien Rennen zur Strecke',()=>{
+  assert.equal(lightNames('canyon')[3],'Sonnenuntergang')
+  assert.equal(lightNames('tokyo')[3],'Mitternacht')
+  for(const id of ['silver','costa','nero'])assert.equal(lightNames(id)[3],'Dämmerung')
+})
 
 test('Grafik · alte Profile behalten Kantenglättung und starten ohne FPS-Anzeige',()=>{
   assert.deepEqual(readGraphics(undefined,4),{aa:'msaa',fps:false})

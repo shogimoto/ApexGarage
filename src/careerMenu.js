@@ -1,4 +1,5 @@
-import {tiers,countStars,trophies,stars,choices,requirement,enter,nextEvent,classifyCup,points} from './career'
+import {tiers,countStars,maxStars,trophies,cupCount,cupStars,advanceStars,stars,choices,requirement,enter,nextEvent,classifyCup,points} from './career'
+import {lightNames} from './display'
 import {levels,player} from './race'
 import {vehicles,wrap} from './physics'
 import {credits,prize,ownsCar} from './tuning'
@@ -12,13 +13,14 @@ const cup='<svg viewBox="0 0 24 24"><path d="M6 3H18V9a6 6 0 0 1-12 0ZM6 5H2V7Q2
 const star='<svg class="crStar" viewBox="0 0 24 24"><path d="m12 1 3.2 7 7.7.9-5.7 5.4 1.5 7.6-6.7-3.8L5.3 22l1.5-7.7L1 8.9 8.7 8Z"/></svg>'
 const marks=n=>'<span class="crMarks" aria-label="'+n+' von 3 Sternen">'+star.repeat(n)+'<i>'+star.repeat(3-n)+'</i></span>'
 const laps=l=>l.laps+(l.laps===1?' Runde':' Runden')
-const light=l=>(l.route.id==='tokyo'?['Dynamisch','Blaue Stunde','Violette Nacht','Mitternacht']:['Dynamisch','Mittag','Abendsonne','Dämmerung'])[l.light]
+const light=l=>lightNames(l.route.id)[l.light]
 const first=l=>prize({...l,me:{rank:1}},l.route.length)
 const info=l=>l.route.name+' · '+laps(l)+' · '+levels[l.level]+' · '+light(l)
 const model=v=>v.name+' '+v.model
 const key=k=>'<kbd>'+k+'</kbd>'
 const metric=(title,val)=>'<div><small>'+title+'</small><b>'+val+'</b></div>'
 const status=(e,i)=>e.cup?'Meisterschaft · Lauf '+(i+1)+' / '+e.legs.length:'Einzelrennen'
+const cupCovers={costa:'sunset',nero:'summit',silver:'valley',tokyo:'neon',canyon:'canyon'}
 function scoreTable(table){
  return '<div class="crTable"><div><span>#</span><span>Gesamtwertung</span><span>Pkt.</span></div>'+
   table.map(({id,name,score},i)=>'<div'+(id===player?' class="mine"':'')+'><span>'+(i+1)+'</span><span>'+name+'</span><b>'+score+'</b></div>').join('')+'</div>'
@@ -33,6 +35,21 @@ function rewardFor(e){
  if(best(e)?.rank<=3)return 'Podiumsbonus erhalten'
  return 'Erstes Gesamtpodium · '+(ownsCar(workshop,e.gift)?credits(gift.price):model(gift)+' als Preisauto')
 }
+function progress(e){
+ const group=tiers[e.tier],next=tiers[e.tier+1]
+ const locked=check(group.events[0])
+ if(locked)return locked.text
+ if(e.gift)return rewardFor(e)
+ if(countStars(book,e.tier)<cupStars)return cupStars+' Sterne öffnen die Pokalrennen.'
+ if(!best(group.final))return group.final.title+' freigeschaltet'
+ if(next)return check(next.events[0])?.text||next.name+' freigeschaltet'
+ return trophies(book)===cupCount?'Alle '+cupCount+' Pokale gewonnen!':'Gewinne alle '+cupCount+' Meisterschaften.'
+}
+function setupLabel(v){
+ if(!ownsCar(workshop,v.id))return 'Leihwagen · Serie'
+ if(current())return 'Festes Setup'
+ return v.parts.length?'Tuning':'Serie'
+}
 const action=()=>key(pad?'A':'Enter')
 const cancel=()=>key(pad?'B':'Esc')
 function hints(){
@@ -42,7 +59,7 @@ function hints(){
  if(!selected)return
  const v=cars[carIndex]
  $('crCar').innerHTML=gate?'<span>Gesperrt<b>'+gate.text+'</b></span>':v?
-  '<span>'+model(v)+' · '+v.ps+' PS<b>'+(current()?'Festes Setup':v.parts.length?'Tuning':'Serie')+' · '+v.mass.toLocaleString('de-DE')+' kg</b></span>'+
+  '<span>'+model(v)+' · '+v.ps+' PS<b>'+setupLabel(v)+' · '+v.mass.toLocaleString('de-DE')+' kg</b></span>'+
   (cars.length>1?key(pad?'X':'F'):''):'<span>Kein passendes Auto<b>Beim Händler erhältlich</b></span>'
  $('crCar').disabled=!!gate||cars.length<2||!!loading
  $('crStart').disabled=!!loading
@@ -63,10 +80,10 @@ function select(e,preferred=api.owned){
  selected=e
  gate=check(e);carIndex=0;cars=choices(book,workshop,e,preferred)
  const t=e.tier,group=tiers[t],idx=current()?.heats.length||0,leg=e.legs[idx]
- $('crTotals').innerHTML=star+countStars(book)+' / 60 '+cup+trophies(book)+' / 5'
+ $('crTotals').innerHTML=star+countStars(book)+' / '+maxStars()+' '+cup+trophies(book)+' / '+cupCount
  $('crBalance').textContent=credits(workshop.balance)
  $('crClass').textContent=group.name
- $('crStars').innerHTML=star+countStars(book,t)+' / 12'
+ $('crStars').innerHTML=star+countStars(book,t)+' / '+maxStars(t)
  $('crTabs').replaceChildren()
  tiers.forEach((g,i)=>{
   const closed=check(g.events[0])
@@ -80,18 +97,15 @@ function select(e,preferred=api.owned){
   const closed=check(item),l=item.legs[0],ongoing=book.series[item.id]
   const detail=ongoing?'Lauf '+(ongoing.heats.length+1)+' / '+item.legs.length+' · Fortsetzen':
    item.cup?'Meisterschaft · '+item.legs.length+' Läufe':l.route.name+' · '+laps(l)
-  const b=button('crList','<i class="crThumb photo-'+item.cover+'"></i><div><b>'+item.title+'</b><small>'+
+  const thumb=item.legs[ongoing?.heats.length||0].cover||item.cover
+  const b=button('crList','<i class="crThumb photo-'+thumb+'"></i><div><b>'+item.title+'</b><small>'+
    (item.cup?cup:'')+detail+'</small></div>'+(closed?lock:marks(stars(best(item)?.rank))),()=>select(item))
   b.ariaLabel=item.title+' · '+detail+(closed?' · Gesperrt':' · '+stars(best(item)?.rank)+' von 3 Sternen')
   b.classList.toggle('locked',!!closed)
   if(item===e)b.setAttribute('aria-current','true')
  }
- const rule=check(group.events[0])
- $('crRule').textContent=rule?rule.text:e.gift?rewardFor(e):!best(group.events[3])?
-  countStars(book,t)>=4?'Meisterschaft freigeschaltet':'4 Sterne öffnen die Meisterschaft.':
-  t===4?(trophies(book)===5?'Alle fünf Pokale gewonnen!':'Gewinne alle fünf Meisterschaften.'):
-  check(tiers[t+1].events[0])?.text||tiers[t+1].name+' freigeschaltet'
- const cover=e.cup?{costa:'sunset',nero:'summit',silver:'valley',tokyo:'neon'}[leg.route.id]:e.cover
+ $('crRule').textContent=progress(e)
+ const cover=leg.cover||(e.cup?cupCovers[leg.route.id]:e.cover)
  $('crPhoto').className='photo-'+cover
  $('crType').textContent=status(e,idx)+'  /  '+e.rule.label
  $('crTitle').textContent=e.title
@@ -114,6 +128,10 @@ function details(reset=false){
  $('crDashboard').inert=true
  $('crDialog').hidden=false
  const e=selected,s=current(),r=best(e)
+ const leg=e.legs[s?.heats.length||0]
+ const loan=e.rule.loan&&!ownsCar(workshop,e.rule.id)
+ $('crDialogType').textContent=reset?'Serie neu starten?':'Regeln & Wertung'
+ $('crDialogTitle').textContent=e.title
  const reward=e.gift?'<p class="crGift">'+rewardFor(e)+'</p>':''
  const schedule=e.legs.map((l,i)=>'<div class="crSchedule"><b>0'+(i+1)+'</b><div>'+l.route.name+' <small>'+laps(l)+' · '+levels[l.level]+' · '+light(l)+'</small></div><b>'+
   (s?.heats[i]?(s.heats[i].order.indexOf(player)+1)+'. Platz':credits(first(l)))+'</b></div>').join('')
@@ -121,10 +139,11 @@ function details(reset=false){
  $('crBriefing').innerHTML=reset?'<p>Der laufende Punktestand geht verloren. Deine Bestleistung, Sterne und Prämien bleiben erhalten.</p>':
   '<div class="crColumns"><div><h3>Rennplan &amp; Siegprämien</h3>'+schedule+result+reward+'</div>'+
   (s?scoreTable(classifyCup(s.heats)):'<canvas id="crMini" width="600" height="270"></canvas>')+'</div>'+
-  '<p><b>Dein Fahrzeug</b> · '+e.rule.label+(e.cup?' · Gleiches Auto und Setup für alle Läufe.':'')+'</p>'+
+  '<p><b>Dein Fahrzeug</b> · '+e.rule.label+(loan?' · Wir leihen dir den Serienwagen kostenlos.':'')+(e.cup?' · Gleiches Auto und Setup für alle Läufe.':'')+'</p>'+
+  (leg.tip?'<p><b>Fahrtipp · '+leg.route.name+'</b> · '+leg.tip+'</p>':'')+
   (e.cup?'<p><b>Punkte</b> · '+points.join(' / ')+' von Platz 1 bis 8. Bei Gleichstand zählen zuerst Siege, dann zweite Plätze usw., zuletzt das Finale.</p>':'')+
   '<p><b>'+(e.cup?'Gesamtwertung':'Zieleinlauf')+'</b> · 1 Stern fürs Ankommen, 2 fürs Podium, 3 für den Sieg. Jeder neue Stern bringt '+credits(tiers[e.tier].bonus)+'</p>'+
-  (e.tier<4?'<p>Für die nächste Stufe brauchst du 6 Sterne in dieser Stufe, die abgeschlossene Meisterschaft und Lizenz '+classes[e.tier].id+'.</p>':'')
+  (tiers[e.tier+1]?'<p>Für den Aufstieg brauchst du '+advanceStars+' Sterne in dieser Stufe und Lizenz '+classes[e.tier].id+'. Schließe außerdem den '+tiers[e.tier].final.title+' ab.</p>':'')
  if($('crMini'))routeMap($('crMini'),e.legs[0].route)
  hints()
  $('crDialog').firstElementChild.scrollTop=0
@@ -230,7 +249,7 @@ export function careerResult(entry,report,saved){
  $('again').textContent=report.next?'Nächster Lauf':'Weiter'
  $('crFinish').hidden=false
  const award=report.car?'Preisauto · '+model(report.car):report.extra?'Fahrzeugbonus +'+credits(report.extra):''
- const milestone=countStars(book)===60?'Alle 60 Sterne gewonnen!':e.id==='S4'&&!report.next&&report.rank===1?'Apex-Weltmeister!':''
+ const milestone=countStars(book)===maxStars()?'Alle '+maxStars()+' Sterne gewonnen!':e.id==='S4'&&!report.next&&report.rank===1?'Apex-Weltmeister!':''
  const text=report.next?'Weiter in '+report.next.route.name+(saved?' · Zwischenstand gespeichert':''):
   report.added?'+'+report.added+(report.added===1?' Stern':' Sterne')+' · Bonus +'+credits(report.bonus):'Bestleistung bleibt gespeichert'
  const place=e.cup?(report.next?'Zwischenstand':'Gesamtwertung')+' · '+report.rank+'. Platz':e.title

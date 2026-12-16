@@ -1,5 +1,5 @@
 import {courses,vehicles,previewBuild} from './physics'
-import {classes,completed} from './licenses'
+import {classes,earned} from './licenses'
 import {drivers,player} from './race'
 import {installed,fitted,ownsCar,award,grantCar} from './tuning'
 
@@ -13,39 +13,55 @@ const model=(id,series=false)=>{
  const v=vehicles.find(v=>v.id===id)
  return {label:v.name+' '+v.model+(series?' · Serie':''),id,stock:series}
 }
-const v8={label:'V8-Motor',cars:['orsini','falken']}
-const leg=(track,laps,level,light)=>({route:courses.find(c=>c.id===track),laps,level,light})
+const withLoan=id=>({...model(id),loan:true})
+const v8={label:'V8 · Orsini oder Falken',cars:['orsini','falken']}
+const leg=(track,laps,level,light,{cover,tip}={})=>({route:courses.find(c=>c.id===track),laps,level,light,cover,tip})
 const event=(id,title,cover,rule,legs,gift)=>({id,title,cover,rule,legs,gift,cup:legs.length>1})
+const tier=(name,bonus,rounds,final)=>({name,bonus,events:[...rounds,final],final})
 export const tiers=[
- {name:'Clubrennen',bonus:500,events:[
+ tier('Clubrennen',500,[
   event('C1','Küstendebüt','coast',stock,[leg('costa',1,0,1)]),
   event('C2','Über die Schlucht','bridge',rear,[leg('silver',1,0,1)]),
   event('C3','Pass der Einsteiger','alpine',cap(400),[leg('nero',1,0,2)]),
-  event('C4','Clubpokal','sunset',open,[leg('costa',1,0,2),leg('silver',1,0,2)])]},
- {name:'Regionalserie',bonus:800,events:[
+  event('C5','Durch die Felstore','canyon',cap(500),[leg('canyon',1,0,1,{
+   tip:'Halte dich am ersten Felstor links. So hast du Platz für die beiden Rechtskurven.'})])],
+  event('C4','Clubpokal','sunset',open,[leg('costa',1,0,2),leg('silver',1,0,2)])),
+ tier('Regionalserie',800,[
   event('B1','Velora Sprint','alpine',model('velora',true),[leg('nero',1,1,1)]),
   event('B2','Stadtlichter','city',cap(450),[leg('tokyo',1,0,1)]),
   event('B3','V8 am Meer','sunset',v8,[leg('costa',2,1,2)]),
-  event('B4','Alpenpokal','summit',rear,[leg('silver',1,1,1),leg('nero',1,1,2)],'falken')]},
- {name:'Sportwagen',bonus:1200,events:[
+  event('B5','Seven am Pass','briston',withLoan('briston'),[leg('nero',2,1,0,{
+   tip:'Der leichte Seven lenkt schnell ein. Bremse vor den Kehren geradeaus und geh am Ausgang sanft ans Gas.'})])],
+  event('B4','Alpenpokal','summit',rear,[leg('silver',1,1,1),leg('nero',1,1,2)],'falken')),
+ tier('Sportwagen',1200,[
   event('A1','Gipfeljagd','summit',model('falken'),[leg('nero',2,1,1)]),
+  event('A5','Wankel bei Nacht','akari',withLoan('akari'),[leg('tokyo',1,1,2,{
+   tip:'Auf nassem Asphalt bricht das Heck des Akari leicht aus. Öffne am Kurvenausgang die Lenkung, bevor du Vollgas gibst.'})]),
   event('A2','Sierra Express','bridge',model('orsini'),[leg('silver',2,1,2)]),
-  event('A3','Nachtschicht','neon',stock,[leg('tokyo',2,1,3)]),
-  event('A4','Pazifikpokal','city',cap(500),[leg('silver',1,1,0),leg('costa',2,1,2),leg('tokyo',2,1,2)],'kairo')]},
- {name:'International',bonus:1500,events:[
+  event('A3','Nachtschicht','neon',stock,[leg('tokyo',2,1,3)])],
+  event('A4','Pazifikpokal','city',cap(500),[leg('silver',1,1,0),leg('costa',2,1,2),leg('tokyo',2,1,2)],'kairo')),
+ tier('International',1500,[
   event('I1','Allrad bei Nacht','neon',{label:'Allradantrieb',awd:true},[leg('tokyo',2,2,2)]),
   event('I2','Leichtfüßig am Pass','alpine',{label:'Max. 1.400 kg',mass:1400},[leg('nero',2,2,0)]),
   event('I3','Langer Atem','valley',v8,[leg('silver',3,1,3)]),
-  event('I4','Kontinentalpokal','coast',rear,[leg('costa',2,2,1),leg('nero',2,2,2),leg('silver',2,2,0)])]},
- {name:'Elite',bonus:2000,events:[
+  event('I5','Venom im Canyon','venom',withLoan('venom'),[leg('canyon',2,2,2,{
+   tip:'Nutze den Kompressor auf der Bergabgeraden. Bremse den schweren Venom nach dem dritten Felstor früh ab.'})])],
+  event('I4','Kontinentalpokal','coast',rear,[leg('costa',2,2,1),leg('nero',2,2,2),leg('silver',2,2,0)])),
+ tier('Elite',2000,[
   event('S1','Mitternachtslauf','city',cap(500),[leg('tokyo',3,2,3)]),
   event('S2','König der Kehren','summit',stock,[leg('nero',3,2,2)]),
   event('S3','Küstenmarathon','sunset',open,[leg('costa',5,2,0)]),
-  event('S4','Apex-Weltfinale','valley',open,[leg('silver',3,2,1),leg('nero',3,2,0),leg('tokyo',3,2,3),leg('costa',3,2,2)])]}
+  event('S5','V10-Westpokal','veloce',withLoan('veloce'),[
+   leg('silver',2,2,1,{cover:'veloce',tip:'Nimm Schwung aus der letzten Kurve mit. Auf der Startgeraden legt der Veloce seinen Heckflügel flach.'}),
+   leg('canyon',2,2,3,{cover:'descent',tip:'Bremse vor der doppelten Linkskurve auf dem Asphalt. Im Sand verlieren die Hinterräder Grip.'})])],
+  event('S4','Apex-Weltfinale','valley',open,[leg('silver',3,2,1),leg('nero',3,2,0),leg('tokyo',3,2,3),leg('costa',3,2,2)]))
 ]
 export const events=tiers.flatMap(({events},tier)=>events.map(e=>Object.assign(e,{tier})))
 export const points=[10,8,6,5,4,3,2,1]
 export const stars=rank=>!rank?0:rank===1?3:rank<=3?2:1
+export const maxStars=tier=>(tier===undefined?events:tiers[tier].events).length*stars(1)
+export const cupCount=events.filter(e=>e.cup).length
+export const cupStars=4,advanceStars=6
 export const countStars=(book,tier)=>events.reduce((sum,e)=>
  sum+(tier===undefined||e.tier===tier?stars(book.results[e.id]?.rank):0),0)
 export const trophies=book=>events.filter(e=>e.cup&&book.results[e.id]?.rank===1).length
@@ -53,12 +69,16 @@ export const trophies=book=>events.filter(e=>e.cup&&book.results[e.id]?.rank===1
 export function requirement(book,licenses,e){
  const i=e.tier
  if(i){
-  const prev=tiers[i-1],cup=prev.events[3]
+  const prev=tiers[i-1],cup=prev.final
   if(!book.results[cup.id])return {target:cup,text:cup.title+' abschließen'}
-  if(countStars(book,i-1)<6)return {target:prev.events.find(x=>stars(book.results[x.id]?.rank)<3),text:'6 Sterne in „'+prev.name+'“ holen'}
-  if(completed(licenses,i-1)<4)return {school:i-1,text:'Lizenz '+classes[i-1].id+' erwerben'}
+  if(countStars(book,i-1)<advanceStars)return {target:prev.events.find(x=>stars(book.results[x.id]?.rank)<3),text:advanceStars+' Sterne in „'+prev.name+'“ holen'}
+  if(!earned(licenses,i-1))return {school:i-1,text:'Lizenz '+classes[i-1].id+' erwerben'}
  }
- if(e.cup&&countStars(book,i)<4)return {target:tiers[i].events.find(x=>!book.results[x.id])||tiers[i].events[0],text:'4 Sterne in „'+tiers[i].name+'“ holen'}
+ if(e.cup&&countStars(book,i)<cupStars){
+  const group=tiers[i]
+  const target=group.events.find(x=>!x.cup&&!book.results[x.id])||group.events[0]
+  return {target,text:cupStars+' Sterne in „'+group.name+'“ holen'}
+ }
  return null
 }
 export function eligible(rule,v){
@@ -68,6 +88,7 @@ export function eligible(rule,v){
 export function choices(book,workshop,e,preferred){
  const current=book.series[e.id]
  if(current)return [previewBuild(current.car,current.parts)]
+ if(e.rule.loan&&!ownsCar(workshop,e.rule.id))return [previewBuild(e.rule.id,[])]
  const options=[]
  for(const v of vehicles){
   if(!ownsCar(workshop,v.id))continue
@@ -105,8 +126,9 @@ function validHeat(h){
  return validTime(h?.ms)&&Array.isArray(h.order)&&h.order.length===drivers.length&&drivers.every((_,i)=>h.order.includes(i))
 }
 function validBuild(workshop,e,s){
- return vehicles.some(v=>v.id===s?.car)&&ownsCar(workshop,s.car)&&Array.isArray(s.parts)
-  &&s.parts.length<=workshop[s.car].owned.length&&s.parts.every(k=>workshop[s.car].owned.includes(k))
+ if(!vehicles.some(v=>v.id===s?.car)||!Array.isArray(s.parts))return false
+ if(!ownsCar(workshop,s.car))return !!e.rule.loan&&s.car===e.rule.id&&!s.parts.length
+ return s.parts.length<=workshop[s.car].owned.length&&s.parts.every(k=>workshop[s.car].owned.includes(k))
   &&s.parts.reduce(fitted,[]).length===s.parts.length&&eligible(e.rule,previewBuild(s.car,s.parts))
 }
 export function readCareer(saved,workshop,licenses){

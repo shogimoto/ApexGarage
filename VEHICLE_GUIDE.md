@@ -77,7 +77,7 @@ Der erste Schritt erzeugt [Detroit-Venom.blend](blender/Detroit-Venom.blend) und
 | [src/showroom.js](src/showroom.js), [src/home.js](src/home.js), [src/garage3d.js](src/garage3d.js) | Lack unter `finishes` und die Werksfarbe in `colourOf()` eintragen. Vorschaubild, Drehteller, Box, Bodenreflexion und Kameraabstand aus allen Richtungen prüfen. |
 | [src/dealer.js](src/dealer.js) und [src/main.js](src/main.js) | Fahrzeugklasse, Preis und mögliche Sonderaktionen prüfen. `drive()` verbindet `useVehicle()`, `switchCar()` und `motorChanged()`. Der Wechsel muss Physik, Modell und hörbares Motorprofil gemeinsam umstellen. |
 | [src/tuning.js](src/tuning.js) | Für ein kaufbares Auto einen positiven ganzzahligen Preis in `stock` und ein eigenes Merkmal in `purchaseFlags` eintragen. `readWorkshop()` baut die Fahrzeugfächer aus den zwei Startautos und dieser Map auf. Ein zusätzliches freies Startauto braucht dort ebenfalls ein Fach. |
-| [src/career.js](src/career.js) | `eligible()` und `choices()` für Serie, Tuning, Gewicht, Leistung und Antrieb prüfen. Die bestehende V8-Regel listet `orsini` und `falken` explizit auf. Der Venom ist damit aktuell bei B3 und I3 ausgeschlossen. |
+| [src/career.js](src/career.js) | `eligible()` und `choices()` für Serie, Tuning, Gewicht, Leistung und Antrieb prüfen. B3 und I3 sind auf Orsini und Falken begrenzt. Der Venom hat mit I5 ein eigenes Rennen. `withLoan(id)` erlaubt für B5, A5, I5 und S5 einen geliehenen Serienwagen oder das eigene Modell mit Setup. |
 | [src/ui.html](src/ui.html) und [src/garage.css](src/garage.css) | Mit vollständig gefüllter Garage die Händlerleiste und das Fahrerprofil auch im Hochformat und auf kleinen Bildschirmen prüfen. |
 
 ## 4. Werkstatt und Tests

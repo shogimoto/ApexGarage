@@ -2,7 +2,7 @@
 
 [Spiel starten](https://shogimoto.github.io/ApexGarage/) · [Projektregeln](AGENTS.md) · [Architektur](ARCHITECTURE.md) · [Strecken](TRACK_GUIDE.md) · [Fahrzeuge](VEHICLE_GUIDE.md)
 
-Red Canyon ist als fünfter Rundkurs in die Streckenauswahl integriert. Die [Offline-Fassung](dist/ApexGarage-CostaSol.zip) enthält den Kurs für freie Rennen, Zeitfahren und Probefahrten. Karriere und Fahrschule behalten ihre bisherigen Strecken.
+Die [Karriere](README.md#karriere-mit-25-veranstaltungen) nutzt alle fünf Rundkurse und acht Fahrzeuge. Red Canyon ist neben freien Rennen, Zeitfahren und Probefahrten in den Clubrennen, der internationalen Stufe und der Elite spielbar. Die 16 Lizenzprüfungen bleiben unverändert.
 
 ## Bereits spielbar
 
@@ -13,7 +13,7 @@ Red Canyon ist als fünfter Rundkurs in die Streckenauswahl integriert. Die [Off
 | Werkstatt | 45.000 Cr. Startguthaben, 30 Teile je Fahrzeug, drei Setups, Lackwahl und Probefahrten | [Katalog und Besitz](src/tuning.js) · [Garage](src/home.js) |
 | Fahren | Zeitfahren mit getrennten Bestzeiten für Serie und Tuning, Rennen gegen sieben KI-Fahrer, drei Schwierigkeitsgrade, Startampel und Rundenauswertung | [Rennen](src/race.js) · [Spielablauf](src/main.js) |
 | Fahrschule | 16 Prüfungen in B, A, I und S. Bronze, Silber und Gold, gestaffelte Prämien und orange-weiße Hütchen | [Prüfungen](src/licenses.js) · [Markierungen](src/trainingTrack.js) |
-| Karriere | Fünf Stufen, 20 Veranstaltungen, 29 Läufe, fünf Pokale und maximal 60 Sterne. Preisautos sind Falken S92 und Kairo R34-X. | [Kalender und Regeln](src/career.js) |
+| Karriere | Fünf Stufen, 25 Veranstaltungen, 35 Läufe, sechs Pokale und maximal 75 Sterne. Preisautos sind Falken S92 und Kairo R34-X. | [Kalender und Regeln](src/career.js) |
 | Auslieferung | Einzelne Offline-HTML, Spiel-ZIP, 22 bearbeitbare Blender-Szenen im Modellarchiv und eine Browserfassung über GitHub Pages | [Downloads](dist/) · [Veröffentlichung](ARCHITECTURE.md#spielversion-veröffentlichen) |
 
 ## Red Canyon · Erprobung
@@ -36,8 +36,7 @@ Die [Szene](blender/RedCanyon.blend) enthält 1.586 Mesh-Objekte mit 76 verschie
 
 ## Offene Entscheidungen und mögliche Folgearbeiten
 
-- **Karrierezuordnung.** Die V8-Regel in [career.js](src/career.js) nennt bei B3 und I3 explizit Orsini und Falken. Vor einer Öffnung für den 876-PS-Venom die gewünschte Leistungsbalance klären. Der Motor allein gewährt derzeit keine Teilnahme.
-- **Zusätzliche Veranstaltungen.** Die Freischaltung erwartet aktuell den Pokal an vierter Stelle jeder Stufe und vier bestandene Prüfungen je Lizenz. [careerMenu.js](src/careerMenu.js) und [main.js](src/main.js) enthalten feste Gesamtzahlen. Bei einer Erweiterung auch bestehende Serien, Sterne und alte Profile testen.
+- **Karriere mit Controller erproben.** Die neuen Läufe sind mit Serienwagen in der Simulation gewinnbar. Mit einem echten Xbox-Controller den Akari im Nassen, den Venom im Gefälle sowie die zwei Profi-Läufe des V10-Westpokals testen.
 - **Weitere Strecken vereinfachen.** Die Routenliste, Materialzuordnung, Panoramen, Garagenschilder und Vorschaukameras liegen in mehreren Dateien. Ein gemeinsamer automatisierter Test könnte künftig fehlende Einträge vor dem Browserstart finden.
 - **Größe und Ladezeit beobachten.** Alle Modelle reisen in derselben HTML-Datei mit. Auch später entpackte Strecken vergrößern den Download. Je neuer Strecke Dateigröße, Zeit bis zur Garage und Bildrate mit aktiven Spiegeln vergleichen.
 
