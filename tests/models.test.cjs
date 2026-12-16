@@ -386,22 +386,60 @@ test('Red Canyon · Streckengebäude, Tankstellen und Aufstandspunkte der gepark
   }
 })
 
-test('Luma E · Radstand, Spiegel und Rückbau der Sportreifen',async()=>{
+test('Luma E · Lack, Leuchten, Spiegel und Spurweite',async()=>{
  const root=(await load('Luma','Luma-E')).getObjectByName('Luma')
  const body=root.getObjectByName('Coachwork')
  const wheels=['FL','FR','RL','RR'].map(s=>root.getObjectByName('Wheel'+s))
  assert.ok(Math.abs(wheels[2].position.z-wheels[0].position.z-2.59)<1e-5)
+ for(const [i,w] of wheels.entries()){
+  assert.ok(Math.abs(w.position.x-(i%2?.75:-.75))<1e-5)
+  assert.ok(Math.abs(w.position.y-.319)<1e-5)
+ }
+ const finishes=name=>{
+  const result=[]
+  body.getObjectByName(name).traverse(o=>{if(o.isMesh)result.push(o.material.name)})
+  return result
+ }
+ assert.ok(finishes('Luma_Shell').includes('Mint'))
+ const lights=finishes('Optics')
+ for(const finish of ['Daylight','Ruby','Brake'])assert.ok(lights.includes(finish))
+ const mirrors=body.getObjectByName('Canopy').children.filter(o=>o.material?.name==='Polished')
+ assert.equal(mirrors.length,1)
+ // Die Spiegelprojektion in mirrors.js verwendet die lokalen Scheitelpunkte.
+ const pos=mirrors[0].geometry.attributes.position
+ const sides=new Set()
+ for(let i=0;i<pos.count;i++){
+  sides.add(Math.sign(pos.getX(i)))
+  assert.ok(Math.abs(Math.abs(pos.getX(i))-.966)<=.10301)
+  assert.ok(Math.abs(pos.getY(i)-1.071)<=.04801)
+ }
+ assert.equal(sides.size,2)
+})
+
+test('Luma E · Bremssättel folgen der Lenkung, Reifen und Bremsen sind getrennt rückrüstbar',async()=>{
+ const root=(await load('Luma','Luma-E')).getObjectByName('Luma')
+ const body=root.getObjectByName('Coachwork')
+ const wheels=['FL','FR','RL','RR'].map(s=>root.getObjectByName('Wheel'+s))
  const kit=await load('Fitments','Anbauteile'),materials={}
  kit.traverse(o=>{if(o.isMesh)materials[o.material.name]=o.material})
  root.traverse(o=>{if(o.isMesh)o.userData.finish=o.material.name})
- assert.ok(body.getObjectByName('Canopy').getObjectByProperty('isMesh',true))
- assert.ok(body.getObjectByName('Canopy').children.some(o=>o.userData.finish==='Polished'))
- makeTrim({root,body,wheels},'luma',materials,kit)
- for(const on of [true,false]){
-  fitTrim(root,{id:'luma',parts:on?['sport']:[],drop:0})
-  for(const wheel of wheels){
-   assert.equal(wheel.children.find(o=>o.userData.stockTyre).visible,!on)
-   assert.equal(wheel.children.find(o=>o.userData.kit==='sport').visible,on)
+ const model={root,body,wheels}
+ makeTrim(model,'luma',materials,kit)
+ for(const parts of [['sport'],['sport','ceramic'],['ceramic'],[]]){
+  const sport=parts.includes('sport'),ceramic=parts.includes('ceramic')
+  fitTrim(root,{id:'luma',parts,drop:0})
+  for(const [i,wheel] of wheels.entries()){
+   const key=wheel.name.slice(-2)
+   const upright=model.calipers[i]
+   assert.equal(upright.name,'Upright'+key)
+   assert.equal(upright.parent,root)
+   assert.deepEqual(upright.position.toArray(),wheel.position.toArray())
+   assert.equal(upright.getObjectByName('Caliper'+key).visible,!ceramic)
+   assert.equal(upright.children.find(o=>o.userData.kit==='ceramic').visible,ceramic)
+   assert.equal(wheel.getObjectByName('Bremse'+key).visible,!ceramic)
+   assert.equal(wheel.children.find(o=>o.userData.finish==='Gunmetal').visible,!ceramic)
+   assert.equal(wheel.children.find(o=>o.userData.stockTyre).visible,!sport)
+   assert.equal(wheel.children.find(o=>o.userData.kit==='sport').visible,sport)
   }
  }
 })
