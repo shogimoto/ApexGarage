@@ -11,7 +11,7 @@ const reflection=new T.WebGLRenderTarget(1,1)
 export const defaultAngle=.253
 const size=new T.Vector2(),cars=new Map(),yaw=2.31+defaultAngle
 const environment=new T.WebGLCubeRenderTarget(384,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
-let floor,coastSign,mountainSign,tokyoSign
+let floor,coastSign,mountainSign,tokyoSign,silverSign
 const vertexShader=`
  varying vec3 p,n;
  void main(){
@@ -97,6 +97,11 @@ export async function loadGarage(){
    o.position.z+=.124
    o.visible=false
   }
+  if(o.name==='Silver_sign_Ink'){
+   silverSign=o
+   o.position.z+=.156
+   o.visible=false
+  }
   if(o.name==='Tokyo_sign_Ink'){
    tokyoSign=o
    o.position.z+=.14
@@ -130,6 +135,7 @@ export function renderGarage(id,colour,angle,height,zoom,free,preview=null){
  coastSign.visible=course.id==='costa'
  mountainSign.visible=course.id==='nero'
  tokyoSign.visible=course.id==='tokyo'
+ silverSign.visible=course.id==='silver'
  if(!cars.has(id)){
   const car=displayModel(id,environment.texture)
   car.model.rotation.y=yaw

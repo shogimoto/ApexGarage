@@ -24,7 +24,7 @@ function updateCurvature(){
 function profile(d){
  const speed=new Float32Array(N)
  const skill=d.pace*[.86,1,1.127][race.level]
- const vmax=48*skill
+ const vmax=(course.straightSpeed??48)*skill
  // Sample the radius of each bend, then solve the braking envelope backwards twice across the seam.
  const traction=course.grip??1
  d.braking=6.7*skill*skill*traction

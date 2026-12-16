@@ -9,6 +9,7 @@ const eye=new T.PerspectiveCamera(54,1,.2,3500)
 const vistas={
  costa:[[8,-4,4,86,0,1],[564,8,9,637,1,1],[1410,-10,11,1480,4,1]],
  tokyo:[[-16,-3.3,2.4,86,0,4.7],[1455,-3,4,1622,0,12],[2430,1,1.8,2491,0,3.8]],
+ silver:[[-13,-3.6,4.4,112,1,7],[1201,-3,3.8,1269,0,5],[2875,0,12,2940,0,2]],
  nero:[[-26,-4,4,90,1,2],[1272,3,2.4,1338,-1,3],[1987,-5,9,2050,-4,3]]
 }
 export function previewCourse(route,index){
@@ -20,6 +21,10 @@ export function previewCourse(route,index){
  try{
   const [s,d,h,ss,dd,hh]=vistas[route.id][index]
   const p=at(s,d,h),target=at(ss,dd,hh)
+  if(route.id==='silver'&&index===2){
+   Object.assign(p,{x:980,y:128,z:-270})
+   Object.assign(target,{x:1170,y:44,z:-12})
+  }
   if(route.id==='nero'&&index===2){
    Object.assign(p,{x:371,y:236,z:50})
    Object.assign(target,{x:548,y:92,z:-205})

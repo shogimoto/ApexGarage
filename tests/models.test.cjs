@@ -89,3 +89,29 @@ test('S92 · Carbon-Dach ist lackunabhängig, Radstand entspricht dem Fahrwerk',
     assert.ok(Math.abs(Math.abs(f.position.z-r.position.z)-2.76)<.001)
   }
 })
+
+test('Silver Valley · Fahrbahn, Brücke und Tunnel stimmen mit den Streckendaten überein',async()=>{
+  const {execFileSync}=require('node:child_process')
+  const route=JSON.parse(execFileSync(process.execPath,['tools/route.cjs','silver']))
+  const world=await load('SilverValley','SilverValley')
+  for(const name of ['Sierra_suspension_bridge','Echo_lining','Silver_Lake','Tunnel_gates','Race_control']){
+    geometry(world,name)
+  }
+  const {position,uv}=geometry(world,'Silver_Asphalt').attributes
+  const samples=new Set()
+  for(let i=0;i<position.count;i++){
+    if(uv.getX(i)!==.5)continue
+    const index=Math.round(uv.getY(i)*route.N)
+    const p=route.track[index%route.N]
+    assert.ok(Math.hypot(position.getX(i)-p.x,position.getY(i)-p.y,position.getZ(i)-p.z)<.001,'Punkt '+index)
+    if(index*route.step>=2700&&index*route.step<=3156)assert.equal(position.getY(i),32)
+    samples.add(index)
+  }
+  assert.equal(samples.size,route.N+1)
+  assert.equal(fs.statSync('assets/silver-probes.bin').size,192*96*48*4)
+  for(let i=0;i<3;i++){
+    const far=geometry(world,'DistantAspen'+i),near=geometry(world,'Quaking_aspen_'+i)
+    assert.ok(far.index.count<near.index.count/4)
+    assert.ok(far.attributes.color)
+  }
+})

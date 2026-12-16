@@ -1,8 +1,18 @@
-# APEX GARAGE · Costa Sol, Passo Nero & Neo Tokyo
+# APEX GARAGE · Costa Sol, Passo Nero, Neo Tokyo & Silver Valley
 
 **[Jetzt im Browser spielen →](https://shogimoto.github.io/ApexGarage/)**
 
 Du startest in **Box 01** mit deinem zuletzt gewählten Fahrzeug. Verbinde den Xbox-Controller per Bluetooth oder USB und drücke eine Taste, bis „Xbox verbunden“ erscheint. Wähle **Rennen** mit **A**. In der Startaufstellung öffnet **X** die Rennoptionen, mit **A** oder **RT** startest du das Rennen. Auf der Tastatur bestätigst du mit **Enter**.
+
+## Silver Valley in der Sierra Nevada
+
+[**Silver Valley kostenlos im Falken S92 testen**](https://shogimoto.github.io/ApexGarage/?probe=falken&strecke=silver) · [Blender-Szene herunterladen](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/blender/SilverValley.blend)
+
+Starte die Probefahrt beim Händler mit **X** am Xbox-Controller oder **T** auf der Tastatur. Mit **B** oder **H** kommst du zurück. Beim Verlassen des Händlers kehrst du zu deiner bisherigen Strecke zurück.
+
+Für ein Rennen mit deinem eigenen Auto öffnest du die **Streckenauswahl**. Von Costa Sol aus bringt dich einmal **LB** oder **←** nach Silver Valley. Bestätige mit **A** oder **Enter** und wähle **Rennen**.
+
+![Die rote Hängebrücke über dem Silver Lake in der Streckenvorschau](docs/screenshots/SilverValley-Auswahl.jpg)
 
 ## Falken S92 auf Passo Nero
 
@@ -22,7 +32,7 @@ Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.00
 
 ## Modelle in Blender öffnen
 
-[**Alle 13 Blender-Szenen herunterladen · ZIP (24,06 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
+[**Alle 14 Blender-Szenen herunterladen · ZIP (30,49 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-Blender.zip)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -36,7 +46,7 @@ Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer
 | [Tuning.blend](blender/Tuning.blend) und [Kairo-Teile.blend](blender/Kairo-Teile.blend) | Einzelmodelle für die Teilebilder der Werkstatt, einschließlich der fünf Kairo-Varianten |
 | [Rennbetrieb.blend](blender/Rennbetrieb.blend) | Startampel mit fünf Leuchtenpaaren, Startaufstellung mit sieben Gegnern und ihren Kennzeichen, Innenrückspiegel, Rad für große Entfernungen, Grasbüschel, Tannenkronen, Himmel und Kontaktfläche für den Fahrzeugschatten |
 | [Garage.blend](blender/Garage.blend) | Box 01 mit Werkstatteinrichtung |
-| [CostaSol.blend](blender/CostaSol.blend), [PassoNero.blend](blender/PassoNero.blend), [NeoTokyo.blend](blender/NeoTokyo.blend) | Die drei Strecken mit ihren Gebäuden und Landschaften |
+| [CostaSol.blend](blender/CostaSol.blend), [PassoNero.blend](blender/PassoNero.blend), [NeoTokyo.blend](blender/NeoTokyo.blend), [SilverValley.blend](blender/SilverValley.blend) | Die vier Strecken mit ihren Gebäuden und Landschaften |
 
 ![Velora GT-S mit Anbauteilen und Schmiedefelgen](docs/screenshots/Velora-Anbauteile.jpg)
 
@@ -123,14 +133,31 @@ Abgeschlossene Rennen bringen je nach Strecke, Rundenanzahl, KI-Stärke und Plat
 | Costa Sol | 2,53 km | 50 m | Küstenstraße, Hafen und 80 m lange Galerie |
 | Passo Nero | 4,23 km | 145 m | Bergdorf, Serpentinen, zwei Felstunnel und Viadukt über dem Lago Nero |
 | Neo Tokyo | 3,79 km | 28 m | Nachtkurs mit Neonreklamen, Shiosai-Brücke und 220 m langem Minato-Tunnel |
+| Silver Valley | 5,77 km | 94 m | Lange Startgerade, 200 m langer Echo-Rock-Tunnel und 456 m lange Hängebrücke |
 
 ![Neo Tokyo in der Streckenauswahl](docs/screenshots/NeoTokyo-Auswahl.jpg)
 
-Das Spiel speichert die letzte Streckenwahl. Zeitfahrbestzeiten aus älteren Spielständen bleiben als Serienzeiten auf dem jeweiligen Kurs erhalten. Siege und Podestplätze zählen über alle drei Kurse hinweg.
+Das Spiel speichert die letzte Streckenwahl. Zeitfahrbestzeiten aus älteren Spielständen bleiben als Serienzeiten auf dem jeweiligen Kurs erhalten. Siege und Podestplätze zählen über alle vier Kurse hinweg.
+
+### Eine Runde in Silver Valley
+
+Die fiktive Strecke in der kalifornischen Sierra Nevada beginnt zwischen Haupttribüne und Boxengasse. Lass das Auto nach der letzten Kurve weit nach außen laufen, damit du möglichst viel Geschwindigkeit auf die lange Gerade mitnimmst. Orientiere dich vor der ersten Rechtskurve an den Bremstafeln.
+
+![Startfeld in Silver Valley mit dem Falken S92](docs/screenshots/SilverValley-Start.jpg)
+
+Auf dem Weg durch den Wald folgt nach der langen Rechtskurve eine Linkskurve. Bremse vor dem Einlenken und beschleunige schon im Anstieg zum Tunnel.
+
+![Falken S92 beim Anstieg durch den Bergwald](docs/screenshots/SilverValley-Bergfahrt.jpg)
+
+Bei Kilometer 1,24 beginnt der Echo-Rock-Tunnel. Die Fahrbahn steigt darin um knapp 18 Meter an. Hör beim Einfahren auf den Nachhall und wechsle die Fahrbahnseite, um die Reflexionen der beiden Wände zu vergleichen. Der höchste Punkt liegt hinter dem Ausgang kurz vor der ersten engen Rechtskehre.
+
+![Das Portal des Echo-Rock-Tunnels mit Fahrtrichtungspfeilen](docs/screenshots/SilverValley-Tunnel.jpg)
+
+Nach der Bergabpassage führt die rote Hängebrücke über den Silver Lake. Bleib vor dem Brückenende links, um den weiten Rechtsbogen am anderen Ufer anzufahren. Im letzten Abschnitt wechseln sich kurze Geraden und enge Kurven ab.
 
 ### Neo Tokyo bei Nacht
 
-Von Costa Sol aus erreichst du **Neo Tokyo** mit **LB** oder **←** in der Streckenauswahl. Bestätige mit **A** oder **Enter**. In der Vorschau zeigt **Y** oder **F** nacheinander die Startgerade, die Shiosai-Brücke und den Minato-Tunnel.
+Von Costa Sol aus erreichst du **Neo Tokyo** mit zweimal **LB** oder zweimal **←** in der Streckenauswahl. Bestätige mit **A** oder **Enter**. In der Vorschau zeigt **Y** oder **F** nacheinander die Startgerade, die Shiosai-Brücke und den Minato-Tunnel.
 
 ![Rennstart in Neo Tokyo](docs/screenshots/NeoTokyo-Start.jpg)
 
@@ -172,9 +199,9 @@ Die **Lackierung** bietet für jedes Modell den Werkslack und fünf weitere Farb
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (16,79 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (20,94 MiB)**](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage-CostaSol.zip) · [Einzelne HTML-Datei](https://github.com/shogimoto/ApexGarage/raw/refs/heads/main/dist/ApexGarage.html) · [Bilder der Strecken](docs/screenshots/)
 
-Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Tuning-Werkstatt, Fahrzeuge, alle drei Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
+Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Tuning-Werkstatt, Fahrzeuge, alle vier Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
 ![Probefahrt im Orsini 500 R auf der Startgeraden von Costa Sol](docs/screenshots/CostaSol-Testfahrt.jpg)
 
@@ -229,7 +256,7 @@ npm run build
 npm run verify
 ```
 
-- `npm test` prüft alle drei Strecken, die Menüeingaben, alle vier Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
+- `npm test` prüft alle vier Strecken, die Menüeingaben, alle vier Motorprofile, die Tunnelreflexionen, den Nachhall, das Audiosignal, die Beschleunigung, die Startampel, die Rennwertung und die Rundenzählung nach dem Zurücksetzen. Die Werkstatttests prüfen alle 30 Teile pro Auto, den Fahrzeugkauf, Ladedruck und Allradverteilung, die Speicherung, Prämien, Motorakustik, Beschleunigung und Bremswege bei Nässe und Trockenheit.
 - `npm run build` erzeugt `build/ApexGarage.html`. Die verteilten Dateien in `dist/` bleiben dabei unverändert.
 - `npm run verify` prüft [SHA256SUMS](SHA256SUMS) und vergleicht einen frischen Build mit der ausgelieferten HTML-Datei. Für einen bytegenauen Vergleich ist die in [.nvmrc](.nvmrc) angegebene Node-Version vorgesehen.
 
@@ -246,12 +273,12 @@ GitHub Pages veröffentlicht den Stammordner des Branches [`gh-pages`](https://g
 | [src/motor.js](src/motor.js) | Eigenständige Motorsimulation und Motorprofile für V6, V8 und R6 Biturbo |
 | [src/acoustics.js](src/acoustics.js) | Laufzeiten der ersten Reflexionen und vereinfachtes akustisches Modell des Nachhalls |
 | [assets](assets/) | GLB-Modelle, Texturen und vorberechnete Umgebungsreflexionen |
-| [blender](blender/) | Alle 13 Szenen und die Python-Skripte für Blender |
+| [blender](blender/) | Alle 14 Szenen und die Python-Skripte für Blender |
 | [tools](tools/) | Modellaufbereitung, HTML-Build und Integritätsprüfung |
 | [tests](tests/) | Automatisierte Fahr-, Motor- und Steuerungstests |
 | [licenses](licenses/) | Lizenztexte für Three.js, Barlow und Barlow Condensed |
 
-Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin`, `assets/nero-probes.bin` und `assets/tokyo-probes.bin` dienen den Reflexionen auf Lack und Glas.
+Der Build verarbeitet die GLB-Dateien in `assets/models/`. Änderungen an den Blender-Dateien müssen vor einem neuen Build in die Spielmodelle exportiert werden. Die Rückspiegel verwenden eigene Kameras. Die vorberechneten Panoramen in `assets/probes.bin`, `assets/nero-probes.bin`, `assets/tokyo-probes.bin` und `assets/silver-probes.bin` dienen den Reflexionen auf Lack und Glas.
 
 ### Händlerstudio, Velora, Anbauteile und Rennbetrieb
 
@@ -311,6 +338,20 @@ Mit `blender -b --factory-startup --python-exit-code 1 -P blender/tuning.py` erz
 [garage.py](blender/garage.py) erzeugt die ursprüngliche Szene mit Blender 4.3.2 neu. Der Befehl `blender -b --factory-startup --python-exit-code 1 -P blender/garage.py` überschreibt die beiden Garagendateien. Sichere eigene Änderungen vorher. Für die Beschriftung nutzt das Skript unter Linux DejaVu Sans Bold, sofern installiert.
 
 Die Fahrzeugkamera lässt sich um 360 Grad drehen. Der Boden spiegelt die aktuelle Szene über eine zweite Kamera. Für Lack und Glas erzeugt das Spiel beim Laden ein Umgebungspanorama aus der Garage. Bei ruhender Kamera muss die Ansicht nur nach Änderungen neu gezeichnet werden.
+
+### Silver Valley in Blender bearbeiten
+
+[SilverValley.blend](blender/SilverValley.blend) enthält die Fahrbahn, die Landschaft, das Fahrerlager, die Tribüne, die Brücke und den Tunnel. [silver_valley.py](blender/silver_valley.py) liest die Fahrlinie mit `node tools/route.cjs silver` aus [physics.js](src/physics.js). Der Export ergänzt drei vereinfachte Baumkronen für weit entfernte Espen. [silver.js](src/silver.js) fügt im Spiel unter anderem die Felsstruktur und die Schneegrenze hinzu.
+
+Die Befehle im Projektstamm benötigen die Node-Abhängigkeiten, Blender 4.3.2 mit NumPy und SciPy sowie für die Beschriftung möglichst DejaVu Sans Bold. Der erste Befehl überschreibt die Szene und das GLB. Sichere manuelle Änderungen vorher. Bei einem eigenen Export nach `assets/models/SilverValley.glb` behältst du die Materialnamen, UV-Koordinaten und Vertexfarben bei und beginnst beim zweiten Befehl.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/silver_valley.py
+blender -b blender/SilverValley.blend --python-exit-code 1 -P blender/nero_probes.py
+npm run build
+```
+
+Der zweite Befehl prüft die freie Fahrbahn an neun Punkten pro Querschnitt und berechnet anschließend 192 Panoramen für Lack und Glas. Für eine reine Geometrieprüfung hänge `-- --check` an. Mit `python3 tools/pack_blender.py` aktualisierst du das Archiv aller 14 Szenen.
 
 ### Neo Tokyo in Blender bearbeiten
 

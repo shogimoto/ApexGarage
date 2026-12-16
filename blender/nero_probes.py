@@ -1,12 +1,12 @@
-"""Bake route panoramas and ray-test the drivable corridor. Open PassoNero.blend or NeoTokyo.blend first."""
+"""Bake route panoramas and ray-test the drivable corridor. Open the matching circuit in Blender first."""
 import bpy, math, sys, json, subprocess
 import numpy as np
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 base=Path(__file__).resolve().parents[1]
-city=Path(bpy.data.filepath).stem=='NeoTokyo'
-route='tokyo' if city else 'nero'
+route={'PassoNero':'nero','NeoTokyo':'tokyo','SilverValley':'silver'}[Path(bpy.data.filepath).stem]
+city=route=='tokyo'
 data=json.loads(subprocess.check_output(['node',str(base/'tools/route.cjs'),route],cwd=base))
 track=data['track'];step=data['step']
 # Reuse triangulation of linked spruces and chalets. Keep geometry in Blender coordinates.

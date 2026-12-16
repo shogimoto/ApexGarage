@@ -97,7 +97,8 @@ test('Zurücksetzen und Rückwärtsfahrt zählen keine zusätzliche Runde', () =
 })
 
 for (const [id,name,metres,height,tunnels] of [
-  ['nero','Passo Nero',4234,145,2], ['tokyo','Neo Tokyo',3793,28,1]
+  ['nero','Passo Nero',4234,145,2], ['tokyo','Neo Tokyo',3793,28,1],
+  ['silver','Silver Valley',5774,94,1]
 ]) test(name+' · Höhenprofil, acht Fahrzeuge, Tunnel und Wechsel zurück', () => {
   const coast=sim.length
   sim.useCourse(id)
@@ -162,5 +163,30 @@ test('S92 · ausgewogene Achslasten, direktes Einlenken und abfangbares Überste
     sim.useCourse(previous.course)
     sim.useVehicle(previous.vehicle)
     sim.reset()
+  }
+})
+
+test('Silver Valley · KI nutzt die lange Gerade und bremst vor der Bergkehre',()=>{
+  const saved=sim.course.id
+  try{
+    sim.useCourse('silver')
+    let previous=0
+    for(const level of [0,1,2]){
+      sim.prepare(false,3,level)
+      const speeds=sim.race.rivals.map(rival=>{
+        const target=s=>rival.speed[Math.round(s/sim.step)]
+        assert.ok(target(150)>target(1900)*2)
+        assert.ok(target(1740)>target(1880))
+        assert.ok(target(2810)>target(3300))
+        return target(150)
+      })
+      const fastest=Math.max(...speeds)
+      assert.ok(fastest>previous)
+      if(level===1)assert.ok(fastest*3.6>210)
+      previous=fastest
+    }
+  }finally{
+    sim.useCourse(saved)
+    sim.prepare(false,3,1)
   }
 })

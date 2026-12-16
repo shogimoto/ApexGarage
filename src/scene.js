@@ -15,7 +15,7 @@ import {initDay,weather,skyCode,illuminate,trackFinish} from './lighting'
 import {showFirs} from './alpine'
 export function light(c,race,choice,pixelBudget){
  illuminate(scene,c,race,choice,pixelBudget)
- if(course.id==='nero')showFirs(c,pixelBudget)
+ if(course.id==='nero'||course.id==='silver')showFirs(c,pixelBudget)
  else if(course.id==='costa')showTufts(c,pixelBudget)
 }
 export const basic=(color,props)=>new T.MeshBasicMaterial({color,...props}),lit=(color,props)=>new T.MeshLambertMaterial({color,...props})

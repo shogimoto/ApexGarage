@@ -39,6 +39,8 @@ function build() {
     MODEL: model(pack(read('assets/models/CostaSol.glb'))),
     TOKYO: model(read('assets/models/NeoTokyo.glb')),
     TOKYOPROBES: compressed(read('assets/tokyo-probes.bin')),
+    SILVER: model(pack(read('assets/models/SilverValley.glb'))),
+    SILVERPROBES: compressed(read('assets/silver-probes.bin')),
     NERO: model(pack(read('assets/models/PassoNero.glb'))),
     NEROPROBES: compressed(read('assets/nero-probes.bin')),
     GARAGE: model(read('assets/models/Garage.glb')),

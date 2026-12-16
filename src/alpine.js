@@ -40,7 +40,7 @@ function relief(cliff){
  }
  return mat
 }
-function tunnel(){
+export function tunnel(){
  const mat=trackFinish(lit(0xffffff,{vertexColors:true,side:T.DoubleSide}))
  const previous=mat.onBeforeCompile
  mat.customProgramCacheKey=()=>'nero-tunnel'
@@ -55,7 +55,12 @@ function tunnel(){
  }
  return mat
 }
-const evergreens=[]
+const forests=[]
+export function registerTrees(o,far){
+ if(!o.isInstancedMesh)return
+ o.computeBoundingSphere()
+ forests.push({obj:o,near:o.geometry,far})
+}
 export function dressAlps(world){
  const replaceFir=spruceModels()
  const surface={
@@ -72,17 +77,15 @@ export function dressAlps(world){
   o.receiveShadow=!['Emissive','Lago'].includes(tag)
   o.castShadow=['Alpine','Bore','Forest','Granite'].includes(tag)
   if(tag==='Forest')replaceFir(o)
-  if(o.isInstancedMesh){
-   o.computeBoundingSphere()
-   if(tag==='Forest')evergreens.push(o)
-  }
+  if(tag==='Forest')registerTrees(o)
  })
 }
 export function showFirs(c,budget){
- for(const obj of evergreens){
+ for(const {obj,near,far} of forests){
   const {center,radius}=obj.boundingSphere
   const delta=(c.x-center.x)**2+(c.z-center.z)**2
   obj.visible=delta<((budget<760000?395:645)+radius)**2
   obj.castShadow=delta<(78+radius)**2
+  if(far)obj.geometry=delta<((budget<760000?90:145)+radius)**2?near:far
  }
 }

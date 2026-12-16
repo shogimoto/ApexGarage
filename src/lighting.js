@@ -5,7 +5,7 @@ import {at,course,length,step,clamp,sin,cos,mix,wrap} from './physics'
 export const weather={
   daySun:{value:new T.Vector3()},skyTop:{value:new T.Color()},horizon:{value:new T.Color()},
   sunlight:{value:new T.Color()},dusk:{value:0},elapsed:{value:0},skyNoise:{value:null},
-  city:{value:0},alpine:{value:0},fullLap:{value:length},pitchM:{value:step},
+  city:{value:0},silver:{value:0},alpine:{value:0},fullLap:{value:length},pitchM:{value:step},
   probes:{value:null},lamp:{value:new T.Vector4()},forward:{value:new T.Vector4()}
 }
 const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight()
@@ -61,7 +61,7 @@ export function illuminate(scene,c,race,choice,pixelBudget=2211840){
   tint(weather.horizon.value,0xc1e4ff,0xffb58b,warm).convertLinearToSRGB()
   tint(weather.skyTop.value,0x0b5eb4,0x2c4079,warm).convertLinearToSRGB()
   tint(scene.fog.color,0xc2dcf1,0xffbd9a,warm)
-  scene.fog.density=(weather.alpine.value ? .00048 : .00136)+.00022*warm
+  scene.fog.density=(weather.silver.value ? .00053 : weather.alpine.value ? .00048 : .00136)+.00022*warm
   weather.elapsed.value=race.time
   weather.sunlight.value.copy(sun.color)
   weather.dusk.value=warm
@@ -134,7 +134,8 @@ export function loadProbes(data,route,W=192,H=96){
 export function selectLighting(){
   const capture=captures.get(course.id)
   weather.probes.value=capture.env
-  weather.alpine.value=+(course.id==='nero')
+  weather.silver.value=+(course.id==='silver')
+  weather.alpine.value=+(course.id==='nero'||course.id==='silver')
   weather.city.value=+(course.id==='tokyo')
   weather.fullLap.value=length
   weather.pitchM.value=step
@@ -178,11 +179,11 @@ const sections=Array.from({length:6},(_,i)=>at(671+i*16))
 const vec=(x,z)=>'vec2('+x.toFixed(5)+','+z.toFixed(5)+')'
 const sectionPlanes=sections.map((f,i)=>
   'float d'+i+'=dot(p.xz-'+vec(f.x,f.z)+','+vec(sin(f.a),-cos(f.a))+');').join('\n')
-// The two bores follow nearly straight gradients. Generate their portal planes
+// The mountain tunnels follow nearly straight gradients. Generate their portal planes
 // from the shared route samples instead of testing unrelated world coordinates.
 import {courses} from './physics'
-const alpineCode=courses[1].tunnels.map((t,i)=>{
-  const path=courses[1],get=s=>path.track[Math.round(s/path.step)]
+const mountainTunnels=path=>path.tunnels.map(t=>{
+  const get=s=>path.track[Math.round(s/path.step)]
   const a=get(t.start),b=get(t.end),dx=b.x-a.x,dz=b.z-a.z,span=Math.hypot(dx,dz)
   return `{
    vec2 offset=p.xz-${vec(a.x,a.z)},axis=${vec(dx/span,dz/span)};
@@ -195,17 +196,20 @@ const alpineCode=courses[1].tunnels.map((t,i)=>{
    }
   }`
 }).join('\n')
+const alpineCode=mountainTunnels(courses.find(c=>c.id==='nero'))
+const silverCode=mountainTunnels(courses.find(c=>c.id==='silver'))
 const minato=courses.find(c=>c.id==='tokyo')
 const bore=minato.tunnels[0]
 const limits=[bore.start,bore.end].map(s=>minato.track[Math.round(s/minato.step)].z.toFixed(3))
 const galleryCode=`
-uniform float alpine;
+uniform float alpine,silver;
 vec3 gallery(vec3 p){
   if(city>.5){
     float s=p.z-${limits[1]};
     float inside=smoothstep(-2.,5.,min(s,${limits[0]}-p.z))*(1.-smoothstep(10.3,14.,abs(p.x-486.)));
     return vec3(inside,inside*(.55+.45*cos(s*.7854)),p.y);
   }
+  if(silver>.5){${silverCode} return vec3(0.);}
   if(alpine>.5){${alpineCode} return vec3(0.);}
   if(p.x<356.||p.x>409.||p.z< -393.||p.z> -290.)return vec3(0.);
   ${sectionPlanes}

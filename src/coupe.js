@@ -59,9 +59,11 @@ export function setBodyColour(id,colour){
 }
 import {unpack,loadModel,asset} from './models'
 import {dressAlps} from './alpine'
+import {dressSilver} from './silver'
 import {dressTokyo} from './tokyo'
 let coast
 const worlds={
+ silver:{model:'silver-valley',dress:dressSilver},
  nero:{model:'passo-nero',dress:dressAlps},
  tokyo:{model:'neo-tokyo',dress:dressTokyo}
 }
