@@ -6,7 +6,7 @@ import {landMaps} from './soil'
 // Use world-space bedding planes so layers cross the arch joints and spires.
 // Reuse the gravel texture of the other dry landscapes.
 function sandstone(cliff){
- const mat=lit(0xffffff,{vertexColors:true,side:T.DoubleSide})
+ const mat=lit(0xffffff,{vertexColors:true})
  mat.customProgramCacheKey=()=>cliff?'canyon-rock':'canyon-sand'
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{skyNoise:weather.skyNoise,shaleTile:landMaps().shaleTile})

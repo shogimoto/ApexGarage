@@ -256,3 +256,62 @@ test('Red Canyon · Fahrbahnbreite, Lap-UVs, Felstore, Boxenschild und Panoramen
   assert.equal(samples.size,3*(route.N+1))
   assert.equal(fs.statSync('assets/canyon-probes.bin').size,192*96*48*4)
 })
+
+test('Red Canyon · Felsen sind geschlossen, nach außen orientiert und im Gelände verankert',async()=>{
+  const {Vector3,Ray,Triangle}=await import('three')
+  const world=await load('RedCanyon','RedCanyon')
+  world.updateMatrixWorld(true)
+  function triangles(mesh,visit){
+    const {index,attributes:{position}}=mesh.geometry
+    const points=Array.from({length:position.count},(_,i)=>
+      new Vector3().fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld))
+    for(let i=0;i<index.count;i+=3)visit(points[index.getX(i)],points[index.getX(i+1)],points[index.getX(i+2)])
+  }
+
+  // Bucket the terrain so vertical rays only test nearby triangles.
+  const cells=new Map(),cell=x=>Math.floor(x/32),normal=new Vector3()
+  triangles(world.getObjectByName('Painted_desert'),(a,b,c)=>{
+    assert.ok(Triangle.getNormal(a,b,c,normal).y>0,'Umgedrehte Bodenfläche')
+    for(let x=cell(Math.min(a.x,b.x,c.x));x<=cell(Math.max(a.x,b.x,c.x));x++){
+      for(let z=cell(Math.min(a.z,b.z,c.z));z<=cell(Math.max(a.z,b.z,c.z));z++){
+        const key=x+','+z
+        if(!cells.has(key))cells.set(key,[])
+        cells.get(key).push([a,b,c])
+      }
+    }
+  })
+  const ray=new Ray(new Vector3(),new Vector3(0,1,0)),hit=new Vector3()
+  function buried(p){
+    ray.origin.copy(p)
+    return cells.get(cell(p.x)+','+cell(p.z))?.some(([a,b,c])=>ray.intersectTriangle(a,b,c,false,hit))
+  }
+  const rocks={Mesa:0,Scree:0}
+  world.traverse(mesh=>{
+    if(!mesh.isMesh)return
+    const kind=['Mesa','Scree'].find(name=>mesh.name.startsWith(name))
+    if(!kind&&mesh.material.name!=='Sandstone')return
+    // The GLB splits vertices at colour and shading seams. Match by position.
+    const edges=new Set(),base=new Set()
+    let volume=0
+    triangles(mesh,(a,b,c)=>{
+      volume+=a.dot(normal.crossVectors(b,c))/6
+      const ids=[a,b,c].map(p=>p.toArray().join(','))
+      for(let i=0;i<3;i++){
+        const edge=ids[i]+'>'+ids[(i+1)%3]
+        assert.ok(!edges.has(edge),mesh.name+' · doppelte Kantenrichtung')
+        edges.add(edge)
+      }
+      if(kind&&a.y===b.y&&b.y===c.y&&Triangle.getNormal(a,b,c,normal).y<0){
+        base.add(a).add(b).add(c)
+      }
+    })
+    for(const edge of edges)assert.ok(edges.has(edge.split('>').reverse().join('>')),mesh.name+' · offene Kante')
+    assert.ok(volume>0,mesh.name+' · umgedrehte Außenflächen')
+    if(kind){
+      assert.ok(base.size,mesh.name+' · fehlende Grundfläche')
+      for(const p of base)assert.ok(buried(p),mesh.name+' · schwebender Fuß bei '+p.toArray())
+      rocks[kind]++
+    }
+  })
+  assert.ok(rocks.Mesa&&rocks.Scree)
+})

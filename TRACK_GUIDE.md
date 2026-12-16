@@ -56,6 +56,8 @@ Für den vorhandenen Ablauf werden Node mit installierten Projektabhängigkeiten
 4. Stimme Randsteine und Begrenzungen mit `tick()` ab. Bei `|d| > 7,05 m` beginnt der Kerb-Bereich, jenseits von 8,15 m der Bereich mit geringerem Grip. Die Kollisionsgrenze liegt bei 10,4 m abzüglich der projizierten Fahrzeugausdehnung. Ein sichtbarer Fels oder Zaun erzeugt von sich aus keine Kollision.
 5. Lege Materialien und die spätere Zuordnung im Renderer gemeinsam fest. Silver Valley verwendet etwa `Blacktop` für Asphalt, `Edging` für den Rand und `Lining` für die Tunnelwand. Erhalte Vertexfarben `Col` pro Punkt, die UVs und benötigte Objektnamen. Exportiere mit `export_yup=True` in `assets/models/`. Speichere die bearbeitbare Szene in `blender/`. Beim manuellen Export auch die ausschließlich für die Laufzeit erzeugten Modelle beachten, etwa `DistantAspen0` bis `DistantAspen2`.
 
+In Red Canyon reichen die Felsfüße bis unter das tiefste Geländedreieck im Bereich ihrer Grundfläche. Bei Änderungen am Gelände auch die gemeinsam platzierten kleinen Steine prüfen. [Der Modelltest](tests/models.test.cjs) kontrolliert im GLB, ob die Grundflächen der Felsen und Steine im Boden liegen, die Geländeoberfläche nach oben zeigt und die Felsen und Felstore geschlossen und nach außen orientiert sind.
+
 ## 4. Durchfahrt, Tunnel und Reflexionen prüfen
 
 Ergänze in [nero_probes.py](blender/nero_probes.py) die Zuordnung vom Dateistamm der geöffneten Szene zur Kurs-ID, etwa `'Beispielring':'beispiel'`. Das Skript hat einen eigenen Eintrag für jede unterstützte Szene. Costa Sol verwendet ein separates vorhandenes Panoramaarchiv.

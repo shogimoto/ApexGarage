@@ -221,7 +221,7 @@ def arch(s,width,rise,depth,name):
     cols=[]
     for u in profile:
         d=width*u
-        throat=rise*.55*sqrt(max(0,1-(u/.56)**2)) if abs(u)<.56 else -7
+        throat=rise*.55*sqrt(max(0,1-(u/.56)**2)) if abs(u)<.56 else -9
         floor=throat+rand(-1,1)+sin(11*u)
         top=rise*(.83+.08*sin(4*u+s)+.06*cos(13*u+s)+rand(-.03,.03)-.38*abs(u)**5)
         bow=depth*(.18*sin(u*6)+.19*u+.11*cos(12*u))
@@ -233,11 +233,11 @@ def arch(s,width,rise,depth,name):
         cols.append(bands)
     for a,c in zip(cols,cols[1:]):
         for j,color in enumerate(['913c2b','bf5033','e07c47','b5482a','cb5930','d87039','e69550']):
-            for side in (0,1):
-                b.quad(color,a[j][side],c[j][side],c[j+1][side],a[j+1][side])
-        for j,color in [(0,'853827'),(-1,'d57c49')]:
-            b.quad(color,a[j][0],a[j][1],c[j][1],c[j][0])
-    for end in (cols[0],cols[-1]):
+            for side,(p,q) in enumerate(((a,c),(c,a))):
+                b.quad(color,p[j][side],q[j][side],q[j+1][side],p[j+1][side])
+        b.quad('853827',a[0][0],a[0][1],c[0][1],c[0][0])
+        b.quad('d57c49',a[-1][0],c[-1][0],c[-1][1],a[-1][1])
+    for end in (cols[0][::-1],cols[-1]):
         for a,c in zip(end,end[1:]):b.quad('b45235',a[0],a[1],c[1],c[0])
     b.done('05 | Wind arches',name,'Sandstone')
     for side in sides:
@@ -250,6 +250,17 @@ arch(2770,56,52,16,'Double Rim')
 
 # Layered, wind-eroded buttes. Broad talus slopes support a near-vertical
 # fluted tower, a recessed softer bed and a broken cap of resistant rock.
+triangles=sand[basin.simplices]
+lo,hi=triangles.min(axis=1),triangles.max(axis=1)
+def foundation(ring):
+    # Include every terrain triangle that could cross the footprint, even
+    # when its lowest point lies between two corners of the rock.
+    x0,y0,z0=np.min(ring,axis=0)
+    x1,_,z1=np.max(ring,axis=0)
+    overlap=(hi[:,0]>=x0)&(lo[:,0]<=x1)&(hi[:,2]>=z0)&(lo[:,2]<=z1)
+    floor=min(y0,lo[overlap,1].min()-1)
+    return [(x,floor,z) for x,_,z in ring]
+
 rock=Batch()
 def butte(x,z,rx,rz,h,y,detail=18):
     global rock
@@ -274,6 +285,8 @@ def butte(x,z,rx,rz,h,y,detail=18):
         for row,(t,r,_) in zip(rings,shape):
             f=r*(1+rand(-.035,.035))
             row.append((x+rx*(dx*f+.07*t*sin(phase)),y+(t+max(t,0)**4*hood+.02*dx)*h,z+rz*dz*f))
+    rings[0]=foundation(rings[0])
+    rock.add(rings[0],[list(range(detail))],shape[0][2])
     for lower,upper,(_,_,color) in zip(rings,rings[1:],shape[1:]):
         for k in range(detail):
             rock.quad(color,lower[k-1],upper[k-1],upper[k],lower[k])
@@ -315,10 +328,12 @@ mesh('04 | Basin','Painted desert','Sand',sand,basin.simplices[:,::-1],
 def plant(kind):
     b=Batch()
     if kind=='Scree':
+        # All three stones share one anchor. Extend each base below the
+        # downhill side of the cluster, keeping the visible ridges in place.
         for x,z,w,h in [(0,0,.91,.85),(.6,.4,.52,.45),(-.7,-.7,.3,.28)]:
-            v=[(x+r*w*cos(i*tau/6),t*h,z+r*.79*w*sin(i*tau/6)) for t,r in [(-.42,1),(.48,.91),(1,.54)] for i in range(6)]
+            v=[(x+r*w*cos(i*tau/6),y,z+r*.79*w*sin(i*tau/6)) for y,r in [(-1,1),(.48*h,.91),(h,.54)] for i in range(6)]
             b.add(v,[(i,i+6,i+6+(1 if i%6!=5 else -5),i+(1 if i%6!=5 else -5)) for i in range(12)]
-                  +[list(range(17,11,-1))],rng.choice(['a64d30','b8643f','e29a5b']))
+                  +[list(range(6)),list(range(17,11,-1))],rng.choice(['a64d30','b8643f','e29a5b']))
     elif kind=='Yucca':
         for i in range(24):
             a=i*2.4;r=rand(.24,1.08);t=1.6-r
