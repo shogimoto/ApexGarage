@@ -244,7 +244,7 @@ Der S92 kostet **42.000 Cr.** Bei einem neuen Spiel bleiben nach dem Kauf **3.00
 
 ## Modelle in Blender öffnen
 
-[**Alle 22 Blender-Szenen herunterladen · ZIP (39,80 MiB)**](dist/ApexGarage-Blender.zip?raw=true)
+[**Alle 22 Blender-Szenen herunterladen · ZIP (40,08 MiB)**](dist/ApexGarage-Blender.zip?raw=true)
 
 Entpacke das Archiv und öffne die gewünschte Datei in Blender 4.3.2 oder neuer. Im Spiel siehst du die Teile beim Händler, in der Garage und auf der Strecke. In der Tuning-Werkstatt kannst du etwa den GT-Heckflügel auswählen und mit dem rechten Stick um das Auto schwenken.
 
@@ -359,7 +359,7 @@ Das Spiel speichert die letzte Streckenwahl. Zeitfahrbestzeiten aus älteren Spi
 1. **Start und Kurven 1–4** · Zwischen Motel und Tankstelle beschleunigst du auf der Startgeraden. Das erste Felstor steht kurz vor der 100-m-Tafel. Bleib vor der ersten Rechtskurve links und richte das Auto nach der zweiten Rechtskurve früh für den Wechsel nach links aus.
 2. **Kurven 5–9** · Nach dem engeren sechsten Bogen steigt die Straße durch das zweite Tor an. In der doppelten Linkskurve erreichst du das Plateau auf 95 m. Die folgende Rechtskurve öffnet sich zur langen Bergabgeraden.
 3. **Kurven 10–13** · Auf der rund 530 m langen Geraden kannst du zum Überholen ausscheren. Bremse nach dem dritten Felstor früh genug für den Rechtsbogen am Ende des Gefälles. Nach der nächsten Kuppe folgen die beiden engsten Linkskurven.
-4. **Kurven 14–16** · Drei Rechtsbögen führen zurück zur Startanlage. Bleib mit den Hinterrädern innerhalb der rot-weißen Randsteine. Im Sand wirbelt Staub auf und die Reifen verlieren Grip.
+4. **Kurven 14–16** · Am Wasserturm vorbei führen drei Rechtsbögen zurück zur Tribüne und zur Rennleitung. Bleib mit den Hinterrädern innerhalb der rot-weißen Randsteine. Im Sand wirbelt Staub auf und die Reifen verlieren Grip.
 
 ![Die lange Bergabgerade zwischen Kurve 9 und Kurve 10 führt durch das dritte Felstor.](docs/screenshots/RedCanyon-Gerade.jpg)
 
@@ -435,7 +435,7 @@ Das Spiel wählt zunächst **MSAA**, bei fehlender Unterstützung **FXAA**. Mit 
 
 ## Offline spielen
 
-[**Spiel herunterladen · ZIP (28,37 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
+[**Spiel herunterladen · ZIP (28,53 MiB)**](dist/ApexGarage-CostaSol.zip?raw=true) · [Einzelne HTML-Datei](dist/ApexGarage.html?raw=true) · [Bilder der Strecken](docs/screenshots/)
 
 Entpacke die ZIP und öffne `ApexGarage.html` in einem aktuellen Browser mit WebGL 2, etwa Chrome oder Edge. Das Spiel läuft offline. Garage, Karriere, Fahrschule, Tuning-Werkstatt, Fahrzeuge, alle fünf Strecken, Texturen, Schriften und Motorsimulation sind in der HTML-Datei enthalten.
 
@@ -634,7 +634,7 @@ Die Fahrzeugkamera lässt sich um 360 Grad drehen. Der Boden spiegelt die aktuel
 
 ### Red Canyon in Blender bearbeiten
 
-[red_canyon.py](blender/red_canyon.py) verwendet die Fahrbahn aus `node tools/route.cjs canyon`. Die 16 Radien und das Höhenprofil stehen in [physics.js](src/physics.js). [canyon.js](src/canyon.js) ergänzt die Sandsteinschichten und das Hitzeflimmern. Die drei offenen Felstore sind bei 344, 1.798 und 2.770 m platziert.
+[red_canyon.py](blender/red_canyon.py) verwendet die Fahrbahn aus `node tools/route.cjs canyon`. Die 16 Radien und das Höhenprofil stehen in [physics.js](src/physics.js). [canyon.js](src/canyon.js) ergänzt die Sandsteinschichten und das Hitzeflimmern. Die Modelle am Straßenrand und die Zuschauertribüne entstehen in [canyon_props.py](blender/canyon_props.py). Die drei offenen Felstore sind bei 344, 1.798 und 2.770 m platziert.
 
 Mit Blender 4.3.2, NumPy und SciPy erzeugst du Szene, GLB und Panoramen neu. Der erste Befehl überschreibt die Szene und das Modell. Bei manuellen Änderungen sichere die Szene, exportiere [RedCanyon.glb](assets/models/RedCanyon.glb) mit den vorhandenen Materialnamen, UVs und Vertexfarben und beginne beim zweiten Befehl.
 

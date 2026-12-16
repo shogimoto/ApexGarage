@@ -297,7 +297,7 @@ test('Red Canyon · geschlossene Felsen, korrekte Flächenrichtung und Bodenkont
   world.traverse(mesh=>{
     if(!mesh.isMesh)return
     // At the motels and fuel stations the terrain can dip between corners.
-    if(/^(Motel|Gas)_court/.test(mesh.name)){
+    if(/^(Motel_court|Gas_court|Grandstand|Race_control|Water_tower|Marshal_post)/.test(mesh.name)){
       mesh.geometry.computeBoundingBox()
       const floor=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld).min.y
       let found=false
@@ -338,4 +338,30 @@ test('Red Canyon · geschlossene Felsen, korrekte Flächenrichtung und Bodenkont
     }
   })
   assert.ok(rocks.Mesa&&rocks.Scree)
+})
+
+test('Red Canyon · Streckengebäude, Tankstellen und Aufstandspunkte der geparkten Fahrzeuge',async()=>{
+  const {Raycaster,Vector3}=await import('three')
+  const world=await load('RedCanyon','RedCanyon')
+  world.updateMatrixWorld(true)
+  const find=name=>world.children.filter(o=>o.name.replace(/[0-9]+$/,'')===name)
+  const counts={Grandstand:1,Race_control:1,Water_tower:1,Marshal_post:2,Fuel_island:2,
+    Canopy_lights:2,Market_letters:2,Pickup:4,Sedan:6,Caravan:2}
+  for(const [name,count] of Object.entries(counts))assert.equal(find(name).length,count,name)
+  const pavement=[...find('Gas_court'),...find('Motel_court')]
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.1)
+  for(const model of [...find('Pickup'),...find('Sedan'),...find('Caravan')]){
+    const g=model.geometry,p=new Vector3(),contacts=new Set()
+    g.computeBoundingBox()
+    for(let i=0;i<g.attributes.position.count;i++){
+      p.fromBufferAttribute(g.attributes.position,i)
+      if(p.y>g.boundingBox.min.y+.0001)continue
+      ray.ray.origin.copy(p).applyMatrix4(model.matrixWorld)
+      ray.ray.origin.y+=.05
+      const hit=ray.intersectObjects(pavement,false)[0]
+      assert.ok(hit&&Math.abs(hit.distance-.05)<.001,model.name)
+      contacts.add(p.toArray().join(','))
+    }
+    assert.ok(contacts.size>=8,model.name+' · vier Reifen mit jeweils zwei Kontaktpunkten')
+  }
 })

@@ -24,15 +24,15 @@ Red Canyon ist als fünfter Rundkurs in die Streckenauswahl integriert. Die [Off
 
 ### Red Canyon in Blender
 
-Die [Szene](blender/RedCanyon.blend) enthält 1.564 Mesh-Objekte mit 51 verschiedenen Netzen. Der Abgleich mit dem GLB und dem gepackten Spielmodell ergab dieselbe Zahl an Objekten einschließlich der Instanzen. Startampel und zentraler Rückspiegel stammen aus [Rennbetrieb.blend](blender/Rennbetrieb.blend), das Boxenschild aus [Garage.blend](blender/Garage.blend). Staub und Hitzeflimmern entstehen im Spiel.
+Die [Szene](blender/RedCanyon.blend) enthält 1.586 Mesh-Objekte mit 76 verschiedenen Netzen. Der Abgleich mit dem GLB und dem gepackten Spielmodell ergab dieselbe Zahl an Objekten einschließlich der Instanzen. Startampel und zentraler Rückspiegel stammen aus [Rennbetrieb.blend](blender/Rennbetrieb.blend), das Boxenschild aus [Garage.blend](blender/Garage.blend). Staub und Hitzeflimmern entstehen im Spiel.
 
-Für einen späteren Ausbau bieten sich diese Abschnitte an. Die Meterangaben folgen dem Streckenparameter `s` im [Generator](blender/red_canyon.py).
+[canyon_props.py](blender/canyon_props.py) ergänzt die Streckenmodelle. Die Meterangaben folgen dem Streckenparameter `s` im [Generator](blender/red_canyon.py).
 
-| Abschnitt | Bestand und mögliche Ergänzung |
+| Abschnitt | Modelle |
 | --- | --- |
-| Start und Ziel bei 0–40 m | Das Startportal steht bei 31 m. Eine kleine Rennleitung und eine Zuschauertribüne fehlen hier im Vergleich zu Silver Valley. |
-| Motels bei 79 und 4.690 m, Tankstellen bei 110 und 2.202 m | Gebäude, Schilder, Stellplätze und Zapfsäulen sind modelliert. Auf den freien Stellplätzen könnten Pick-ups und Reiseanhänger stehen. |
-| Nach dem dritten Felstor bei 2.770 m bis zum Motel bei 4.690 m | Felsen, Wüstenpflanzen und Kurvenschilder prägen den Abschnitt. Ein markanter Wasserturm oder ein Streckenposten könnte vor der Rückkehr zur Startgeraden die Orientierung erleichtern. |
+| Start und Ziel | Überdachte Zuschauertribüne links, verglaste Rennleitung rechts und Startportal bei 31 m |
+| Motels bei 79 und 4.690 m, Tankstellen bei 110 und 2.202 m | Vier Pick-ups, sechs Limousinen und zwei Wohnwagen. Beide Tankstellen haben beleuchtete Zapfinseln, Schläuche, Schutzpoller und einen Laden mit Markise. |
+| Letzter Streckenabschnitt | Streckenposten bei 3.100 und 4.480 m und ein Wasserturm mit Schriftzug bei 4.040 m |
 
 ## Offene Entscheidungen und mögliche Folgearbeiten
 

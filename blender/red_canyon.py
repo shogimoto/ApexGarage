@@ -153,7 +153,7 @@ def forecourt(s,side,kind):
                 box(coral,u+k,23,1.06,1.33,1.47,1.1)
                 box(white,u+k,23,2.04,1.35,.86,1.14)
                 box(blue,u+k,22.31,2.08,.06,.47,.85)
-        lettering(ink,'APEX   FUEL',white,s-17.63,23*side,5.94,9,.56,.14)
+        lettering(ink,'APEX   FUEL',white,s-17.63,23*side,7.31,10.6,1.44,.14)
     # Freestanding Googie-style pylon. Alternating bands, starburst and arrow.
     d=side*16.8;u=s-24
     b.post(steel,u,d,5,.46,11.2,.48)
@@ -217,7 +217,12 @@ def foundation(ring):
     floor=min(y0,lo[overlap,1].min()-1)
     return [(x,floor,z) for x,_,z in ring]
 
-for site in sites:forecourt(*site)
+from canyon_props import highway, paddock, desert
+for site in sites:
+    forecourt(*site)
+    highway(*site)
+paddock(foundation)
+desert(foundation)
 
 # Soft contact shading outside the moving shadow map. Project the talus
 # footprint onto the actual triangulation before writing vertex colours.
@@ -362,6 +367,12 @@ for i in range(1550):
     size=rand(.45,1.57) if kind!='Scree' else rand(.32,2.1)
     obj.location=to_b((x,float(ground(x,z)),z));obj.rotation_euler.z=rand(0,tau)
     obj.scale=(size,size,size)
+    # Keep the linked vegetation outside the new concrete foundations.
+    for station,d,w,l in [(-5,-19,7,29),(4,20,7,13),(4040,24,8,8),(3100,-20,4,5),(4480,20,4,5)]:
+        u,_,v,a=frame(station)
+        if abs((x-u)*cos(a)+(z-v)*sin(a)-d)<w and abs((z-v)*cos(a)-(x-u)*sin(a))<l:
+            bpy.data.objects.remove(obj,do_unlink=True)
+            break
 
 sun=bpy.data.lights.new('Sun','SUN');sun.energy=3
 o=bpy.data.objects.new('Sun',sun);scene.collection.objects.link(o);o.rotation_euler=(.96,-.63,-.44)
