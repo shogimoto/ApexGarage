@@ -45,8 +45,8 @@
 #calendar h2{margin:0;font:italic 800 2.45em/1 var(--cond);letter-spacing:.006em}
 #calendar #crClass{font-size:1.92em}
 #crStars{font-size:1.02em;color:var(--paper)}
-#crList{display:grid;gap:.83vh}
-#crList button{width:100%;height:9.55vh;background:linear-gradient(108deg,#25354aeb,#112033db);
+#crList{display:grid;grid-auto-rows:1fr;gap:.83vh;height:44vh}
+#crList button{width:100%;min-height:0;background:linear-gradient(108deg,#25354aeb,#112033db);
  border:1px solid var(--line);border-left:3px solid transparent;text-align:left;overflow:hidden;padding-right:.8em;gap:.94em}
 #calendar #crList [aria-current]{background:linear-gradient(107deg,#ffda2450,#172334eb);border-color:#ffda24bb;border-left-color:var(--accent)}
 #crList .locked:not([aria-current]){color:#9eafc3}
@@ -127,8 +127,7 @@
  #crTabs button{height:4vh;background:#0a1322ec}
  #crRail .classHeading{margin-bottom:.83vh}
  #calendar #crClass{font-size:1.61em}
- #crList{gap:.47vh}
- #crList button{height:6.25vh}
+ #crList{gap:.47vh;height:27vh}
  #crList small{margin-top:.1em}
  #crRule{margin-top:.75vh}
  #crCard{left:var(--pad);bottom:8.45%}

@@ -1,3 +1,8 @@
+export function lightNames(id){
+ if(id==='tokyo')return ['Dynamisch','Blaue Stunde','Violette Nacht','Mitternacht']
+ return ['Dynamisch','Mittag','Abendsonne',id==='canyon'?'Sonnenuntergang':'Dämmerung']
+}
+
 export function readGraphics(rec,maxSamples){
  const aa=['off','fxaa','msaa'].includes(rec?.aa)?rec.aa:'msaa'
  return {aa:aa==='msaa'&&maxSamples<2?'fxaa':aa,fps:rec?.fps===true}

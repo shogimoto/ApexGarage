@@ -1,11 +1,11 @@
 import {graphics,setAA,samples} from './graphics'
-import {readGraphics,frameRate} from './display'
+import {readGraphics,frameRate,lightNames} from './display'
 import {home,finishes,colourOf} from './home'
 import {school} from './school'
 import {driverCamera} from './roadster'
 import {calendar,careerHud,careerResult} from './careerMenu'
-import {readCareer,countStars,finish} from './career'
-import {exams,classes,completed,readLicenses,createRun,assess,record} from './licenses'
+import {readCareer,countStars,maxStars,finish} from './career'
+import {exams,classes,earned,readLicenses,createRun,assess,record} from './licenses'
 import {placeMarkers,clearMarkers} from './trainingTrack'
 import {loadTrackside} from './models'
 import {loadGarage} from './garage3d'
@@ -204,9 +204,7 @@ function toGarage(){
 }
 function applyCourse(id){
  selectWorld(id)
- const labels=id==='tokyo'?['Dynamisch','Blaue Stunde','Violette Nacht','Mitternacht']:['Dynamisch','Mittag','Abendsonne','Dämmerung']
- if(id==='canyon')labels[3]='Sonnenuntergang'
- labels.forEach((s,i)=>lightChoice.options[i].textContent=s)
+ lightNames(id).forEach((s,i)=>lightChoice.options[i].textContent=s)
  selectRecords()
  prepare(false,laps,level);rebuildMap();changed=true
 }
@@ -272,9 +270,9 @@ calendar.init({
 })
 home.init({
  career:()=>showCalendar(),
- get stars(){return countStars(career)+' / 60'},
+ get stars(){return countStars(career)+' / '+maxStars()},
  school:()=>overview(),
- get licenses(){return classes.filter((c,i)=>completed(licenses,i)===4).map(c=>c.id).join(' · ')||'–'},
+ get licenses(){return classes.filter((c,i)=>earned(licenses,i)).map(c=>c.id).join(' · ')||'–'},
  get owned(){return owned},get records(){return Object.fromEntries(vehicles.map(v=>[v.id,recordsFor(v)[v.id]]))},paints,stats,commit,workshop,unlocked,
  change(action,key){
   if(!changeSetup(workshop,owned,action,key))return false

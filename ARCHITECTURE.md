@@ -65,6 +65,14 @@ Der Schlüssel im `localStorage` lautet `apex-costa-sol-v1`. Online- und Dateive
 | `licenses` | [licenses.js](src/licenses.js) bewertet ein geliehenes Serienauto und speichert Bestzeiten in ganzen Millisekunden. [trainingTrack.js](src/trainingTrack.js) stellt die Hütchen auf. `assess()` prüft Fahrzeugmitte, Tore, Strecke und Haltezone unabhängig vom dargestellten Kegel. |
 | `career` | [career.js](src/career.js) validiert `results` und `series` nach Werkstatt und Lizenzen. Eine laufende Serie speichert `car`, `parts` und abgeschlossene `heats` samt Reihenfolge und Millisekunden. `finish()` wertet einen Eintritt nur einmal. |
 
+### Karrierekalender erweitern
+
+In [career.js](src/career.js) legt `tier()` den Abschlusspokal einer Stufe als `final` fest. Weitere Meisterschaften wie der V10-Westpokal sind unabhängig davon spielbar. Vier Sterne derselben Stufe öffnen ihre Pokale. Für den Aufstieg prüft `requirement()` den Abschlusspokal, sechs Sterne und die Lizenz. `readCareer()` liest in Kalenderreihenfolge. Ordne daher die Einzelrennen vor den zugehörigen Pokalen an. Behalte IDs und Laufreihenfolgen bestehender Serien bei. Garage und Kalender leiten die Höchstwerte für Sterne und Pokale aus den Veranstaltungen ab.
+
+`withLoan(id)` erlaubt genau das angegebene Modell. Ohne Besitz bieten `choices()` und `validBuild()` ausschließlich den Serienzustand ohne Teile an. Ein eigener Wagen kann auch mit dem aktiven Setup starten. Ein laufender Pokal behält seinen gespeicherten Teilesatz, selbst wenn der Spieler das geliehene Modell zwischen den Läufen kauft und umbaut. Die Leihe ändert weder Kaufmerkmale noch Fahrzeugwahl.
+
+Für einen Lauf kann `leg()` ein eigenes Titelbild und einen Fahrtipp erhalten. Die Bilder liegen als `assets/textures/career-<Name>.webp` vor und werden in [build.cjs](tools/build.cjs) eingebettet. [careerMenu.js](src/careerMenu.js) zeigt bei einer laufenden Serie den nächsten Lauf und die bisherige Gesamtwertung.
+
 ## Spielversion veröffentlichen
 
 Bei einer Änderung am Spiel vom Projektstamm aus arbeiten. Die folgenden Schritte beschreiben die getrennten Aufgaben von Build, Paketierung und Veröffentlichung.

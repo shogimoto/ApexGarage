@@ -63,7 +63,8 @@ export function medal(task,ms){
  return task.marks.filter(limit=>ms<=limit).length
 }
 export const completed=(book,tier)=>exams.filter(e=>e.tier===tier&&medal(e,book[e.code])).length
-export const available=(book,tier)=>tier===0||completed(book,tier-1)===4
+export const earned=(book,tier)=>classes[tier]!==undefined&&exams.every(e=>e.tier!==tier||medal(e,book[e.code]))
+export const available=(book,tier)=>tier===0||earned(book,tier-1)
 export const recommended=book=>exams.find(e=>!book[e.code])||exams.find(e=>medal(e,book[e.code])<3)||exams[0]
 export function readLicenses(saved){
  const book={}
@@ -79,7 +80,7 @@ export function record(book,task,ms){
  if(!available(book,task.tier)||!rank||old&&old<=ms)return result
  book[task.code]=ms
  result.pb=true
- result.diploma=!old&&completed(book,task.tier)===4
+ result.diploma=!old&&earned(book,task.tier)
  result.pay=medalPay[rank]-medalPay[medal(task,old)]+(result.diploma?classes[task.tier].bonus:0)
  return result
 }
